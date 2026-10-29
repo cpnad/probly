@@ -1,0 +1,12 @@
+# BallCatch: direct dependencies, at the versions the replication ran with (Python 3.13.5).
+# Core Probly comes from this repository: run `pip install -e .` at the repository root
+# (the runs used probly at commit 1189b3a, the base of this branch).
+torch==2.15.0
+mujoco==3.17.0
+gymnasium==1.4.0
+numpy==2.5.5
+scipy==1.18.1
+pytest>=9
+# Only for evaluation/analyze_replication.py and verdict_rules.py (versions not recorded):
+pandas
+pyarrow

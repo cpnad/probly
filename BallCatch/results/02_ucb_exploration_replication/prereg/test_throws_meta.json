@@ -1,0 +1,69 @@
+{
+ "seed": 2026121901,
+ "generator": "bc.scenario_rows -> ballcatch360.scenarios.scenarios",
+ "n": 2000,
+ "counts": {
+  "nominal": {
+   "standard": 250,
+   "challenge": 250
+  },
+  "familiar": {
+   "standard": 250,
+   "challenge": 250
+  },
+  "unseen": {
+   "standard": 500,
+   "challenge": 500
+  }
+ },
+ "domains": {
+  "ID": 1000,
+  "OOD": 1000
+ },
+ "sha256": "870f3b80bd766d4d0537d04fd7067db4ca227c7d59fc923ec80ae5481948986c",
+ "ids_sha256": "2dda863648401a4ae4a1d359035e455a7a0869301c3b50fe6333c5edddf95f09",
+ "disjointness": {
+  "unique": true,
+  "vs_training_pool_original_release_overlap": 0,
+  "n_training_pool_original": 10000,
+  "vs_training_pool_step2_mixed_release_overlap": 0,
+  "n_training_pool_step2_mixed": 10000,
+  "vs_d1_dev_existing_release_overlap": 0,
+  "vs_d1_dev_existing_full_overlap": 0,
+  "n_d1_dev_existing": 72,
+  "vs_d1_dev_pilot_release_overlap": 0,
+  "vs_d1_dev_pilot_full_overlap": 0,
+  "n_d1_dev_pilot": 128,
+  "vs_d1_dev_extension_release_overlap": 0,
+  "vs_d1_dev_extension_full_overlap": 0,
+  "n_d1_dev_extension": 1468,
+  "vs_d1_test_manifest_release_overlap": 0,
+  "vs_d1_test_manifest_full_overlap": 0,
+  "n_d1_test_manifest": 9000,
+  "vs_step3_test_subset_release_overlap": 0,
+  "vs_step3_test_subset_full_overlap": 0,
+  "n_step3_test_subset": 2000,
+  "vs_old_dev_release_overlap": 0,
+  "vs_old_dev_full_overlap": 0,
+  "n_old_dev": 72,
+  "vs_old_test_release_overlap": 0,
+  "vs_old_test_full_overlap": 0,
+  "n_old_test": 300,
+  "vs_pilot_eval_release_overlap": 0,
+  "vs_pilot_eval_full_overlap": 0,
+  "n_pilot_eval": 300,
+  "vs_d1_run1_dev_release_overlap": 0,
+  "vs_d1_run1_dev_full_overlap": 0,
+  "n_d1_run1_dev": 1800,
+  "vs_d1_run1_reference_release_overlap": 0,
+  "vs_d1_run1_reference_full_overlap": 0,
+  "n_d1_run1_reference": 600,
+  "vs_d1_run1_test_release_overlap": 0,
+  "vs_d1_run1_test_full_overlap": 0,
+  "n_d1_run1_test": 9000,
+  "vs_shared_learner_pilot_cases_release_overlap": 0,
+  "vs_shared_learner_pilot_cases_full_overlap": 0,
+  "n_shared_learner_pilot_cases": 432,
+  "all_disjoint": true
+ }
+}

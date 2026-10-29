@@ -1,0 +1,22 @@
+{
+ "pool_seed": 2026121820,
+ "size": 10000,
+ "kinds": {
+  "standard": 5000,
+  "challenge": 5000
+ },
+ "unique_release_hashes": 10000,
+ "dev_manifest_releases": 1668,
+ "test_manifest_releases": 9000,
+ "original_pool_releases": 10000,
+ "overlap_dev": 0,
+ "overlap_test": 0,
+ "overlap_original_pool": 0,
+ "original_filter_would_reject": {
+  "standard": 0,
+  "challenge": 0
+ },
+ "release_clamped_by_timing": 25,
+ "sha256": "5377d6673b86fc863427e532f5da778599c16f3438c8076a79dd7f46164d964f",
+ "disjoint": true
+}
