@@ -1,4 +1,6 @@
-# probly_dqn
+# deepsea_rl
+
+Teilprojekt Deep Sea im Team-Fork von probly (Branch `deepsea`).
 
 DQN mit gezielter Exploration über die Unsicherheit eines [probly](https://github.com/pwhofman/probly)-Ensembles.
 Die Idee ist in [`docs/UCB_Erklaerung.md`](docs/UCB_Erklaerung.md) erklärt.
@@ -7,21 +9,23 @@ Hintergrundwissen und mögliche Fragen in [`docs/Wissen_und_Fragen.md`](docs/Wis
 
 ## Setup
 
-Python 3.12 (probly v0.9.1 unterstützt 3.12 bis 3.14).
+Python 3.12. Alle Befehle im Ordner `deepsea_rl` ausführen:
 
 ```sh
-git submodule update --init
-python3.12 -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv ../.venv
+source ../.venv/bin/activate
 pip install -r requirements.txt
-pip install --no-deps -r requirements-nodeps.txt   # simglucose (Glukose-Simulation)
-python -m jaxtari.install_sprites                   # einmalig für die JAXtari-Atari-Spiele
+pip install --no-deps -r requirements-nodeps.txt
 pytest
 ```
 
-probly liegt als Submodule in `external/probly` und ist auf v0.9.1 (Commit `853431d`) festgelegt.
-`requirements-nodeps.txt` braucht `--no-deps`, weil simglucose veraltete gym-Versionen verlangt,
-die es für den Simulator-Kern nicht braucht.
+probly kommt aus diesem Fork selbst (`-e ..` in `requirements.txt`, also `../src/probly`).
+`requirements-nodeps.txt` installiert simglucose (Glukose-Simulation) und braucht `--no-deps`,
+weil simglucose veraltete gym-Versionen verlangt, die es für den Simulator-Kern nicht braucht.
+Für die JAXtari-Spiele einmalig `python -m jaxtari.install_sprites` ausführen.
+
+Entstanden ist das Projekt in einem eigenen Repo mit probly v0.9.1 als Submodule; die Ergebnisse
+unter `results/` stammen von dort.
 
 ## Dateien
 

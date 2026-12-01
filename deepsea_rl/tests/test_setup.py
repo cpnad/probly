@@ -19,15 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
         ("torch", "2.15.0"),
         ("matplotlib", "3.11.2"),
         ("pytest", "9.2.0"),
-        ("probly", "0.9.1"),
     ],
 )
 def test_pinned_version(package, expected):
     assert version(package).split("+")[0] == expected
 
 
-def test_probly_comes_from_submodule():
-    assert Path(probly.__file__).resolve().is_relative_to(ROOT / "external" / "probly")
+def test_probly_comes_from_this_fork():
+    assert Path(probly.__file__).resolve().is_relative_to(ROOT.parent / "src" / "probly")
 
 
 def test_torch_numpy_interop():

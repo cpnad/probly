@@ -5,7 +5,10 @@ from __future__ import annotations
 import numpy as np
 
 from probly.quantification.decomposition.variance import SecondOrderVarianceDecomposition
-from probly.representation.sample.array import ArraySample
+try:  # probly after 0.9.1: NumpySample in representation.sample.numpy
+    from probly.representation.sample.numpy import NumpySample as ArraySample
+except ImportError:  # probly 0.9.1
+    from probly.representation.sample.array import ArraySample
 
 from ._common import (
     action_from_lcb,

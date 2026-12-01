@@ -3,7 +3,10 @@
 import numpy as np
 import pytest
 import torch
-from probly.representation.sample.array import ArraySample
+try:  # probly after 0.9.1: NumpySample in representation.sample.numpy
+    from probly.representation.sample.numpy import NumpySample as ArraySample
+except ImportError:  # probly 0.9.1
+    from probly.representation.sample.array import ArraySample
 from probly.representation.sample.torch import TorchSample
 
 from probly_contrib.decider_action import action_from_lcb, action_from_mean, action_from_thompson, action_from_ucb

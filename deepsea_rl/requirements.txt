@@ -20,8 +20,8 @@ setuptools==80.9.0
 stable_baselines3==2.9.2
 torch==2.15.0
 
-# probly v0.9.1 aus dem Git-Submodule
--e ./external/probly
+# probly aus diesem Fork (Ordner darüber); Befehle im Ordner deepsea_rl ausführen
+-e ..
 
 # Transitive Abhängigkeiten
 absl-py==2.5.1
