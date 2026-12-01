@@ -1,0 +1,26 @@
+# Python >= 3.12 (getestet mit 3.13.3)
+#
+# Installation:
+#   macOS/Linux:  export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PROBLY=0.0.0+cpnad
+#   Windows (PowerShell):  $env:SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PROBLY="0.0.0+cpnad"
+#   pip install -r requirements.txt
+
+# Simulator (bringt das alte gym 0.9.4 mit; braucht pkg_resources -> setuptools < 81)
+simglucose==0.2.11
+setuptools>=70,<81
+gymnasium==0.29.1
+
+# Reinforcement Learning
+stable-baselines3[extra]==2.9.2
+torch==2.15.0
+tensorboard==2.21.0
+
+# Unsicherheit: probly (Fork cpnad/probly), als ZIP statt git
+probly @ https://github.com/cpnad/probly/archive/refs/heads/main.zip
+
+# Hilfspakete
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.10.9
+pyyaml==6.0.4
+pytest==9.2.0
