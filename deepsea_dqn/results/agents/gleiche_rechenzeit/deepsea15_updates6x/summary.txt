@@ -1,0 +1,5 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+deepsea15            DQN ε-greedy                  30        0.03 ± 0.18        0.03       110s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

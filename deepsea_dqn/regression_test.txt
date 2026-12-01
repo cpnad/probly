@@ -1,0 +1,5 @@
+cd /Users/daniel/Documents/GitHub/probly_dqn
+source .venv/bin/activate
+python external/probly/examples/quantification/plot_ensemble_regression.py
+
+es kommt im format B A K (B= batch size, A= actions, K = mitglieder) ( nicht BKA) 

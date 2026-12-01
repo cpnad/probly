@@ -1,0 +1,68 @@
+"""Settings and results of a training run."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+
+@dataclass
+class AgentConfig:
+    """All hyperparameters of :class:`~probly_rl.UncertaintyDQN`.
+
+    The defaults are reasonable for small control tasks. Exploration-specific settings only
+    matter for the matching ``explore`` mode, adapter-specific ones only for that adapter.
+    """
+
+    total_steps: int = 10_000
+    num_members: int = 5  # K: ensemble members, or Monte Carlo samples for dropout
+    mask_prob: float = 0.5  # ensemble: probability that a member learns from a transition
+    beta: float = 2.0  # UCB weight of sigma
+    prior_scale: float = 3.0  # ensemble: weight of the fixed random prior network, 0 = off
+    switch_frac: float = 0.3  # explore="switch": fraction of the budget with epsilon-greedy
+    eps_start: float = 1.0
+    eps_end: float = 0.05
+    eps_decay_frac: float = 0.3
+    gamma: float = 0.99
+    lr: float = 5e-4
+    batch_size: int = 64
+    buffer_size: int = 100_000
+    hidden: int = 128  # default network only
+    layers: int = 1  # default network only
+    target_update_steps: int = 500
+    train_every: int = 1
+    updates_per_step: int = 1  # updates per training step; >1 = more compute, same experience
+    learning_starts: int = 64
+    double_dqn: bool = True
+    grad_clip: float = 10.0
+    weighted_backup: float = 0.0  # ensemble: SUNRISE temperature T, 0 = off
+    dropout_p: float = 0.1  # dropout: drop probability of the inserted dropout layers
+    mc_samples: int = 30  # dropout: Monte Carlo forward passes per sample (cheap, they are batched)
+    eval_points: int = 10
+    eval_episodes: int = 3
+
+
+@dataclass
+class RunResult:
+    """What :meth:`~probly_rl.UncertaintyDQN.learn` records."""
+
+    env: str
+    variant: str
+    seed: int | None
+    total_steps: int
+    eval_steps: list[int] = field(default_factory=list)
+    eval_returns: list[float] = field(default_factory=list)  # mean over eval_episodes, greedy
+    episode_returns: list[float] = field(default_factory=list)  # training episodes
+    episode_ends: list[int] = field(default_factory=list)  # step at which each episode ended
+    sigma_steps: list[int] = field(default_factory=list)
+    sigma_mean: list[float] = field(default_factory=list)  # mean sigma of the visited states
+    seconds: float = 0.0
+    config: dict = field(default_factory=dict)
+
+    @property
+    def final_eval(self) -> float:
+        """Greedy return at the last evaluation point."""
+        return self.eval_returns[-1] if self.eval_returns else float("nan")
+
+    def to_dict(self) -> dict:
+        """Plain dict, e.g. for JSON."""
+        return asdict(self)

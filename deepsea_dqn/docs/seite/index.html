@@ -1,0 +1,916 @@
+<title>Deep Sea mit probly-UCB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: eine Lesespalte (Bericht), Abbildungen und Tabellen dürfen etwas breiter werden */
+:root {
+  --bg: #f6f8f9;
+  --surface: #ffffff;
+  --fg: #12202b;
+  --muted: #4f5f6b;
+  --line: #d9e1e6;
+  --accent: #0b6e8a;       /* Tiefsee-Petrol */
+  --accent-soft: #e2f0f4;
+  --win: #1baf7a;
+  --bar-bg: #e7edf0;
+  --figure-bg: #fcfcfb;    /* Plots sind auf hellem Grund gerendert */
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1419; --surface: #121d24; --fg: #e4ecf0; --muted: #a3b2bc; --line: #24343e;
+    --accent: #4cb8d4; --accent-soft: #15303a; --win: #2ccb92; --bar-bg: #1d2b33; --figure-bg: #fcfcfb;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1419; --surface: #121d24; --fg: #e4ecf0; --muted: #a3b2bc; --line: #24343e;
+  --accent: #4cb8d4; --accent-soft: #15303a; --win: #2ccb92; --bar-bg: #1d2b33; --figure-bg: #fcfcfb;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 48px; }
+section { display: grid; gap: 14px; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 600; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+.eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 18px; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .92em; }
+.formula {
+  font: 500 clamp(17px, 3.4vw, 22px)/1.4 var(--font-mono); text-align: center;
+  background: var(--accent-soft); border-radius: 10px; padding: 22px 16px; overflow-x: auto;
+}
+.formula small { display: block; font-size: 13px; color: var(--muted); font-family: var(--font-body); margin-top: 6px; }
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+dl.terms dt { font-family: var(--font-mono); font-weight: 500; color: var(--accent); }
+dl.terms dd { margin: 0; min-width: 0; }
+.headline { display: flex; flex-wrap: wrap; gap: 12px; }
+.stat { flex: 1 1 160px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 4px; }
+.stat b { font: 600 30px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; }
+.stat.win b { color: var(--win); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); font-size: 13px; }
+tr.best td { font-weight: 600; }
+.bar { display: inline-grid; grid-template-columns: 90px auto; align-items: center; gap: 10px; }
+.bar i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent) var(--v), var(--bar-bg) var(--v)); }
+tr.best .bar i { background: linear-gradient(to right, var(--win) var(--v), var(--bar-bg) var(--v)); }
+figure { margin: 0; display: grid; gap: 8px; }
+figure .frame { background: var(--figure-bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; overflow-x: auto; }
+figure img { display: block; width: 100%; min-width: 560px; height: auto; }
+figcaption { color: var(--muted); font-size: 14px; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.compare div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.compare p { color: var(--muted); font-size: 15px; }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 66ch; }
+ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 66ch; }
+.grid-svg { max-width: 260px; width: 100%; height: auto; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px; align-items: center; }
+@media (max-width: 620px) { .duo { grid-template-columns: 1fr; } }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbar button {
+  font: 500 14px/1 var(--font-body); color: var(--accent); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.topic { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.topic > summary {
+  list-style: none; cursor: pointer; padding: 16px 18px; display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline;
+}
+details.topic > summary::-webkit-details-marker, details.item > summary::-webkit-details-marker { display: none; }
+details.topic > summary .num { font: 600 15px/1.3 var(--font-mono); color: var(--accent); }
+details.topic > summary .t { font: 600 18px/1.3 var(--font-display); }
+details.topic > summary .sub { grid-column: 2; color: var(--muted); font-size: 14px; }
+details.topic > summary .chev, details.item > summary .chev {
+  width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .15s ease; align-self: center;
+}
+details[open] > summary .chev { transform: rotate(225deg); }
+.topic-body { padding: 0 18px 16px; display: grid; gap: 8px; }
+details.item { border-top: 1px solid var(--line); }
+details.item > summary {
+  list-style: none; cursor: pointer; padding: 11px 0; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+}
+details.item > summary b { font-weight: 600; }
+details.item > summary span { color: var(--muted); }
+.item-body { padding: 2px 0 14px; display: grid; gap: 10px; color: var(--fg); }
+.item-body p, .item-body ul { font-size: 15px; }
+.tag { display: inline-block; font: 500 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase;
+  padding: 4px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; vertical-align: 2px; }
+.tag.done { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
+pre.cmd { margin: 0; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; overflow-x: auto;
+  font: 13px/1.5 var(--font-mono); }
+@media (prefers-reduced-motion: reduce) { details > summary .chev { transition: none; } }
+.tier { display: grid; gap: 4px; }
+.tier-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.tier-head span { color: var(--muted); font-size: 14px; }
+ol.todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: none; counter-reset: todo; }
+ol.todo li { counter-increment: todo; display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+ol.todo li::before { content: counter(todo); font: 500 13px/1.6 var(--font-mono); color: var(--muted); grid-row: 1 / span 2; }
+ol.todo li b { font-weight: 600; }
+ol.todo li .why { grid-column: 2 / span 2; color: var(--muted); font-size: 15px; }
+ol.todo li a.ref { grid-column: 3; grid-row: 1; font: 500 12px/1.6 var(--font-mono); color: var(--accent); text-decoration: none; white-space: nowrap; }
+ol.todo li a.ref:hover { text-decoration: underline; }
+.tag.star { background: var(--accent); color: var(--surface); }
+.counts { display: flex; flex-wrap: wrap; gap: 12px; }
+.counts .stat b { font-size: 26px; }
+</style>
+
+<main>
+  <header style="display:grid;gap:14px">
+    <span class="eyebrow">Experiment · Deep Exploration</span>
+    <h1>Deep Sea mit probly-UCB</h1>
+    <p class="lede">Ein Ensemble aus fünf Q-Netzen misst mit probly, wo der Agent noch wenig weiß. Mit UCB folgt er dieser Unsicherheit gezielt und findet so das Ziel, das ein normaler DQN meistens verfehlt.</p>
+  </header>
+
+  <section>
+    <span class="eyebrow">Ergebnis 15×15 · 30 Seeds · 30.000 Schritte</span>
+    <div class="headline">
+      <div class="stat win"><b>22/30</b><span>Seeds gelöst mit Ensemble, ε → UCB + Prior</span></div>
+      <div class="stat"><b>1/30</b><span>Seeds gelöst mit normalem DQN, ε-greedy</span></div>
+      <div class="stat"><b>18/30</b><span>Bootstrapped DQN + Prior, die bekannte Vergleichsbasis</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Das Problem</h2>
+    <div class="duo">
+      <div style="display:grid;gap:12px;min-width:0">
+        <p>Deep Sea ist ein N×N-Gitter. Der Agent startet oben links und sinkt jeden Schritt eine Zeile tiefer. Er wählt nur „links“ oder „rechts“. Nur wer N-mal hintereinander rechts geht, bekommt unten rechts +1. Jeder Schritt nach rechts kostet etwas, links nicht.</p>
+        <p>Zufälliges Erkunden (ε-greedy) trifft den Weg nur mit Wahrscheinlichkeit (1/2)<sup>N</sup>: bei 10×10 etwa einmal in 1.000 Episoden, bei 15×15 einmal in 33.000.</p>
+      </div>
+      <svg class="grid-svg" viewBox="0 0 230 230" role="img" aria-label="Deep Sea Gitter 6 mal 6: Start oben links, Ziel unten rechts, optimaler Weg entlang der Diagonale">
+        <g fill="var(--bar-bg)">
+          <rect x="12" y="12" width="31" height="31" rx="3"/>
+          <rect x="12" y="47" width="31" height="31" rx="3"/><rect x="47" y="47" width="31" height="31" rx="3"/>
+          <rect x="12" y="82" width="31" height="31" rx="3"/><rect x="47" y="82" width="31" height="31" rx="3"/><rect x="82" y="82" width="31" height="31" rx="3"/>
+          <rect x="12" y="117" width="31" height="31" rx="3"/><rect x="47" y="117" width="31" height="31" rx="3"/><rect x="82" y="117" width="31" height="31" rx="3"/><rect x="117" y="117" width="31" height="31" rx="3"/>
+          <rect x="12" y="152" width="31" height="31" rx="3"/><rect x="47" y="152" width="31" height="31" rx="3"/><rect x="82" y="152" width="31" height="31" rx="3"/><rect x="117" y="152" width="31" height="31" rx="3"/><rect x="152" y="152" width="31" height="31" rx="3"/>
+          <rect x="12" y="187" width="31" height="31" rx="3"/><rect x="47" y="187" width="31" height="31" rx="3"/><rect x="82" y="187" width="31" height="31" rx="3"/><rect x="117" y="187" width="31" height="31" rx="3"/><rect x="152" y="187" width="31" height="31" rx="3"/><rect x="187" y="187" width="31" height="31" rx="3"/>
+        </g>
+        <path d="M27 27L62 62L97 97L132 132L167 167L202 202" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>
+        <circle cx="27" cy="27" r="8" fill="var(--accent)"/>
+        <circle cx="202" cy="202" r="9" fill="var(--win)"/>
+        <text x="40" y="20" font-size="12" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">Start</text>
+        <text x="150" y="214" font-size="12" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif" text-anchor="end">Ziel +1</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Die Idee: Unsicherheit messen und ihr folgen</h2>
+    <p>Statt einem Q-Netz trainieren wir fünf. Wo sie sich einig sind, kennt der Agent die Lage. Wo sie sich widersprechen, war er kaum. Diese Uneinigkeit ist die <b>epistemische Unsicherheit</b>, also das Unwissen des Modells, das mit mehr Daten verschwindet.</p>
+    <div class="formula">a = argmax<sub>a</sub> [ Q̄(s,a) + β · σ(s,a) ]<small>UCB: Upper Confidence Bound, „Optimismus bei Unsicherheit“</small></div>
+    <dl class="terms">
+      <dt>Q̄(s,a)</dt><dd>Mittelwert der fünf Netze, die beste Schätzung, wie gut die Aktion ist</dd>
+      <dt>σ(s,a)</dt><dd>Standardabweichung über die fünf Netze, also wie uneinig sie sind</dd>
+      <dt>β = 2</dt><dd>Gewicht der Neugier. β = 0 wäre rein gierig.</dd>
+    </dl>
+    <div class="compare">
+      <div><h3>ε-greedy</h3><p>Mit Wahrscheinlichkeit ε eine zufällige Aktion. Erkundet auch längst Bekanntes, jeder Schritt unabhängig.</p></div>
+      <div><h3>UCB</h3><p>Erkundet gezielt dort, wo σ groß ist. Der Bonus verschwindet von selbst, sobald ein Zustand bekannt ist.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Was das Ensemble ist</h2>
+    <p>Ein Ensemble sind mehrere Kopien desselben Netzes, die unabhängig voneinander lernen. Hier sind es fünf Q-Netze mit gleichem Aufbau, aber verschiedenen Startgewichten. Ihr Mittelwert Q̄ ist eine bessere Schätzung als ein einzelnes Netz, ihre Streuung σ zeigt, wie sicher sich das Modell ist.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Netz</th><th>Q(s, links)</th><th>Q(s, rechts)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0.20</td><td>0.31</td></tr>
+          <tr><td>2</td><td>0.18</td><td>0.05</td></tr>
+          <tr><td>3</td><td>0.21</td><td>0.44</td></tr>
+          <tr><td>4</td><td>0.19</td><td>0.12</td></tr>
+          <tr><td>5</td><td>0.20</td><td>0.27</td></tr>
+          <tr class="best"><td>Q̄ / σ</td><td>0.20 / 0.01, alle einig</td><td>0.24 / 0.14, uneinig</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ausgedachtes Beispiel: Bei „links“ sind sich alle einig, die Lage ist bekannt. Bei „rechts“ widersprechen sie sich, hier fehlt Wissen. Verschieden bleiben die Netze durch eigene Startgewichte, Bootstrap-Masken (jedes lernt aus etwa der Hälfte der Erfahrungen) und je ein eigenes Target-Netz.</p>
+    <h3>Woher die Idee kommt</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Jahr</th><th>Idee</th><th>Von</th></tr></thead>
+        <tbody>
+          <tr><td>1996</td><td>Bagging: mehrere Modelle auf zufälligen Teilen der Daten, dann mitteln</td><td>Breiman</td></tr>
+          <tr><td>2016</td><td>Bootstrapped DQN: Ensemble aus Q-Netzen für Exploration</td><td>Osband et al.</td></tr>
+          <tr><td>2017</td><td>Deep Ensembles: Unsicherheit neuronaler Netze messen</td><td>Lakshminarayanan et al.</td></tr>
+          <tr><td>2018</td><td>Randomized Prior Functions: Ensemble plus festes Zufallsnetz</td><td>Osband et al.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>probly verweist in seiner Funktion <code>ensemble</code> auf Lakshminarayanan et al. 2017.</p>
+  </section>
+
+  <section>
+    <h2>Drei Ebenen: DQN, Ensemble, Exploration</h2>
+    <p>Das Ensemble ersetzt DQN nicht, es erweitert es. Jedes der fünf Netze lernt mit dem normalen DQN-Update. Offen ist nur, wie aus fünf Netzen eine Aktion wird.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ebene</th><th>Frage</th><th>Hier</th></tr></thead>
+        <tbody>
+          <tr><td>Lernverfahren</td><td>Wie lernt das Netz Q-Werte?</td><td>DQN: Replay-Buffer, Target-Netz, Bellman-Update</td></tr>
+          <tr><td>Modell</td><td>Wie viele Netze, woher kommt die Unsicherheit?</td><td>1 Netz oder Ensemble aus 5 Netzen</td></tr>
+          <tr><td>Exploration</td><td>Wie wählt der Agent beim Lernen die Aktion?</td><td>ε-greedy, UCB, Thompson …</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Womit sich das Ensemble verbinden lässt</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategie</th><th>Aktionswahl</th><th>nutzt σ</th><th>im Code</th></tr></thead>
+        <tbody>
+          <tr><td>ε-greedy</td><td>meist argmax Q̄, manchmal zufällig</td><td>nein</td><td><code>ens_eps</code></td></tr>
+          <tr><td>UCB</td><td>argmax (Q̄ + β·σ)</td><td>ja, Neugier</td><td><code>ens_ucb</code></td></tr>
+          <tr><td>ε → UCB</td><td>erst ε-greedy, dann UCB</td><td>ja</td><td><code>ens_switch</code></td></tr>
+          <tr><td>Thompson</td><td>pro Episode ein Mitglied auslosen, ihm folgen</td><td>indirekt</td><td><code>boot</code></td></tr>
+          <tr><td>Boltzmann</td><td>Wahrscheinlichkeit nach Q̄ (Softmax)</td><td>nein</td><td>–</td></tr>
+          <tr><td>LCB</td><td>argmax (Q̄ − β·σ), vorsichtig</td><td>ja, Vorsicht</td><td><code>action_from_lcb</code>, als eigene Regel einsetzbar</td></tr>
+          <tr><td>Mehrheitswahl</td><td>jedes Netz stimmt für seine beste Aktion</td><td>nein</td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Auch das Lernverfahren lässt sich tauschen. Double DQN ist im allgemeinen Agenten schon aktiv. Dueling DQN oder Rainbow funktionieren genauso, jedes Mitglied wird dann ein solches Netz. Bei Actor-Critic-Verfahren wie PPO oder SAC bekommt meist nur der Critic ein Ensemble. Das passt zu stufenlosen Aktionen, etwa einer frei wählbaren Insulindosis statt sechs Stufen.</p>
+  </section>
+
+  <section>
+    <h2>Was probly beiträgt</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Schritt</th><th>Umsetzung</th></tr></thead>
+        <tbody>
+          <tr><td>5 verschieden initialisierte Q-Netze</td><td><code>probly ensemble(…, reset_params=True)</code></td></tr>
+          <tr><td>Vorhersagen als Stichprobe (B, A, K)</td><td><code>probly TorchSample</code> (direkt gefüllt, 8× schneller als <code>representer</code>, gleiche Werte)</td></tr>
+          <tr><td>σ als epistemische Varianz</td><td><code>probly SecondOrderVarianceDecomposition</code></td></tr>
+          <tr><td>andere Unsicherheitsquellen</td><td><code>probly dropout</code>, <code>probly subensemble</code> über Adapter im Blueprint</td></tr>
+          <tr><td>Bootstrap-Masken, eigenes Target je Netz</td><td>eigener torch-Code</td></tr>
+          <tr><td>UCB-, LCB-, Thompson-Regel</td><td>eigene Deciders im probly-Stil, als Beitrag für <code>probly.decider</code> gedacht</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Damit die fünf Netze verschieden bleiben, lernt jedes nur aus etwa der Hälfte der Erfahrungen (Bootstrap-Maske p = 0.5) und nutzt sein eigenes Target-Netz.</p>
+  </section>
+
+  <section>
+    <h2>Warum erst ε-greedy, dann UCB</h2>
+    <ol class="steps">
+      <li><b>Episode 0 bis 299, ε-greedy:</b> Der Agent sammelt breit Daten. Wo er oft war, lernen alle Netze dasselbe, und σ wird klein.</li>
+      <li><b>Ab Episode 300, UCB:</b> σ ist jetzt nur noch auf dem wenig besuchten Weg nach rechts unten groß. UCB folgt dieser Spur.</li>
+    </ol>
+    <p>Reines UCB von Beginn an war schwächer: Zu Anfang kommt σ nur aus den zufälligen Startgewichten und zeigt noch nicht, wo wirklich Wissen fehlt.</p>
+  </section>
+
+  <section>
+    <h2>Proof of Concept: 10×10</h2>
+    <p>Gleiches Budget für alle Varianten: 1.000 Episoden, Seeds 0 bis 9, ein Trainingsschritt pro Umgebungsschritt. Gelöst heißt Return 0.99 ohne Zufall am Ende.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>gelöst</th><th>Ziel gefunden</th><th>erster Treffer (Median)</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy</td><td><span class="bar"><i style="--v:30%"></i>3/10</span></td><td>3/10</td><td>Ep. 306</td></tr>
+          <tr><td>Ensemble, ε-greedy</td><td><span class="bar"><i style="--v:50%"></i>5/10</span></td><td>5/10</td><td>Ep. 262</td></tr>
+          <tr><td>Ensemble, UCB</td><td><span class="bar"><i style="--v:50%"></i>5/10</span></td><td>6/10</td><td>Ep. 664</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB</td><td><span class="bar"><i style="--v:100%"></i>10/10</span></td><td>10/10</td><td>Ep. 291</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bis Episode 300 laufen „Ensemble, ε-greedy“ und „ε → UCB“ mit gleichem Seed identisch. Die erste Variante findet das Ziel nur in 5 Seeds, die übrigen 5 hat also die UCB-Phase selbst gefunden.</p>
+    <figure>
+      <div class="frame"><img src="img/lernkurven_size10.png" alt="Lernkurven 10×10: ε → UCB erreicht im Mittel Return 0.99, die anderen Varianten bleiben bei 0.3 bis 0.5"></div>
+      <figcaption>Links: Return ohne Zufall, gemittelt über 10 Seeds. Rechts: Trainingsepisoden mit Belohnung +1, kumuliert.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/heatmaps_size10.png" alt="Heatmaps 10×10: Besuche je Feld und σ nach dem Training für alle vier Varianten"></div>
+      <figcaption>Oben: wie oft jedes Feld besucht wurde (log). Unten: σ nach dem Training. Bei ε → UCB liegt hohes σ entlang der Diagonale, also auf dem Weg zum Ziel.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Proof of Concept: Grenze bei 15×15</h2>
+    <p>Mit 2.000 Episoden und 10 Seeds löst nur ε → UCB überhaupt etwas, und zwar 1 von 10 Seeds. Alle anderen Varianten finden das Ziel nie.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>gelöst</th><th>Ziel gefunden</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy</td><td><span class="bar"><i style="--v:0%"></i>0/10</span></td><td>0/10</td></tr>
+          <tr><td>Ensemble, ε-greedy</td><td><span class="bar"><i style="--v:0%"></i>0/10</span></td><td>0/10</td></tr>
+          <tr><td>Ensemble, UCB</td><td><span class="bar"><i style="--v:0%"></i>0/10</span></td><td>0/10</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB</td><td><span class="bar"><i style="--v:10%"></i>1/10</span></td><td>1/10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <div class="frame"><img src="img/heatmaps_size15.png" alt="Heatmaps 15×15: nur ε → UCB erreicht die Diagonale bis unten rechts"></div>
+      <figcaption>Nur bei ε → UCB reichen die Besuche entlang der Diagonale bis ans Ziel. σ bleibt insgesamt klein, höchstens etwa 0.01.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/lernkurven_size15.png" alt="Lernkurven 15×15: nur ε → UCB erreicht ab etwa Episode 950 einen Treffer in einem Seed"></div>
+      <figcaption>Der Sprung auf 0.1 ist der eine gelöste Seed von zehn.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Was „+ Prior“ bedeutet</h2>
+    <p>Ein Prior ist ein festes Zufallsnetz, das jedes Mitglied des Ensembles zusätzlich bekommt. Es wird zufällig initialisiert und danach <b>nie trainiert</b>. Jedes Mitglied hat ein anderes.</p>
+    <div class="formula">Q<sub>k</sub>(s, a) = f<sub>k</sub>(s, a) + 3 · p<sub>k</sub>(s, a)<small>Randomized Prior Functions: trainiertes Netz plus festes Zufallsnetz</small></div>
+    <p>f<sub>k</sub> ist das normale, trainierte Netz. p<sub>k</sub> ist das feste Prior-Netz mit gleichem Aufbau, 3 ist der Faktor <code>prior_scale</code>. Gelernt wird nur f<sub>k</sub>, und zwar so, dass die Summe stimmt.</p>
+    <h3>Warum das hilft</h3>
+    <p>Ohne Prior starten alle fünf Netze nahe bei null und verallgemeinern ähnlich. Sie werden sich deshalb auch in Zuständen einig, die keines je gesehen hat. σ schrumpft überall, und UCB hat keine Spur mehr, der es folgen kann. Genau das war bei 15×15 im Proof of Concept zu sehen: σ höchstens etwa 0.01.</p>
+    <p>Mit Prior hat jedes Mitglied eine eigene, feste „Vormeinung“. Wo Daten sind, lernt f<sub>k</sub>, den Prior auszugleichen, und die Mitglieder werden sich einig. Wo keine Daten sind, bleiben die verschiedenen Vormeinungen stehen, und σ bleibt groß.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>oft besuchter Zustand</th><th>nie besuchter Zustand</th></tr></thead>
+        <tbody>
+          <tr><td>ohne Prior</td><td>σ klein</td><td>σ klein, das Ensemble ist sich fälschlich einig</td></tr>
+          <tr class="best"><td>mit Prior</td><td>σ klein</td><td>σ groß, UCB geht dorthin</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bild dazu: Fünf Leute mit verschiedenen Vorurteilen. Bei Dingen, die sie gemeinsam gesehen haben, sind sie sich einig. Bei allem anderen gehen ihre Meinungen weiter auseinander, und das zeigt ehrlich, wo niemand etwas weiß.</p>
+    <h3>Woher der Name kommt</h3>
+    <p>„Prior“ stammt aus der Bayes-Statistik: die Annahme, bevor man Daten gesehen hat. Osband et al. (2018) zeigen, dass ein Ensemble mit zufälligen Priors einer Bayes-Unsicherheit nahekommt. Sie nennen das <b>Randomized Prior Functions</b>. Im Code ist es die Klasse <code>WithPrior</code> in <code>qensemble.py</code>. Die Prior-Gewichte sind eingefroren und laufen nicht in den Optimierer.</p>
+    <h3>Was es bringt und kostet</h3>
+    <ul>
+      <li>15×15, 30 Seeds: ε → UCB von 7/30 auf 22/30 gelöst. Auf 10×10 kaum Unterschied (28/30 auf 30/30), dort reicht σ auch ohne Prior.</li>
+      <li>Rechenzeit: Jeder Schritt rechnet ein zweites Netz pro Mitglied mit, auf 15×15 111 statt 75 Sekunden pro Lauf.</li>
+      <li>Bootstrapped DQN + Prior nutzt denselben Baustein. Der Vergleich zeigt also nur den Unterschied in der Aktionswahl: UCB gegen Thompson Sampling.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Vergleich 1: gleiche Schritte, mit Prior auch 15×15</h2>
+    <p>Alle Varianten laufen jetzt mit dem Hauptagenten <code>agents.py</code>: Huber-Loss, Double DQN, gleiches Budget in Schritten. Dazu kommen zwei neue Varianten: unser Verfahren mit Prior-Netzen und Bootstrapped DQN mit Prior als stärkste bekannte Vergleichsbasis. Gelöst heißt Return über 0.5 ohne Zufall am Ende, 30 Seeds je Größe.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>10×10 · 10.000 Schritte</th><th>15×15 · 30.000 Schritte</th><th>Zeit (15×15)</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy</td><td><span class="bar"><i style="--v:20%"></i>6/30</span></td><td><span class="bar"><i style="--v:3%"></i>1/30</span></td><td>18 s</td></tr>
+          <tr><td>Ensemble, ε-greedy</td><td><span class="bar"><i style="--v:70%"></i>21/30</span></td><td><span class="bar"><i style="--v:17%"></i>5/30</span></td><td>70 s</td></tr>
+          <tr><td>Ensemble, UCB</td><td><span class="bar"><i style="--v:63%"></i>19/30</span></td><td><span class="bar"><i style="--v:13%"></i>4/30</span></td><td>73 s</td></tr>
+          <tr><td>Ensemble, ε → UCB</td><td><span class="bar"><i style="--v:93%"></i>28/30</span></td><td><span class="bar"><i style="--v:23%"></i>7/30</span></td><td>75 s</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB + Prior</td><td><span class="bar"><i style="--v:100%"></i>30/30</span></td><td><span class="bar"><i style="--v:73%"></i>22/30</span></td><td>111 s</td></tr>
+          <tr><td>Bootstrapped DQN + Prior</td><td><span class="bar"><i style="--v:73%"></i>22/30</span></td><td><span class="bar"><i style="--v:60%"></i>18/30</span></td><td>111 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Gegen DQN und alle Varianten ohne Prior klar besser.</b> Auf 15×15 steigt ε → UCB mit Prior von 7/30 auf 22/30 (Fisher p ≈ 0.0002), DQN schafft 1/30.</li>
+      <li><b>Gegen Bootstrapped DQN + Prior:</b> auf 10×10 signifikant besser (30/30 gegen 22/30, p ≈ 0.005) und schneller gelöst (Median 4.000 gegen 6.000 Schritte). Auf 15×15 vorn (22/30 gegen 18/30), aber nicht signifikant (p ≈ 0.41). Dort steigt Bootstrapped DQN + Prior am Ende noch.</li>
+      <li><b>Gewichtete Bellman-Updates (SUNRISE)</b> helfen beiden ein wenig: unser Verfahren 29/30 und 24/30, Bootstrapped DQN + Prior 26/30 und 20/30. Am Abstand ändert sich nichts.</li>
+    </ul>
+    <figure>
+      <div class="frame"><img src="img/geloest.png" alt="Anteil gelöster Seeds über die Schritte, 30 Seeds. 10×10: ε → UCB + Prior erreicht 100 %, Bootstrapped DQN + Prior 73 %, DQN 20 %. 15×15: ε → UCB + Prior 73 %, Bootstrapped DQN + Prior 60 %, alle anderen 3 bis 23 %."></div>
+      <figcaption>Anteil der Seeds, die zum jeweiligen Zeitpunkt ohne Zufall das Ziel erreichen. Gestrichelt: DQN.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Haben alle gleich lange trainiert?</h2>
+    <p>Ja, gemessen in Erfahrung: Jede Variante bekommt genau gleich viele Schritte in der Umgebung und gleich viele Trainings-Updates. Das ist der übliche Vergleich in RL, und bei Exploration geht es genau darum: mit möglichst wenig Ausprobieren ans Ziel kommen.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gleich für alle</th><th>10×10</th><th>15×15</th></tr></thead>
+        <tbody>
+          <tr><td>Umgebungsschritte</td><td>10.000 (1.000 Episoden)</td><td>30.000 (2.000 Episoden)</td></tr>
+          <tr><td>Trainings-Updates</td><td>10.000 (eins pro Schritt)</td><td>30.000</td></tr>
+          <tr><td>Netz, Batch, Lernrate, γ, Target-Update</td><td colspan="2">64 Neuronen, 64, 0.0005, 0.99, alle 250 Schritte</td></tr>
+          <tr><td>Seeds</td><td colspan="2">0 bis 29, für jede Variante dieselben</td></tr>
+          <tr><td>Bewertung</td><td colspan="2">10 Messpunkte mit je 3 Episoden ohne Zufall, Aktion = argmax Q̄</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Was sich unterscheidet</h3>
+    <ul>
+      <li><b>Rechenzeit:</b> Ein Update rechnet beim Ensemble alle 5 Netze durch, mit Prior noch einmal 5 feste Netze. Auf 15×15 dauert ein Lauf mit DQN 18 Sekunden, mit Ensemble + Prior 111 Sekunden, also etwa 6-mal so lange. Bootstrapped DQN + Prior kostet genauso viel wie unser Verfahren, dieser Vergleich ist auch bei der Rechenzeit fair.</li>
+      <li><b>Modellgröße:</b> Das Ensemble hat 5-mal so viele trainierbare Parameter. Jedes Mitglied lernt aber nur aus etwa der Hälfte der Erfahrungen (Bootstrap-Masken).</li>
+      <li><b>Einstellungen:</b> Keine Variante wurde getuned. Alle laufen mit denselben Standardwerten. Das ist fair, aber vielleicht nicht für jede Variante das Beste.</li>
+    </ul>
+    <p>Deshalb gibt es zwei Vergleiche: <b>Vergleich 1</b> oben mit gleichen Schritten, <b>Vergleich 2</b> unten mit gleicher Rechenzeit. Unser Verfahren braucht pro Schritt etwa 6-mal so lange wie DQN.</p>
+  </section>
+
+  <section>
+    <h2>Vergleich 2: gleiche Rechenzeit</h2>
+    <p>Hier bekommt DQN etwa so viel Rechenzeit wie das Ensemble, auf zwei Arten: <b>6 Updates pro Schritt</b> bei gleicher Erfahrung, oder <b>6-mal so viele Schritte</b> (60.000 und 180.000) mit einem Update pro Schritt. Bei mehr Schritten sinkt ε weiterhin über 30 % des Budgets, DQN erkundet also auch 6-mal länger zufällig. 30 Seeds, gleiche Bewertung wie oben.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>10×10</th><th>Zeit</th><th>15×15</th><th>Zeit</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, normal</td><td><span class="bar"><i style="--v:20%"></i>6/30</span></td><td>4 s</td><td><span class="bar"><i style="--v:3%"></i>1/30</span></td><td>18 s</td></tr>
+          <tr><td>DQN, 6 Updates pro Schritt</td><td><span class="bar"><i style="--v:17%"></i>5/30</span></td><td>25 s</td><td><span class="bar"><i style="--v:3%"></i>1/30</span></td><td>110 s</td></tr>
+          <tr><td>DQN, 6× so viele Schritte</td><td><span class="bar"><i style="--v:47%"></i>14/30</span></td><td>31 s</td><td><span class="bar"><i style="--v:0%"></i>0/30</span></td><td>131 s</td></tr>
+          <tr><td>Bootstrapped DQN + Prior</td><td><span class="bar"><i style="--v:73%"></i>22/30</span></td><td>25 s</td><td><span class="bar"><i style="--v:60%"></i>18/30</span></td><td>111 s</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB + Prior</td><td><span class="bar"><i style="--v:100%"></i>30/30</span></td><td>25 s</td><td><span class="bar"><i style="--v:73%"></i>22/30</span></td><td>111 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Mehr Updates helfen DQN nicht:</b> 5/30 und 1/30, so wie ohne. Öfter aus denselben Daten zu lernen, ersetzt keine Exploration.</li>
+      <li><b>Mehr Schritte helfen auf 10×10 etwas:</b> 14/30 statt 6/30. Unser Verfahren löst mit gleicher Rechenzeit trotzdem alle 30 (p ≈ 2·10⁻⁶).</li>
+      <li><b>Auf 15×15 bringt auch 6-mal so viel Erfahrung nichts:</b> 0/30 nach 12.000 Episoden. Zufälliges Ausprobieren trifft den Weg dort nur etwa einmal in 32.000 Episoden.</li>
+      <li>Damit ist klar: Der Vorsprung kommt von der gezielten Exploration, nicht von der zusätzlichen Rechenzeit.</li>
+    </ul>
+    <figure>
+      <div class="frame"><img src="img/geloest_zeit.png" alt="Anteil gelöster Seeds über die Rechenzeit pro Lauf. 10×10: Ensemble + Prior 100 % nach etwa 17 Sekunden, DQN mit 6× Schritten 47 %, DQN mit 6 Updates 17 %. 15×15: Ensemble + Prior 73 %, Bootstrapped DQN + Prior 60 %, alle DQN-Varianten 0 bis 3 %."></div>
+      <figcaption>Gleiche Daten, aber über der Rechenzeit statt über den Schritten. Gemessen mit 10 Läufen parallel auf einem Mac, ein CPU-Thread pro Lauf. Die Zeit eines Messpunkts ist anteilig aus der Laufzeit geschätzt.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Erster Test außerhalb von Deep Sea: Glukose-Simulation</h2>
+    <p>simglucose simuliert eine Person mit Typ-1-Diabetes (hier <code>adolescent#001</code>). Der Agent wählt alle 3 Minuten die Basalrate aus 6 Stufen. Pro Schritt gibt es 1 − Risiko/100 als Belohnung, ein Tag hat 480 Schritte, das Maximum pro Tag ist also 480. Ein Tag bricht ab, wenn der Blutzucker unter 70 oder über 350 mg/dl fällt bzw. steigt. Budget: 20.000 Schritte, etwa 6 Wochen simulierte Zeit, 10 Seeds.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>Return am Ende</th><th>schlechtester Seed</th><th>abgebrochene Tage im Training</th><th>Zeit pro Lauf</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy</td><td>435 ± 48</td><td>301</td><td>0 von 410</td><td>397 s</td></tr>
+          <tr><td>Bootstrapped DQN + Prior</td><td>398 ± 70</td><td>249</td><td>12 von 414</td><td>493 s</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB + Prior</td><td>440 ± 17</td><td>405</td><td>0 von 410</td><td>384 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Im Mittel gleichauf mit DQN</b> (440 gegen 435, Mann-Whitney p ≈ 0.34). Einen Vorteil beim Ergebnis zeigt dieser Test nicht.</li>
+      <li><b>Am stabilsten:</b> kleinste Streuung, der schlechteste Seed liegt bei 405 statt 301 (DQN) und 249 (Bootstrapped DQN + Prior). Gegen Bootstrapped DQN + Prior ist der Unterschied in der Streuung signifikant (Levene p ≈ 0.003), gegen DQN nicht (p ≈ 0.28).</li>
+      <li><b>Sicherer beim Lernen als Bootstrapped DQN + Prior:</b> Nur Bootstrapped DQN + Prior hatte gefährliche Tage im Training (12). Es folgt einen ganzen Tag lang einem einzelnen Netz, auch einem, das falsch liegt. UCB nutzt dagegen den Mittelwert aller Netze.</li>
+      <li><b>Rechenzeit ohne Nachteil:</b> Hier braucht die Simulation die meiste Zeit, alle Verfahren sind etwa gleich schnell.</li>
+    </ul>
+    <p><b>Einschränkungen:</b> Alle Kurven sind schon nach 2.000 Schritten (4 Tagen) auf ihrem Niveau, das kurze Budget zeigt kaum Lernfortschritt. Getestet wurde nur eine Person. Ein Vergleich mit der Standardtherapie (immer die Grundrate) fehlt hier.</p>
+    <figure>
+      <div class="frame"><img src="img/glucose.png" alt="Lernkurven Glukose: Ensemble + Prior und DQN um 440 bis 450 pro Tag, Bootstrapped DQN + Prior um 390 bis 400 mit breiter Streuung"></div>
+      <figcaption>Return pro simuliertem Tag ohne Zufall, Mittel über 10 Seeds, Band = Standardabweichung.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Vergleich 3: Unsicherheitsquelle austauschen</h2>
+    <p>Mit dem Blueprint <code>probly_rl</code> lässt sich die Unsicherheitsquelle tauschen, ohne sonst etwas zu ändern. Hier MC-Dropout aus probly (<code>p = 0.1</code>, 30 Durchläufe) gegen das Ensemble. Deep Sea 10×10, 10.000 Schritte, 30 Seeds, gleiche Bewertung wie in Vergleich 1. Keine Variante wurde getuned.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>gelöst</th><th>σ am Anfang</th><th>σ am Ende</th><th>Zeit</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy (Vergleich 1)</td><td><span class="bar"><i style="--v:20%"></i>6/30</span></td><td>–</td><td>–</td><td>4 s</td></tr>
+          <tr><td>MC-Dropout, UCB</td><td><span class="bar"><i style="--v:3%"></i>1/30</span></td><td>0.007</td><td>0.002</td><td>13 s</td></tr>
+          <tr><td>MC-Dropout, ε → UCB</td><td><span class="bar"><i style="--v:27%"></i>8/30</span></td><td>0.008</td><td>0.013</td><td>12 s</td></tr>
+          <tr><td>Ensemble, ε → UCB (Vergleich 1)</td><td><span class="bar"><i style="--v:93%"></i>28/30</span></td><td>0.047</td><td>0.023</td><td>17 s</td></tr>
+          <tr class="best"><td>Ensemble, ε → UCB + Prior</td><td><span class="bar"><i style="--v:100%"></i>30/30</span></td><td>0.129</td><td>0.029</td><td>26 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>MC-Dropout hilft bei der Exploration nicht:</b> 8/30 ist praktisch DQN (6/30, Fisher p ≈ 0.76). Gegen das Ensemble ohne Prior ist der Abstand deutlich (28/30, p ≈ 10⁻⁷).</li>
+      <li><b>Der Grund ist sichtbar in σ:</b> Beim Dropout ist σ am Anfang etwa 15-mal kleiner als beim Ensemble mit Prior und schrumpft im Lauf nicht, sondern wächst sogar leicht. Es zeigt also nicht an, wo der Agent noch nichts weiß. Das passt zur bekannten Kritik an MC-Dropout (Osband et al. 2016, 2018).</li>
+      <li><b>Reines UCB mit Dropout ist schlechter als Zufall</b> (1/30): Ohne ε-Phase folgt der Agent einem σ, das kaum Information enthält.</li>
+      <li>Das passt zur Beobachtung aus dem Glukose-Teilprojekt: <b>Ensemble besser als MC-Dropout.</b></li>
+      <li>Nebenbei: Das Ensemble mit Prior löst mit dem neuen Blueprint wieder 30/30, so wie im alten Code.</li>
+    </ul>
+    <p><b>Einschränkung:</b> nur eine Dropout-Rate (0.1) getestet. Eine höhere Rate könnte σ vergrößern, ändert aber nichts daran, dass es mit mehr Daten kaum kleiner wird.</p>
+    <figure>
+      <div class="frame"><img src="img/unsicherheit.png" alt="Lernkurven Deep Sea 10×10: Ensemble ε → UCB + Prior erreicht 0.99, MC-Dropout ε → UCB bleibt um 0.25, MC-Dropout UCB nahe 0"></div>
+      <figcaption>Return ohne Zufall über die Schritte, Mittel über 30 Seeds, Band = Standardabweichung.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Fazit</h2>
+    <p>Die Unsicherheit aus dem probly-Ensemble lenkt die Exploration gezielt zum Ziel, wenn vorher genug Daten gesammelt wurden. Ohne Prior verschwindet σ bei 15×15 zu früh. Mit Prior-Netzen bleibt es in unbekannten Zuständen groß, und das Verfahren löst 22 von 30 Seeds.</p>
+    <h3>Einschränkungen</h3>
+    <ul>
+      <li>Nur eine Einstellung getestet: K = 5, β = 2, Umschalten nach 30 % des Budgets.</li>
+      <li>Eine feste Karte (<code>mapping_seed = 42</code>), 30 Seeds je Größe.</li>
+      <li>Der Vorsprung vor Bootstrapped DQN + Prior ist auf 10×10 signifikant, auf 15×15 nicht.</li>
+      <li>Ensemble + UCB gibt es schon (Chen et al. 2017, SUNRISE 2021). Neu sind der Wechsel ε → UCB und die austauschbare Unsicherheit aus probly.</li>
+    </ul>
+    <h3>Nächste Schritte</h3>
+    <ul>
+      <li>Mehrere Karten und ein größeres Budget auf 15×15: Holt Bootstrapped DQN + Prior auf?</li>
+      <li>Deep Sea 20×20 und größer</li>
+      <li>β und Umschaltzeitpunkt variieren</li>
+      <li>Die anderen Umgebungen: Gymnasium und JAXtari, bei simglucose längeres Budget und mehrere Personen</li>
+    </ul>
+  </section>
+
+  <section id="offen">
+    <h2>Alles, was noch offen ist</h2>
+    <p>Alle Ideen von dieser Seite, die noch nicht eingebaut oder gelaufen sind, in einer Liste. Sortiert nach Aufwand, innerhalb einer Stufe nach Nutzen. <span class="tag star">zuerst</span> markiert, womit ich anfangen würde. Der Verweis rechts öffnet das passende Thema weiter unten mit der ausführlichen Erklärung.</p>
+    <div class="counts">
+      <div class="stat"><b>10</b><span>nur Läufe oder Rechnen, kein neuer Code</span></div>
+      <div class="stat"><b>19</b><span>wenig Code, je höchstens ein Tag</span></div>
+      <div class="stat"><b>18</b><span>mittlerer Aufwand</span></div>
+      <div class="stat"><b>6</b><span>großer Umbau, eher Ausblick</span></div>
+      <div class="stat"><b>7</b><span>Beiträge an probly selbst, drei vorbereitet</span></div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head"><h3>Stufe 1: Nur Läufe</h3><span>Alles schon als Einstellung in <code>AgentConfig</code> bzw. <code>benchmark.py</code></span></div>
+      <ol class="todo">
+        <li><span><span class="tag star">zuerst</span><b>Ausrechnen, wie viele Seeds 15×15 braucht.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">Für 73 % gegen 60 % (22/30 gegen 18/30) hat der Fisher-Test bei 30 Seeds nur etwa 14 % Power. Für 80 % braucht es etwa 200 bis 250 Seeds pro Variante (simuliert). Mit 30 Seeds konnte das Ergebnis also gar nicht signifikant werden. Das gehört so in die Präsentation.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>Größeres Budget auf 15×15.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Bootstrapped DQN + Prior steigt am Ende noch. Holt es mit 60.000 oder 100.000 Schritten auf, oder bleibt der Abstand? Die wichtigste offene Frage zum Hauptergebnis.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>Deep Sea 20×20 und Skalierungskurve.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>deepsea20</code> gibt es schon. Schritte bis gelöst gegen N (10, 15, 20) ist die klassische Abbildung für tiefe Exploration.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>UCB mit Prior ohne ε-Phase.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why"><code>ens_ucb_prior</code> ist eingebaut, aber noch nicht auf 30 Seeds gelaufen. Zeigt, ob der Wechsel ε → UCB mit Prior überhaupt noch nötig ist. Das betrifft direkt den Teil, der als neu gilt.</span></li>
+        <li><span><b>β und Umschaltzeitpunkt variieren.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>--beta 0.5 1 2 4</code>, <code>--switch-frac 0.1 0.3 0.5</code>. Zeigt, wie empfindlich das Ergebnis auf die Einstellung reagiert.</span></li>
+        <li><span><b>K und Bootstrap-Masken.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>--num-members 3 5 10</code>, <code>--mask-prob 1.0</code>. Braucht es fünf Netze? Kleineres K wäre auch eine Antwort auf die Rechenzeit.</span></li>
+        <li><span><b>Prior-Stärke variieren.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why"><code>--prior-scale 1 3 10</code>. Bisher nur 3 getestet. Ist er zu groß, braucht das Ensemble lange, den Prior auszugleichen.</span></li>
+        <li><span><b>Glukose: längeres Budget, mehrere Personen.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">Bisher sind die Kurven nach 4 Tagen flach, und es gibt nur eine Person. Mit 100.000 Schritten und Kind, Jugendlichem, Erwachsenem wird der Test aussagekräftiger.</span></li>
+        <li><span><b>Gymnasium und JAXtari wirklich vergleichen.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">MountainCar, Acrobot und Freeway haben dünne Belohnung. Dort sollte UCB helfen, auf CartPole darf es nicht schaden.</span></li>
+        <li><span><b>SUNRISE-Gewichtung mit allen Varianten.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>--weighted-backup 10</code> lief bisher nur für zwei Varianten. Ein vollständiger Durchlauf macht den Vergleich mit SUNRISE sauber.</span></li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head"><h3>Stufe 2: Wenig Code</h3><span>Je ein paar Zeilen bis ein Tag</span></div>
+      <ol class="todo">
+        <li><span><span class="tag star">zuerst</span><b>Mehrere Deep-Sea-Karten.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>mapping_seed</code> ist fest auf 42. Als Einstellung herausführen und z. B. 5 Karten × 30 Seeds rechnen. Sonst bleibt die Frage, ob die Karte zufällig günstig war.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>Unsicherheit ins Target übernehmen.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">r + γ·max [Q(s′) + β·σ(s′)]. Behebt, dass UCB nur einen Schritt weit schaut. Bonus begrenzen, sonst schaukeln sich die Werte auf.</span></li>
+        <li><span><b>n-Schritt-Returns.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">n = 3 bis 5. Die +1 kommt schneller am Start an. Für alle Varianten gleich einschalten, sonst ist der Vergleich unfair.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>σ entlang des optimalen Wegs loggen, mit Q* vergleichen.</b></span><a class="ref" href="#ideen" data-topic="1">Thema 1</a><span class="why">Q* ist für Deep Sea exakt bekannt. Zeigt, ob σ dort groß ist, wo |Q̄ − Q*| groß ist. Das wäre die Abbildung, die erklärt, <i>warum</i> der Prior hilft.</span></li>
+        <li><span><b>Zählbonus als Obergrenze.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Bonus β/√n(s, a) mit echten Besuchszählern. Kein Ensemble, aber ein „Orakel“: So gut kann gezielte Exploration ungefähr werden.</span></li>
+        <li><span><b>Tabellen-Q-Learning mit Optimismus.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Zeigt, was die neuronalen Netze kosten. Bei N² Zuständen ist eine Tabelle sehr stark.</span></li>
+        <li><span><span class="tag done">halb eingebaut</span><b>Subensemble aus probly.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">probly's <code>subensemble</code> so wie es ist (Rumpf eingefroren, nur Köpfe lernen) ist jetzt ein Adapter im Blueprint: <code>uncertainty="subensemble"</code>. Offen: Läufe auf 30 Seeds und die zweite Fassung mit trainierbarem Rumpf, also das Original-Bootstrapped-DQN.</span></li>
+        <li><span><span class="tag done">eingebaut</span><b>MC-Dropout aus probly.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein Netz, σ aus 30 Durchläufen mit Dropout (<code>mc_samples</code>). Adapter im Blueprint, Varianten <code>drop_ucb</code> und <code>drop_switch</code>. <b>Ergebnis (30 Seeds, 10×10):</b> 8/30 und 1/30, also nicht besser als DQN. Siehe „Vergleich 3“. Offen: andere Dropout-Raten.</span></li>
+        <li><span><b>Weitere Aktionsregeln.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Boltzmann, LCB und Mehrheitswahl als Modus in <code>act()</code>. Stehen in der Tabelle oben noch mit „–“.</span></li>
+        <li><span><b>Adaptiv umschalten.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">Umschalten nach der ersten Belohnung oder wenn σ stabil ist, statt fest bei 30 %.</span></li>
+        <li><span><b>β normalisieren.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">σ durch die laufende Streuung der Q-Werte teilen. Nötig, sobald Deep Sea (Returns um 1) und LunarLander (um 200) dieselbe Einstellung bekommen.</span></li>
+        <li><span><b>Statistik mit rliable.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">IQM mit Bootstrap-Konfidenzintervallen für Returns (Glukose, Gymnasium). Für Erfolgsquoten weiter Fisher.</span></li>
+        <li><span><b>Agenten speichern und abspielen.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>torch.save</code> am Ende des Laufs, dazu ein Skript, das den Weg durchs Raster zeigt. Gut für die Präsentation und Voraussetzung für die Tests in Thema 9.</span></li>
+        <li><span><b>Glukose: Standardtherapie als Vergleich, ruff.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Ein Agent, der immer die Grundrate gibt, als untere Grenze. Dazu <code>ruff</code> in der GitHub-Action für einheitlichen Stil.</span></li>
+        <li><span><b>Gleiches Tuning für alle.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">Jede Variante bekommt dasselbe Suchbudget, z. B. 20 Optuna-Versuche über β, Lernrate und <code>prior_scale</code>. Dann trägt der Einwand „ihr habt nur eure Variante gut eingestellt“ nicht mehr.</span></li>
+        <li><span><b>Ein gemeinsames Target statt eines pro Mitglied.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Die fehlende Ablation neben Masken und K. Läuft es genauso gut, wird das Verfahren einfacher und billiger.</span></li>
+        <li><span><b>Andere Kodierung der Eingabe.</b></span><a class="ref" href="#ideen" data-topic="1">Thema 1</a><span class="why">Deep Sea mit One-Hot gegen (Zeile, Spalte) als zwei Zahlen. Mit Koordinaten verallgemeinern die Netze stärker, σ sollte schneller schrumpfen. Prüft die Erklärung, warum der Prior hilft.</span></li>
+        <li><span><b>Bandit-Test vorab.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">UCB mit probly-σ auf einem einfachen mehrarmigen Banditen, wo der optimale Regret bekannt ist. Zeigt in Minuten, ob σ richtig skaliert und welches β passt.</span></li>
+        <li><span><b>Regret statt nur Erfolgsquote.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">Kumulierter Regret über die Episoden, so wie bsuite Deep Sea bewertet. Macht die Zahlen direkt mit Veröffentlichungen vergleichbar.</span></li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head"><h3>Stufe 3: Mittlerer Aufwand</h3><span>Ein paar Tage, neue Bausteine</span></div>
+      <ol class="todo">
+        <li><span><span class="tag star">zuerst</span><b>Aleatorisch und epistemisch trennen, auf Deep Sea mit Rauschen.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied gibt Mittelwert und Varianz aus (<code>het_net</code>), probly zerlegt, UCB nutzt nur den epistemischen Teil. Test auf <code>deep_sea_stochastic</code>. Das ist der Versuch, der probly am deutlichsten rechtfertigt.</span></li>
+        <li><span><b>Distributional RL pro Mitglied (QR-DQN).</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied sagt eine Verteilung über den Return vorher. Die liefert den aleatorischen Anteil, das Ensemble den epistemischen (Clements et al., 2019). Ein zweiter Weg zur Trennung neben <code>het_net</code>.</span></li>
+        <li><span><b>Mitglieder beim Training vektorisieren.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Gewichte stapeln, ein <code>einsum</code> statt fünf Durchläufe. Der größte Hebel gegen den Faktor 6 bei der Rechenzeit.</span></li>
+        <li><span><b>Unsicherheitsquellen systematisch vergleichen.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">BatchEnsemble, Laplace, SNGP, DDU neben Ensemble, Subensemble und Dropout. Gleiche UCB-Regel, nur σ wechselt. Frage: nützlichste Unsicherheit pro Rechenzeit.</span></li>
+        <li><span><b>Information-Directed Sampling.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Braucht beide Unsicherheitsanteile. Lohnt sich erst nach der Trennung oben.</span></li>
+        <li><span><b>Kalibrierung von σ messen.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Mit probly's Evaluationswerkzeugen und Q* aus Deep Sea. Baut auf dem σ-Logging aus Stufe 2 auf.</span></li>
+        <li><span><b>Replay nach Unsicherheit gewichten.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Prioritized Replay mit σ oder TD-Fehler als Priorität.</span></li>
+        <li><span><b>RND und NoisyNets als Vergleich.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Zwei bekannte Verfahren ohne Ensemble. Zeigen, ob gerade die Unsicherheit der Grund für den Erfolg ist.</span></li>
+        <li><span><b>bsuite komplett.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">23 Experimente mit fertiger Auswertung und Radar-Diagramm. Macht die Ergebnisse mit Veröffentlichungen vergleichbar.</span></li>
+        <li><span><b>Credal Sets zur Aktionswahl.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein Intervall pro Aktion, dominierte Aktionen fallen weg. probly hat Credal-Methoden.</span></li>
+        <li><span><b>Glukose: vorsichtig im Einsatz.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">UCB im Training, LCB im Einsatz.</span></li>
+        <li><span><b>Glukose: an Standardregler abgeben.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">Bei großem σ übernimmt der Basal-Bolus-Regler aus simglucose. Messen: Zeit im Zielbereich und wie oft abgegeben wird.</span></li>
+        <li><span><b>Glukose: auf neue Person übertragen.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Auf neun Personen trainieren, auf der zehnten testen. Steigt σ bei der neuen Person?</span></li>
+        <li><span><b>σ als Warnsignal bei JAXtari-Mods.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Auf Pong trainieren, auf <code>lazy_enemy</code> testen. Steigt σ, lernt UCB schneller um?</span></li>
+        <li><span><b>Interaktive Lernkurve auf dieser Seite.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Schieberegler über die Episoden mit Besuchen und σ im Raster. Der Lauf muss dafür alle 50 Episoden die Karten speichern.</span></li>
+        <li><span><b>Vielfalt im Ensemble fördern.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">Ein Zusatzterm im Loss schiebt die Mitglieder auseinander (Repulsive Ensembles, Negative Correlation Learning). Ein dritter Weg gegen schrumpfendes σ, neben Prior und Masken.</span></li>
+        <li><span><b>Glukose offline lernen.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">Daten mit dem Standardregler sammeln, nur daraus lernen, mit Q̄ − β·σ als Pessimismus (wie SAC-N, EDAC). Dieselbe probly-Unsicherheit einmal optimistisch, einmal vorsichtig. Medizinisch realistischer, weil niemand am Menschen ausprobiert.</span></li>
+        <li><span><b>Sicher explorieren.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">UCB wählt nur unter Aktionen, deren LCB über einer Sicherheitsgrenze liegt, und das schon im Training. Messbar an den abgebrochenen Tagen, bei Bootstrapped DQN + Prior bisher 12.</span></li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head"><h3>Stufe 4: Großer Umbau</h3><span>Eher Ausblick als nächster Schritt</span></div>
+      <ol class="todo">
+        <li><span><b>Alles in JAX.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">JAXtari + Flax + probly-Flax auf der GPU. Der Weg zu echten Atari-Ergebnissen.</span></li>
+        <li><span><b>Viele Umgebungen parallel.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Vector-Envs in Gymnasium, <code>vmap</code> in JAXtari. Ändert die Trainingsschleife grundlegend.</span></li>
+        <li><span><b>Feste Einstellungen für alle Umgebungen.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Wie DreamerV3: β normalisieren, Belohnungen skalieren, eine Einstellung für alles.</span></li>
+        <li><span><b>Gemeinsame Eingabe aus Objekten.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Ein kleiner Transformer über JAXtari-Objektlisten, ein Ausgabekopf pro Spiel.</span></li>
+        <li><span><b>Weiterlernen ohne zu vergessen.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Mehrere Aufgaben nacheinander, getrennte Replay-Speicher, σ zeigt die aktuelle Aufgabe.</span></li>
+        <li><span><b>Stufenlose Insulindosis mit Ensemble-Critic.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">SAC mit einem Ensemble als Critic (REDQ) statt 6 Stufen. Neuer Agententyp, deshalb hier.</span></li>
+      </ol>
+    </div>
+
+    <div class="tier">
+      <div class="tier-head"><h3>Beitrag an probly</h3><span>Die Betreuenden wünschen sich einen Beitrag. Hauptvorschlag: Regeln zur Aktionswahl für <code>probly.decider</code>, Prototyp fertig. Vorher ein Issue öffnen, so will es die CONTRIBUTING.md.</span></div>
+      <ol class="todo">
+        <li><span><span class="tag done">Prototyp</span><b>Aktionswahl als probly-Decider.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why"><code>action_from_mean</code>, <code>_ucb</code>, <code>_lcb</code>, <code>_thompson</code>: machen aus einer probly-Stichprobe von Q-Werten eine Aktion, für NumPy und torch. Liegt in <code>probly_contrib/decider_action/</code>, 13 Tests, besteht probly's Ruff-Regeln. <code>agents.py</code> nutzt es schon, die Ergebnisse sind bitgleich zu vorher. Offen: Issue, Fork, PR.</span></li>
+        <li><span><span class="tag done">Prototyp</span><b>Blueprint <code>probly_rl</code> als Begleitpaket.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein DQN-Agent, in den man Umgebung, Netz, probly-Methode und Explorationsregel einsetzt. Drei Adapter (Ensemble, MC-Dropout, Subensemble), 21 eigene Tests, deine Experimente laufen schon darüber. Gedacht als eigenes kleines Paket neben probly, nicht im Kern. Offen: mit den Betreuenden klären, ob und wo es veröffentlicht wird.</span></li>
+        <li><span><span class="tag star">zuerst</span><span class="tag done">Entwurf fertig</span><b>Issue: Varianzzerlegung ignoriert Gewichte.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Bei gewichteten Stichproben liefert <code>sample_var()</code> 9, <code>SecondOrderVarianceDecomposition(...).epistemic</code> aber 25, als gäbe es keine Gewichte. Betrifft NumPy und torch, in v0.9.1 und auf <code>main</code>. Gefunden beim Schreiben der Deciders. Entwurf mit Code zum Nachrechnen: <code>docs/probly_beitrag/issue_weighted_variance.md</code>. Ein echter Fehler ist der beste Einstieg für einen Beitrag.</span></li>
+        <li><span><b>Issue: <code>representer</code> ist 8× langsamer als nötig.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Messung und Umgehung gibt es schon. Ein kurzes Issue mit den Zahlen.</span></li>
+        <li><span><b>PR: <code>subensemble</code> mit trainierbarem Rumpf.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Eine Option wie <code>freeze_backbone=False</code>. Dann taugt <code>subensemble</code> auch für Netze, die von Null lernen, nicht nur für vortrainierte.</span></li>
+        <li><span><span class="tag star">zuerst</span><b>Beispiel für die probly-Galerie.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein eigenständiges Skript in <code>examples/</code>: kleines Deep Sea in NumPy, Ensemble + UCB gegen ε-greedy, mit Besuchs- und σ-Karte. Keine neuen Abhängigkeiten, zeigt eine Anwendung, die probly noch nicht hat. Die größte Chance, angenommen zu werden.</span></li>
+        <li><span><b>Weitere Regeln: IDS, nur epistemische Unsicherheit.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Information-Directed Sampling als fünfter Decider. Mit Mitgliedern, die Mittelwert und Varianz ausgeben, wird die Option <code>uncertainty="epistemic"</code> erst richtig wirksam. Das wäre ein zweiter PR.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="ideen">
+    <h2>Wie es weitergehen kann</h2>
+    <p>Zehn Themen, jedes aufklappbar. Jeder Punkt zeigt zuerst die Kurzfassung, ein Klick öffnet die Erklärung. <span class="tag done">eingebaut</span> heißt: im Code vorhanden und getestet. <span class="tag done">erledigt</span> heißt: Versuch gelaufen, Ergebnis steht dabei.</p>
+    <div class="toolbar">
+      <button type="button" id="open-all">Alles aufklappen</button>
+      <button type="button" id="close-all">Alles zuklappen</button>
+    </div>
+
+    <details class="topic">
+      <summary><span class="num">1</span><span class="t">Diagnose: Warum scheitert 15×15?</span><span class="chev"></span><span class="sub">Erst verstehen, dann verbessern</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><span class="tag done">erledigt</span><b>σ schrumpft zu schnell.</b> <span>Bestätigt: Mit Prior-Netzen löst ε → UCB 15×15.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Bei 15×15 lag σ nach dem Training höchstens bei etwa 0.01. Die Netze übertragen, was sie in bekannten Zuständen gelernt haben, auch auf unbekannte. Dadurch sinkt σ dort, ohne dass der Agent je da war. Der Bonus β·σ reicht dann nicht mehr, um bis ans Ziel zu führen.</p><p><b>Prüfen:</b> σ entlang des optimalen Wegs über die Episoden loggen. Fällt es auf Feldern, die nie besucht wurden, ist das der Fehler. Gegenmittel sind Prior-Netze (Thema 2).</p><p><b>Ergebnis:</b> Mit Prior-Netzen löst ε → UCB auf 15×15 22 von 30 Seeds statt 7 von 30. Das schnelle Schrumpfen von σ war also der Hauptgrund. Das σ-Logging entlang des optimalen Wegs fehlt noch, wäre aber ein schönes Bild dazu.</p></div></details>
+        <details class="item"><summary><span><b>UCB schaut nur einen Schritt weit.</b> <span>Der Bonus gilt nur für den aktuellen Zustand.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>UCB vergleicht Q̄ + β·σ nur für die nächste Aktion. Dass zehn Felder tiefer noch viel Unbekanntes liegt, sieht der Agent nicht. Tiefe Exploration braucht aber genau diesen Blick nach vorne.</p><p><b>Gegenmittel:</b> die Unsicherheit ins Target übernehmen (Thema 2) oder pro Episode einem Mitglied folgen (Thompson Sampling).</p></div></details>
+        <details class="item"><summary><span><b>Die Belohnung kommt zu langsam zurück.</b> <span>1-Schritt-Targets brauchen viele Updates.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Die +1 liegt am Ende einer Kette von 15 Schritten. Mit 1-Schritt-Targets wandert sie pro Update nur ein Feld zurück. Bis der Start davon erfährt, hat der Agent die Spur oft schon verloren.</p><p><b>Gegenmittel:</b> n-Schritt-Returns (Thema 2).</p></div></details>
+        <details class="item"><summary><span><b>Mit dem wahren Q* vergleichen.</b> <span>Deep Sea lässt sich exakt ausrechnen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Für Deep Sea ist das optimale Q* bekannt. Vergleicht man Q̄ und σ mit |Q̄ − Q*|, sieht man direkt, ob σ den echten Fehler abbildet. Ist σ klein, wo der Fehler groß ist, misst das Ensemble die falsche Unsicherheit.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">2</span><span class="t">Die Methode verbessern</span><span class="chev"></span><span class="sub">Bessere Exploration bei gleichem Budget</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Randomized Prior Functions.</b> <span>Jedes Mitglied bekommt ein festes Zufallsnetz dazu.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Q<sub>k</sub>(s) = f<sub>k</sub>(s) + λ·p<sub>k</sub>(s). Das Prior-Netz p<sub>k</sub> wird nie trainiert. Wo Daten sind, gleicht f<sub>k</sub> den Prior aus, und die Mitglieder werden sich einig. Wo keine Daten sind, bleiben die verschiedenen Priors stehen, und σ bleibt groß. Das ist der bekannte Weg, Deep Sea bei großem N zu lösen (Osband et al., 2018).</p><p>Im Code: <code>QEnsemble(..., prior_scale=3.0)</code>, Varianten <code>ens_switch_prior</code>, <code>ens_ucb_prior</code>, <code>boot_prior</code>. Mit Prior ist σ in den Tests etwa doppelt so groß.</p><p><b>Ergebnis (30 Seeds):</b> 15×15 von 7/30 auf 22/30, 10×10 von 28/30 auf 30/30. Ausführlich im Abschnitt „Was „+ Prior“ bedeutet“ oben.</p></div></details>
+        <details class="item"><summary><span><b>Unsicherheit ins Target übernehmen.</b> <span>Optimismus wandert vom Ziel zum Start.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Statt r + γ·max Q(s′) wird das Target r + γ·max [Q(s′) + β·σ(s′)]. Dann fließt die Neugier für spätere Zustände in die Bewertung früherer Zustände ein. UCB schaut so nicht mehr nur einen Schritt weit. Verwandt mit der „Uncertainty Bellman Equation“ (O’Donoghue et al., 2018).</p><p>Aufwand: wenige Zeilen in <code>train_step</code>. Wichtig ist, den Bonus zu begrenzen, sonst schaukeln sich die Q-Werte auf.</p></div></details>
+        <details class="item"><summary><span><b>n-Schritt-Returns.</b> <span>Belohnung schneller zurückgeben.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Target = r<sub>t</sub> + γr<sub>t+1</sub> + … + γ<sup>n</sup>·max Q(s<sub>t+n</sub>). Mit n = 3 bis 5 kommt die Belohnung in Deep Sea mehrfach schneller am Start an. Fast alle modernen DQN-Varianten (z. B. Rainbow) nutzen das.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Thompson Sampling.</b> <span>Pro Episode einem zufälligen Mitglied folgen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Jedes Mitglied ist eine plausible Hypothese über die Welt. Folgt der Agent eine ganze Episode lang einer Hypothese, erkundet er konsequent in eine Richtung statt bei jedem Schritt neu zu würfeln. Das ist Bootstrapped DQN (Osband et al., 2016), im Code die Variante <code>boot</code>.</p></div></details>
+        <details class="item"><summary><span><b>Adaptiv umschalten.</b> <span>Nicht fest bei 30 % des Budgets.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Der feste Umschaltpunkt passt nicht zu jeder Umgebung. Besser wäre: umschalten, sobald σ sich stabilisiert, sobald der Buffer eine Mindestgröße hat oder sobald zum ersten Mal eine Belohnung kam. Mit Prior-Netzen könnte die ε-Phase ganz entfallen, weil σ dann schon am Start sinnvoll ist (Variante <code>ens_ucb_prior</code>).</p></div></details>
+        <details class="item"><summary><span><b>β normalisieren oder lernen.</b> <span>Ein β für alle Umgebungen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>σ hat die Einheit der Belohnung. In Deep Sea liegen Returns bei 1, in LunarLander bei 200. Ein festes β passt deshalb nicht überall. Möglichkeiten: σ durch die laufende Streuung der Q-Werte teilen, β über die Zeit senken oder β wie einen Banditen zwischen mehreren Werten wählen lassen.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Double DQN, Huber-Loss, Gradient Clipping.</b> <span>Standard-Stabilisierung.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Double DQN verringert die Überschätzung von Q-Werten. Huber-Loss und Gradient Clipping verhindern, dass einzelne große Fehler das Training sprengen. Im allgemeinen Agenten (<code>agents.py</code>) sind alle drei aktiv, damit Vergleiche auf LunarLander und Atari fair sind.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">3</span><span class="t">Schneller und effizienter</span><span class="chev"></span><span class="sub">Gemessen auf deinem Mac, CPU, ein Thread</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>probly-representer umgehen.</b> <span>8× schneller, bitgleiche Werte.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Gemessen: <code>representer(...).predict()</code> braucht etwa 1,4 ms pro Aufruf, die fünf Netze selbst nur 0,03 ms. Jetzt rechnen wir die Netze direkt und packen das Ergebnis in eine probly-<code>TorchSample</code>. Die Varianzzerlegung bleibt von probly. Zusammen 0,17 ms statt 1,5 ms, und alle Deep-Sea-Ergebnisse sind identisch geblieben.</p><p>Folge: Bei der Aktionswahl ist das Ensemble jetzt etwa 1,4× so teuer wie ein einzelnes Netz statt 7×. Das wäre auch ein sinnvoller Hinweis an das probly-Team.</p><p><b>Aber:</b> Beim Training rechnet jedes Update alle 5 Netze vorwärts und rückwärts, mit Prior zusätzlich die 5 Prior-Netze vorwärts. Ein ganzer Lauf dauert deshalb etwa 4× (ohne Prior) bis 6× (mit Prior) so lange wie DQN. Siehe „Vergleich 2: gleiche Rechenzeit“.</p></div></details>
+        <details class="item"><summary><span><b>Mitglieder vektorisieren.</b> <span>Alle K Netze in einer Rechnung.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Statt fünf Netze nacheinander: Gewichte stapeln und mit einer einzigen <code>einsum</code>-Rechnung auswerten. Gemessen: 15 µs statt 29 µs bei einem Zustand, 49 µs statt 64 µs bei 64 Zuständen. <code>torch.vmap</code> war auf der CPU langsamer (52 µs). Lohnt sich vor allem bei großem K.</p><p>Jetzt der wichtigste Hebel für die Rechenzeit: Das Training ist der teure Teil (etwa 6× DQN), und dort rechnen die Mitglieder noch nacheinander.</p></div></details>
+        <details class="item"><summary><span><b>Gemeinsamer Rumpf, K Köpfe.</b> <span>Wie das Original Bootstrapped DQN.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Alle Mitglieder teilen die ersten Schichten und haben nur eigene letzte Schichten. Das ist fast so billig wie ein Netz. Nachteil: Die Mitglieder sind weniger unabhängig, σ wird kleiner. Mit Prior-Netzen lässt sich das ausgleichen. Für Atari ist das praktisch Pflicht.</p><p><b>probly hat das als <code>subensemble</code>, aber mit eingefrorenem Rumpf.</b> Es ist für vortrainierte Netze gedacht, etwa ein ResNet für ImageNet. Der Rumpf bekommt keine Gradienten. Bei DQN, das von Null lernt, bleibt er also zufällig, und nur K lineare Köpfe lernen auf festen Zufallsmerkmalen. Als zusätzliche Variante ist das interessant, als Verbesserung eher nicht.</p><p><b>Interessanter:</b> ein trainierbarer gemeinsamer Rumpf mit probly-<code>ensemble</code> für die Köpfe. Das ist die Architektur des Original-Bootstrapped-DQN (Osband et al., 2016). Unser <code>boot</code> nutzt dagegen fünf unabhängige Netze. Drei Fragen lassen sich damit beantworten: Sinkt die Rechenzeit deutlich? Hält das Ergebnis, obwohl die Mitglieder ähnlicher sind? Wie schneidet unser Verfahren gegen die Originalarchitektur ab? Jeder Kopf sollte dabei einen eigenen, vollständigen Prior behalten.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Replay Ratio.</b> <span>Updates pro Schritt als Stellschraube.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Derzeit ein Trainingsschritt pro Umgebungsschritt (bei LunarLander und Atari alle 4). Bei teuren Umgebungen wie der Glukose-Simulation (4,6 ms pro Schritt) dominiert die Simulation, bei billigen das Training. Die Replay Ratio sollte je Umgebung bewusst gewählt und für alle Varianten gleich sein.</p><p>Im Code: <code>--train-every</code> für seltener, <code>--updates-per-step</code> für öfter. Ergebnis für DQN mit 6 Updates pro Schritt: nicht besser (5/30 und 1/30). Öfter aus denselben Daten zu lernen, ersetzt keine Exploration.</p></div></details>
+        <details class="item"><summary><span><b>Viele Umgebungen parallel.</b> <span>Mehr Daten pro Sekunde.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Gymnasium kann mehrere Kopien einer Umgebung gleichzeitig laufen lassen (Vector-Envs). JAXtari kann tausende Atari-Spiele gleichzeitig per <code>vmap</code> simulieren. Dann wählt das Ensemble Aktionen für alle auf einmal, und die Rechenzeit pro Schritt sinkt stark.</p></div></details>
+        <details class="item"><summary><span><b>Alles in JAX.</b> <span>JAXtari + Flax + probly-Flax, auf der GPU.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>probly unterstützt auch Flax-Netze, JAXtari ist komplett in JAX geschrieben. Läuft der ganze Agent in JAX, entfällt das Hin- und Herkopieren zwischen Umgebung und Netz. JAXtari gibt an, so 100 Millionen Schritte in unter einer Stunde zu schaffen. Das wäre der Weg zu echten Atari-Ergebnissen. Der Umbau ist allerdings groß.</p></div></details>
+        <details class="item"><summary><span><b>Replay nach Unsicherheit gewichten.</b> <span>Lernen, wo das Ensemble uneinig ist.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Statt Erfahrungen gleichverteilt zu ziehen, öfter die mit großem σ oder großem Fehler ziehen (Prioritized Replay). Das macht jeden Trainingsschritt nützlicher und passt gut zur Idee des Projekts.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">4</span><span class="t">Mehr aus probly herausholen</span><span class="chev"></span><span class="sub">Der Teil, der das Projekt besonders macht</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><b>Unsicherheitsquelle austauschen.</b> <span>UCB gleich lassen, Methode wechseln.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>probly 0.9.1 bietet neben <code>ensemble</code> unter anderem: <code>dropout</code>, <code>dropconnect</code>, <code>batchensemble</code>, <code>subensemble</code>, <code>bayesian</code>, <code>laplace</code>, <code>evidential</code>, <code>het_net</code>, <code>sngp</code>, <code>ddu</code>, <code>duq</code>, <code>mahalanobis</code>, <code>vbll</code>, <code>posterior_network</code>, <code>credal_ensembling</code>.</p><ul><li><b>MC-Dropout, BatchEnsemble, Subensemble:</b> fast so gut wie ein Ensemble, viel billiger. Beim Subensemble friert probly den Rumpf ein, siehe Thema 3.</li><li><b>Laplace, Bayes-Netz:</b> echte Näherung der Unsicherheit über Gewichte</li><li><b>SNGP, DDU:</b> abstandsbasiert, könnten in unbekannten Zuständen von selbst große Unsicherheit liefern</li></ul><p>Frage: Welche Methode liefert die nützlichste Unsicherheit pro Rechenaufwand?</p></div></details>
+        <details class="item"><summary><span><b>Aleatorisch von epistemisch trennen.</b> <span>Nicht dem Rauschen hinterherlaufen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Gibt jeder Kopf zusätzlich eine Varianz aus (<code>het_net</code>), zerlegt probly die Unsicherheit in Zufall (aleatorisch) und Unwissen (epistemisch). In den UCB-Bonus kommt nur der epistemische Teil. Ohne diese Trennung jagt ein neugieriger Agent jeder verrauschten Belohnung hinterher („Noisy-TV-Problem“).</p><p>Testen mit <code>deep_sea_stochastic</code>, <code>bandit_noise</code>, <code>cartpole_noise</code> aus bsuite und mit der Glukose-Simulation (Sensorrauschen).</p></div></details>
+        <details class="item"><summary><span><b>Credal Sets zur Aktionswahl.</b> <span>Nur Aktionen, die nicht sicher schlechter sind.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Statt einer Zahl pro Aktion ein Intervall [unten, oben]. Eine Aktion fällt weg, wenn eine andere sicher besser ist (Intervall-Dominanz). Unter den übrigen wird erkundet. probly hat dafür eigene Credal-Methoden.</p></div></details>
+        <details class="item"><summary><span><b>Kalibrierung messen.</b> <span>Stimmt σ mit dem echten Fehler überein?</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>In Deep Sea ist Q* bekannt. Damit lässt sich prüfen, ob σ groß ist, wo |Q̄ − Q*| groß ist. probly hat Kalibrierungs- und Evaluationswerkzeuge. Eine gut kalibrierte Unsicherheit ist die Voraussetzung dafür, dass UCB überhaupt funktionieren kann.</p></div></details>
+        <details class="item"><summary><span><b>Zurück an probly geben.</b> <span>Beispiel und Strategien statt eines fertigen Agenten.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>probly ist eine Bibliothek für Unsicherheit, kein RL-Framework. Laut CONTRIBUTING.md passen neue Methoden, Quantifizierung, Kalibrierung und <b>Downstream-Tasks</b>. Ein kompletter DQN-Agent brächte Umgebungsschleife, Replay-Buffer und gymnasium als Abhängigkeit mit und müsste nach probly-Art auch Flax und sklearn unterstützen. Das wird kaum angenommen.</p><p>Passend ist ein Weg in Stufen:</p><ul><li><b>Beispiel in der Galerie</b> (<code>examples/</code>): eigenständig, kleines Deep Sea in NumPy, Ensemble + UCB. Kein Eingriff in die Bibliothek.</li><li><b>Explorations-Strategien als Downstream-Task</b>: UCB, Thompson, IDS bekommen eine probly-Stichprobe und geben eine Aktion zurück. Das Vorbild gibt es schon: <code>probly.evaluation.active_learning</code> wählt mit Unsicherheit aus, welche Daten man als Nächstes beschriftet. Exploration ist dieselbe Frage für Aktionen.</li><li><b>Der Agent selbst</b> bleibt in diesem Repo und nutzt diese Bausteine.</li></ul><p>Vorher ein Issue öffnen und die Idee kurz vorstellen.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">Prototyp</span><b>Aktionswahl für <code>probly.decider</code>.</b> <span>Der Hauptvorschlag für den Beitrag.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>probly hat schon <code>probly.decider</code>. Dort wird aus einer Unsicherheits-Darstellung eine Entscheidung, etwa mit <code>categorical_from_maximin</code> (die Klasse mit der besten unteren Wahrscheinlichkeit). Es gibt aber nur Regeln für Klassifikation. Der Prototyp ergänzt das Gegenstück für Aktionen mit Werten:</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Regel</th><th>Wählt</th><th>Quelle</th></tr></thead>
+              <tbody>
+                <tr><td><code>action_from_mean</code></td><td>argmax Q̄, gierig</td><td>–</td></tr>
+                <tr><td><code>action_from_ucb</code></td><td>argmax (Q̄ + β·σ), neugierig</td><td>Auer et al. 2002, Chen et al. 2017</td></tr>
+                <tr><td><code>action_from_lcb</code></td><td>argmax (Q̄ − β·σ), vorsichtig</td><td>Offline-RL, Glukose</td></tr>
+                <tr><td><code>action_from_thompson</code></td><td>argmax eines Mitglieds</td><td>Thompson 1933, Osband et al. 2016</td></tr>
+              </tbody>
+            </table></div>
+            <pre class="cmd">from probly_contrib.decider_action import action_from_ucb
+
+sample = q_net.sample(x)               # probly TorchSample, (B, A, K)
+a = action_from_ucb(sample, beta=2.0)  # (B,) Aktionsindizes</pre>
+            <ul>
+              <li><b>Wie probly gebaut:</b> <code>flexdispatch</code> mit je einer Registrierung für <code>ArraySample</code> (NumPy) und <code>TorchSample</code>, Docstrings im Google-Stil mit Quellen, dieselbe Aufteilung in <code>_common.py</code>, <code>numpy.py</code>, <code>torch.py</code> wie <code>decider/categorical_distribution</code>.</li>
+              <li><b>σ kommt aus probly:</b> die Wurzel des epistemischen Anteils von <code>SecondOrderVarianceDecomposition</code>. Mit <code>uncertainty="total"</code> geht auch die Gesamtvarianz. Bei Punktvorhersagen sind beide gleich, bei Mitgliedern mit Mittelwert und Varianz nicht mehr.</li>
+              <li><b>Geprüft:</b> 13 Tests (beide Backends, Formel, Achsenlage, Fehlerfälle), Doctest, probly's Ruff-Regeln in deren Version 0.15.12. <code>agents.py</code> wählt seine Aktionen jetzt damit. 10 Läufe über 5 Varianten liefern Wert für Wert dieselben Ergebnisse wie vorher.</li>
+              <li><b>Für den PR noch nötig:</b> nach <code>probly/decider/action/</code> verschieben, Backends über <code>delayed_register</code> laden, Tests nach probly-Art aufteilen (<code>test_common.py</code>, <code>test_array.py</code>, <code>test_torch.py</code>), Eintrag in <code>CHANGELOG.md</code>.</li>
+            </ul>
+            <h3>Zeitplan bis zur Abgabe im Februar</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Wann</th><th>Was</th></tr></thead>
+              <tbody>
+                <tr><td>Anfang Dezember</td><td>Vorschlag mit den Betreuenden besprechen, dann Issue öffnen</td></tr>
+                <tr><td>Dezember</td><td>Fork, Code nach probly übertragen, Tests aufteilen. Nebenher die Läufe für die Arbeit</td></tr>
+                <tr><td>Anfang Januar</td><td>PR öffnen</td></tr>
+                <tr><td>Januar</td><td>Galerie-Beispiel mit dem neuen Decider, wenn Zeit bleibt der Rausch-Versuch</td></tr>
+                <tr><td>Februar</td><td>Puffer für Review-Runden, schreiben, präsentieren</td></tr>
+              </tbody>
+            </table></div>
+            <p>Die Abgabe sollte nicht vom Merge abhängen. Ein offener PR mit Diskussion reicht für die Arbeit.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">Prototyp</span><b>Blueprint <code>probly_rl</code>.</b> <span>Andere setzen nur noch ein, was sich ändern soll.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Der Agent aus <code>agents.py</code> ist jetzt ein Paket <code>probly_rl</code> mit einer Klasse <code>UncertaintyDQN</code>. Fest verdrahtet war vorher: das Netz, die Unsicherheitsquelle (nur Ensemble) und die Liste der Umgebungen. Alle drei lassen sich jetzt einsetzen.</p>
+            <pre class="cmd">import gymnasium as gym
+from probly_rl import AgentConfig, UncertaintyDQN
+
+agent = UncertaintyDQN(
+    gym.make("MountainCar-v0"),   # jede Gymnasium-Umgebung mit diskreten Aktionen
+    uncertainty="ensemble",       # "dropout", "subensemble" oder eigener Adapter
+    explore="switch",             # "eps", "ucb", "thompson" oder eigene Funktion
+    config=AgentConfig(total_steps=50_000),
+)
+result = agent.learn()
+action = agent.act(obs)           # gierig, ohne Erkundung</pre>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Was man ändern will</th><th>Was man ergänzt</th></tr></thead>
+              <tbody>
+                <tr><td>Umgebung</td><td>nichts, Gymnasium geht direkt</td></tr>
+                <tr><td>Netz</td><td><code>net=</code> ein <code>nn.Module</code> oder eine Funktion</td></tr>
+                <tr><td>Explorationsregel</td><td>eine Funktion Stichprobe → Aktion</td></tr>
+                <tr><td>probly-Methode</td><td>ein Adapter mit drei Antworten: bauen, Stichprobe, Loss</td></tr>
+              </tbody>
+            </table></div>
+            <h3>Die drei Adapter</h3>
+            <ul>
+              <li><b>Ensemble</b> (<code>"ensemble"</code>): das bisherige Verfahren mit Bootstrap-Masken, eigenen Targets und optional Prior-Netzen. Mit <code>num_members=1</code> ist es normales DQN.</li>
+              <li><b>MC-Dropout</b> (<code>"dropout"</code>): probly setzt Dropout-Schichten ein. Trainiert wird ein Netz wie bei DQN, für σ wird der Batch K-mal mit verschiedenen Masken durchgerechnet. Targets und Bewertung ohne Dropout.</li>
+              <li><b>Subensemble</b> (<code>"subensemble"</code>): probly's <code>subensemble</code> mit eingefrorenem Rumpf und K Köpfen. Der Adapter hat nur etwa 15 Zeilen, weil er alles andere vom Ensemble übernimmt. Er zeigt, wie wenig Code eine neue Methode braucht.</li>
+            </ul>
+            <h3>Nach der Durchsicht verbessert</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Problem</th><th>Jetzt</th></tr></thead>
+              <tbody>
+                <tr><td>Gewichtete Stichproben: σ ignoriert die Gewichte (Fehler in probly)</td><td>Deciders lehnen gewichtete Stichproben ab, Issue-Entwurf liegt bereit</td></tr>
+                <tr><td>Diskrete Beobachtungen (FrozenLake, Taxi) kamen als eine Zahl an</td><td>werden One-Hot, andere Räume geben eine klare Fehlermeldung</td></tr>
+                <tr><td>Konstruktor setzte immer globale Seeds</td><td><code>seed=None</code> setzt nichts neu</td></tr>
+                <tr><td>Zweites <code>learn()</code> startete still von vorn</td><td><code>learn(steps=...)</code> trainiert weiter; in zwei Teilen gleich wie am Stück (getestet)</td></tr>
+                <tr><td>MC-Dropout mit nur 5 Stichproben</td><td>eigener Parameter <code>mc_samples</code>, Standard 30</td></tr>
+                <tr><td>Thompson mit Dropout ohne feste Mitglieder</td><td>wird abgelehnt, mit Begründung</td></tr>
+                <tr><td>Subensemble rechnete den Rumpf K-mal</td><td>einmal pro Vorwärtslauf, Ergebnis gleich (getestet)</td></tr>
+                <tr><td>Nur CPU</td><td><code>device=</code>, auf deinem Mac mit MPS getestet</td></tr>
+                <tr><td>Kein Speichern</td><td><code>save()</code> und <code>load()</code>, gleiche Aktionen nach dem Laden (getestet)</td></tr>
+                <tr><td>Unklare Fehlermeldung bei eigener Umgebung</td><td>nennt die fehlenden Attribute</td></tr>
+                <tr><td>Abhängig vom lokalen <code>probly_contrib</code></td><td>nimmt die Deciders aus probly, sobald es sie dort gibt</td></tr>
+                <tr><td>Etwa 50 Ruff-Meldungen</td><td>keine mehr, mit probly's Regeln in deren Version</td></tr>
+              </tbody>
+            </table></div>
+            <h3>Geprüft</h3>
+            <ul>
+              <li>Deine 8 alten Varianten laufen über den Blueprint. Ergebnisse bitgleich zum Stand vor dem Umbau: 10 Läufe auf Deep Sea, 3 auf CartPole, nach jeder Änderung neu geprüft.</li>
+              <li>80 Unit-Tests bestanden, davon 28 für den Blueprint und 14 für die Deciders.</li>
+              <li>43 End-to-End-Tests bestanden: Deep Sea mit allen 10 Varianten, CartPole, MountainCar, Acrobot, Glukose. Nicht gelaufen: LunarLander, JAXtari und die längeren Lerntests.</li>
+              <li>Neue Varianten <code>drop_ucb</code> und <code>drop_switch</code> in <code>benchmark.py</code>, noch ohne große Läufe.</li>
+            </ul>
+            <h3>Grenzen, die bleiben</h3>
+            <ul>
+              <li>Nur diskrete Aktionen. Für eine stufenlose Dosis bräuchte es einen eigenen SAC-Blueprint.</li>
+              <li>Prior-Netze gibt es nur beim Ensemble-Adapter.</li>
+              <li>MC-Dropout: Die Unsicherheit schrumpft kaum mit mehr Daten (Osband et al. 2016, 2018). Schneidet Dropout schlechter ab, liegt das an der Methode. So sollte es in der Arbeit stehen.</li>
+              <li>Der Replay-Buffer wird nicht mitgespeichert.</li>
+            </ul></div></details>
+        <details class="item"><summary><span><b>Distributional RL pro Mitglied.</b> <span>Aleatorisch aus der Verteilung, epistemisch aus dem Ensemble.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Statt eines Q-Werts sagt jedes Mitglied mehrere Quantile des Returns vorher (QR-DQN). Die Streuung der Quantile innerhalb eines Mitglieds ist der Zufall, die Uneinigkeit zwischen den Mitgliedern das Unwissen. Clements et al. (2019) nutzen genau diese Zerlegung. Für probly heißt das: Jedes Mitglied liefert eine Verteilung, und die Zerlegung passt zu dem, was probly ohnehin macht.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">5</span><span class="t">Gegen andere Verfahren vergleichen</span><span class="chev"></span><span class="sub">Wer gewinnt bei gleichem Budget?</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Bootstrapped DQN mit Prior.</b> <span>Die stärkste bekannte Vergleichsbasis für Deep Sea.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>BootDQN+prior (Osband et al., 2018) ist das Standardverfahren für Deep Sea.</p><p><b>Ergebnis (30 Seeds):</b> ε → UCB + Prior gegen Bootstrapped DQN + Prior: 30/30 gegen 22/30 auf 10×10 (p ≈ 0.005), 22/30 gegen 18/30 auf 15×15 (nicht signifikant). Offen: Holt Bootstrapped DQN + Prior mit größerem Budget auf 15×15 auf? Die Kurve steigt am Ende noch.</p><p> Im Code: <code>boot_prior</code>, ohne Prior <code>boot</code>.</p></div></details>
+        <details class="item"><summary><span><b>NoisyNets, Boltzmann.</b> <span>Andere Arten von Zufall.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>NoisyNets lernen das Rauschen in den Gewichten selbst. Boltzmann wählt Aktionen mit Wahrscheinlichkeit nach ihrem Q-Wert. Beide erkunden ohne explizite Unsicherheit und zeigen, ob die Unsicherheit wirklich der Grund für den Erfolg ist.</p></div></details>
+        <details class="item"><summary><span><b>RND und Zählbonus.</b> <span>Neugier ohne Ensemble.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Random Network Distillation (RND) belohnt Zustände, die ein Hilfsnetz schlecht vorhersagt. Ein Zählbonus 1/√n(s) ist bei Deep Sea exakt möglich und dient als Obergrenze („Orakel“): besser als mit echten Besuchszählern kann gezielte Exploration kaum werden.</p></div></details>
+        <details class="item"><summary><span><b>Tabellen-Q-Learning mit Optimismus.</b> <span>Was ohne Netz möglich ist.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Bei Deep Sea gibt es nur N² Zustände. Ein Tabellen-Agent mit optimistischer Startschätzung löst das sehr effizient. Er zeigt, wie viel die neuronalen Netze kosten und ab welcher Größe sie nötig werden.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">6</span><span class="t">Umgebungen</span><span class="chev"></span><span class="sub">12 eingebaut, alle über eine Schnittstelle</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Deep Sea 10, 15, 20.</b> <span>Tiefe Exploration, Hauptziel.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Budgets: smoke 300, short 10.000 bis 20.000, long 30.000 bis 100.000 Schritte. Die Skalierungskurve über N ist der wichtigste Nachweis (Thema 7).</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Gymnasium: CartPole, MountainCar, Acrobot, LunarLander.</b> <span>Von einfach bis Steuerung.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>CartPole prüft, ob normales Lernen nicht leidet. MountainCar und Acrobot haben dünne Belohnung, also echte Explorationsprobleme. LunarLander ist die Steuerungsaufgabe aus deinem anderen Projekt.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>JAXtari: Pong, Freeway, Breakout.</b> <span>Atari mit objektbasierten Beobachtungen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>JAXtari (TU Darmstadt) liefert statt Pixeln Positionen und Eigenschaften der Objekte. Dadurch reicht ein normales MLP. Freeway hat dünne Belohnung und ist ein klassischer Explorationstest. Vorher einmal <code>python -m jaxtari.install_sprites</code> ausführen. Dabei fragt JAXtari, ob du die Original-ROMs besitzt; ohne Besitz gibt es Ersatz-Sprites.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>simglucose: Typ-1-Diabetes.</b> <span>Medizinische Steuerung, Sicherheit zählt.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>UVA/Padova-Simulator mit virtuellen Personen. Der Agent wählt alle 3 Minuten die Basalrate (6 Stufen: 0× bis 3× der Grundrate der Person) und sieht die letzte Stunde Messwerte plus Tageszeit. Belohnung: 1 − Risikoindex/100. Die Episode endet unter 70 oder über 350 mg/dl oder nach 24 Stunden.</p><p>Vereinfachungen: zufällige Mahlzeiten, kein Mahlzeiten-Bolus. Das Paket verlangt veraltete gym-Versionen und wird deshalb ohne Abhängigkeiten installiert.</p></div></details>
+        <details class="item"><summary><span><b>bsuite komplett.</b> <span>23 Experimente, je eine Fähigkeit.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>bsuite hat Varianten mit Rauschen (<code>*_noise</code>) und anderer Belohnungsskala (<code>*_scale</code>), dazu <code>cartpole_swingup</code>, <code>umbrella_length</code> und eine fertige Auswertung mit Radar-Diagramm. Das macht die Ergebnisse mit Veröffentlichungen vergleichbar.</p></div></details>
+        <details class="item"><summary><span><b>JAXtari-Mods.</b> <span>Dasselbe Spiel, leicht verändert.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>JAXtari kann Spiele verändern, z. B. <code>jaxtari.make("pong", mods=["lazy_enemy"])</code>. Damit lässt sich testen, ob ein trainierter Agent bemerkt, dass sich etwas geändert hat (Thema 9).</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">7</span><span class="t">Sauber prüfen</span><span class="chev"></span><span class="sub">Versuchsaufbau und Tests</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><b>Mehr Karten, richtige Statistik.</b> <span>30 Seeds sind erledigt, mehrere Karten fehlen noch.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Seeds: Der Vergleich läuft jetzt mit 30 Seeds pro Variante und Größe, mit Fisher-Tests. Offen: Bisher war die Deep-Sea-Karte immer dieselbe (<code>mapping_seed = 42</code>). Mehrere Karten zeigen, ob das Ergebnis Zufall ist. Für Returns das Interquartilsmittel (IQM) mit Bootstrap-Konfidenzintervallen nehmen, z. B. mit der Bibliothek <code>rliable</code>. Für Erfolgsquoten den Fisher-Test.</p></div></details>
+        <details class="item"><summary><span><b>Skalierungskurve.</b> <span>Schritte bis gelöst gegen N.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Die klassische Deep-Sea-Abbildung: Bei Zufallsexploration wächst der Aufwand exponentiell mit N, bei tiefer Exploration etwa polynomiell. Zeigt die eigene Methode eine flache Kurve, ist das der stärkste Proof of Concept.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">erledigt</span><b>Faires Budget, faires Tuning.</b> <span>Gleiche Schritte und gleiche Rechenzeit verglichen, Tuning offen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Alle Varianten bekommen gleich viele Umgebungsschritte. Zusätzlich die Rechenzeit angeben, denn das Ensemble ist teurer. Jede Variante sollte gleich viel Hyperparameter-Suche bekommen, sonst gewinnt die, an der man am längsten gedreht hat.</p><p><b>Stand:</b> Beide Vergleiche sind gelaufen, gleiche Schritte (Vergleich 1) und gleiche Rechenzeit (Vergleich 2). Getuned wurde bisher keine Variante. Das ist gleich fair für alle, aber noch offen.</p></div></details>
+        <details class="item"><summary><span><b>Ablationen.</b> <span>Was hilft wirklich?</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Einzeln weglassen oder variieren: Bootstrap-Masken, eigene Targets, Prior, K, β, Umschaltzeitpunkt. Alle sind schon Einstellungen in <code>AgentConfig</code>, z. B. <code>--mask-prob 1.0</code> schaltet die Masken praktisch ab.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Tests auf drei Ebenen.</b> <span>Unit, End-to-End, Lernen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><pre class="cmd">pytest                        # 36 Unit-Tests, ca. 5 s
+pytest -m e2e                 # 12 Umgebungen × 4 Varianten, Budget smoke
+pytest -m "e2e and learning"  # Lerntests mit Budget short</pre><p>Die Unit-Tests prüfen unter anderem, dass σ von probly der Standardabweichung entspricht, dass Prior-Netze eingefroren und je Mitglied verschieden sind und dass derselbe Seed dasselbe Ergebnis liefert. Die End-to-End-Tests laufen jede Umgebung mit jeder Hauptvariante durch. Die Lerntests verlangen z. B., dass CartPole einen Return über 100 erreicht.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">8</span><span class="t">Wie sich das Projekt abheben kann</span><span class="chev"></span><span class="sub">Was andere so nicht haben</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><b>Unsicherheitsmethoden systematisch vergleichen.</b> <span>Eine Schnittstelle, viele Methoden.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Viele Arbeiten nutzen genau eine Unsicherheitsmethode für Exploration. Mit probly lassen sich ein Dutzend Methoden unter identischen Bedingungen vergleichen. Eine Frage wie „Welche Unsicherheitsmethode treibt Exploration am besten, und was kostet sie?“ ist mit wenig Code beantwortbar.</p></div></details>
+        <details class="item"><summary><span><b>Optimistisch lernen, vorsichtig handeln.</b> <span>UCB im Training, LCB im Einsatz.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Dieselbe Unsicherheit lässt sich in beide Richtungen nutzen. Im Training Q̄ + β·σ (Neugier), im Einsatz Q̄ − β·σ (Vorsicht). Gerade in der Glukose-Simulation ist das sinnvoll: Der Agent erkundet nur in der Simulation und wählt am Patienten die Aktion, bei der er sicher ist.</p></div></details>
+        <details class="item"><summary><span><b>An einen Standardregler zurückgeben.</b> <span>Bei großer Unsicherheit nicht selbst entscheiden.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>simglucose bringt einen klassischen Basal-Bolus-Regler mit. Ist σ in einer Situation zu groß, übernimmt dieser Regler. Man misst dann, wie oft der Agent abgibt und ob die Zeit im Zielbereich besser wird als mit beiden allein. Das ist ein realistisches Sicherheitskonzept für medizinische Anwendungen.</p></div></details>
+        <details class="item"><summary><span><b>Offline lernen, sicher explorieren.</b> <span>Optimismus und Vorsicht aus derselben Unsicherheit.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p><b>Offline:</b> Der Agent lernt nur aus Daten, die der Standardregler gesammelt hat, und wählt mit Q̄ − β·σ. Wo die Daten nichts sagen, ist σ groß, und der Agent bleibt beim Bekannten. Verfahren dieser Art heißen SAC-N oder EDAC.</p><p><b>Sicher explorieren:</b> Im Training wählt UCB nur unter Aktionen, deren unterer Wert Q̄ − β·σ über einer Grenze liegt. So wird neugierig erkundet, aber nicht dort, wo es gefährlich sein könnte.</p><p><b>Stufenlos:</b> Mit SAC und einem Ensemble als Critic (REDQ) wird aus 6 Stufen eine frei wählbare Dosis.</p></div></details>
+        <details class="item"><summary><span><b>Exploration, die Rauschen ignoriert.</b> <span>Durch die Zerlegung von probly.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Kombiniert man <code>het_net</code> mit dem Ensemble, trennt probly Zufall von Unwissen. Ein Agent, der in verrauschten Umgebungen gezielt erkundet, ohne dem Rauschen hinterherzulaufen, wäre ein klar messbarer Vorteil.</p></div></details>
+      </div>
+    </details>
+
+    <details class="topic">
+      <summary><span class="num">9</span><span class="t">Ein Bot für viele Umgebungen?</span><span class="chev"></span><span class="sub">Was realistisch ist und was die Unsicherheit beitragen kann</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><b>Was realistisch ist.</b> <span>Ganz ohne Training geht es nur zwischen sehr ähnlichen Aufgaben.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Zwischen Deep Sea, LunarLander und Pong gibt es keine gemeinsamen Beobachtungen oder Aktionen. Ein Wechsel ganz ohne Training ist dort nicht möglich. Realistisch sind drei Stufen:</p><ul><li><b>Gleiche Familie:</b> andere Person in der Glukose-Simulation, veränderte JAXtari-Spiele. Hier ist Übertragen mit wenig oder ohne Training machbar.</li><li><b>Ähnliche Aufgaben:</b> vortrainierte Merkmale, dann kurzes Nachtrainieren.</li><li><b>Völlig verschieden:</b> ein Agent mit festen Einstellungen, der jede Umgebung von Grund auf schnell lernt.</li></ul></div></details>
+        <details class="item"><summary><span><b>Die Unsicherheit erkennt eine neue Umgebung.</b> <span>Hohes σ heißt: Das kenne ich nicht.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Ein trainierter Agent sieht in einer veränderten Umgebung Zustände, die er nicht kennt. σ steigt. Das ist ein eingebautes Warnsignal: Der Agent kann selbst erkennen, dass er neu lernen muss, und die Exploration wieder einschalten. probly hat dafür auch eigene Methoden zur Erkennung unbekannter Daten (<code>ddu</code>, <code>mahalanobis</code>).</p><p><b>Experiment:</b> auf Pong trainieren, auf <code>pong</code> mit <code>mods=["lazy_enemy"]</code> testen. Steigt σ? Lernt der Agent mit UCB schneller um als ohne?</p></div></details>
+        <details class="item"><summary><span><b>Übertragen innerhalb einer Familie.</b> <span>Glukose: von einer Person auf eine andere.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>simglucose hat 30 virtuelle Personen (10 Kinder, 10 Jugendliche, 10 Erwachsene). Auf neun trainieren, auf der zehnten testen: einmal ohne Nachtraining, einmal mit wenigen Episoden. Die Unsicherheit zeigt, wann der Agent der neuen Person nicht traut. Das ist eine Frage der Personalisierung und medizinisch relevant.</p></div></details>
+        <details class="item"><summary><span><b>Eine gemeinsame Eingabe.</b> <span>Objekte statt Pixel oder fester Vektoren.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>JAXtari beschreibt alle Spiele als Liste von Objekten mit Position und Typ. Ein Netz, das Objektlisten beliebiger Länge verarbeitet (z. B. ein kleiner Transformer), könnte mehrere Spiele mit denselben Gewichten spielen. Für die Aktionen braucht jedes Spiel einen eigenen Ausgabekopf.</p></div></details>
+        <details class="item"><summary><span><b>Feste Einstellungen für alle Umgebungen.</b> <span>Der praktische „Allrounder“.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>DreamerV3 (Hafner et al.) zeigt, dass ein Agent mit festen Hyperparametern sehr verschiedene Umgebungen lernen kann. Zutaten sind normalisierte Belohnungen (symlog) und robuste Standardwerte. Für dieses Projekt hieße das: β normalisieren (Thema 2), Belohnungen skalieren und mit <code>benchmark.py</code> zeigen, dass eine Einstellung überall funktioniert.</p></div></details>
+        <details class="item"><summary><span><b>Weiterlernen ohne zu vergessen.</b> <span>Neue Aufgabe, alte bleibt erhalten.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Lernt ein Agent nacheinander mehrere Aufgaben, vergisst er die alten oft. Ensembles helfen: Manche Mitglieder können auf alten Daten bleiben, und σ zeigt, welche Aufgabe gerade dran ist. Dafür braucht es getrennte Replay-Speicher pro Aufgabe.</p></div></details>
+      </div>
+    </details>
+    <details class="topic">
+      <summary><span class="num">10</span><span class="t">Einordnen, schärfen, aufräumen</span><span class="chev"></span><span class="sub">Was vor dem Vorstellen noch fehlt</span></summary>
+      <div class="topic-body">
+        <details class="item"><summary><span><b>Verwandte Arbeiten nennen.</b> <span>Ensemble + UCB gibt es schon. Der Beitrag liegt woanders.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Q-Ensemble mit UCB-Aktionswahl hat <b>Chen et al. (2017), „UCB Exploration via Q-Ensembles“</b> eingeführt. <b>SUNRISE</b> (Lee et al., 2021) kombiniert Bootstrap-Masken, UCB und gewichtete Bellman-Updates. Diese Frage kommt sicher. Besser selbst sagen, was neu ist:</p><ul><li>der Wechsel ε → UCB und warum reines UCB am Anfang scheitert</li><li>σ kommt aus probly, die Unsicherheitsquelle ist also austauschbar</li><li>der direkte Vergleich auf Deep Sea mit Besuchs- und σ-Karten</li></ul></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Gewichtete Bellman-Updates.</b> <span>Unsichere Ziele weniger stark lernen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Ist das Ensemble beim nächsten Zustand uneinig, ist auch das Target unzuverlässig. SUNRISE gewichtet den Fehler dann mit <code>sigmoid(−σ′·T) + 0,5</code>. So schaukeln sich Fehler weniger auf. Im Code: <code>--weighted-backup 10</code>.</p><p><b>Ergebnis (30 Seeds):</b> Unser Verfahren 29/30 und 24/30, Bootstrapped DQN + Prior 26/30 und 20/30. Beide etwas besser oder gleich, am Abstand ändert sich nichts.</p></div></details>
+        <details class="item"><summary><span><b>Deep Sea mit Rauschen.</b> <span>Der passende Test für die probly-Zerlegung.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>bsuite hat <code>deep_sea_stochastic</code> mit zufälligen Übergängen und verrauschter Belohnung. Normales UCB auf der Gesamtvarianz läuft dort dem Rauschen hinterher. UCB nur auf dem epistemischen Anteil sollte das nicht tun. Damit wird aus Idee 4 („Aleatorisch von epistemisch trennen“) ein konkretes, messbares Experiment. Dafür braucht jedes Mitglied eine Verteilung statt eines Punktwerts, z. B. Mittelwert und Varianz als Ausgabe.</p></div></details>
+        <details class="item"><summary><span><b>Information-Directed Sampling.</b> <span>Nutzt beide Unsicherheiten ausdrücklich.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Nikolov et al. (2019) wählen die Aktion mit dem besten Verhältnis aus erwartetem Verlust² und Informationsgewinn. Der Informationsgewinn steigt mit der epistemischen und fällt mit der aleatorischen Unsicherheit. Das ist die natürliche Weiterentwicklung von UCB, sobald probly beide Anteile liefert. Im Code wäre es nur ein weiterer Modus in <code>act()</code>.</p></div></details>
+        <details class="item"><summary><span><b>K und Masken prüfen.</b> <span>Braucht es fünf Netze? Braucht es Bootstrap?</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>K = 3, 5, 10, 20 und Maskenwahrscheinlichkeit p = 0,5 gegen p = 1 (keine Masken). Osband et al. (2018) fanden: Mit Priors ist Bootstrap fast überflüssig. Die Rechenzeit wächst ungefähr mit K, solange die Mitglieder nacheinander rechnen. Mit vektorisierten Mitgliedern (Thema 3) wären größere K billiger. Kleinere K wären dagegen eine Antwort auf die Frage nach der Rechenzeit.</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Die zwei Agenten zusammenführen.</b> <span>Ergebnisse und Code sollen zusammenpassen.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Erledigt: Alle Vergleiche ab „Vergleich 1“ laufen mit <code>agents.py</code>. <code>deepsea_agents.py</code> und <code>compare.py</code> sind als ursprünglicher Versuch markiert und bleiben für die Heatmaps des Proof of Concept.</p></div></details>
+        <details class="item"><summary><span><b>Agenten speichern und anschauen.</b> <span>Bisher verschwindet das trainierte Netz.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Ein <code>torch.save</code> am Ende jedes Laufs plus ein kleines Skript, das den Agenten abspielt (Deep Sea als Raster, LunarLander und JAXtari als Video). Ein laufender Agent überzeugt in einer Präsentation mehr als jede Kurve. Ein gespeichertes Ensemble lässt sich außerdem später auf veränderten Umgebungen testen (Thema 9).</p></div></details>
+        <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Automatische Tests auf GitHub.</b> <span>Bei jedem Push laufen die 36 Unit-Tests.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Eine GitHub-Actions-Datei mit Python 3.12 und den gepinnten Requirements (torch nur für CPU). Ein Lauf dauert etwa 2 Minuten, die meiste Zeit geht für die Installation drauf. End-to-End- und Lerntests bleiben lokal. Noch offen: <code>ruff</code> für einheitlichen Stil.</p></div></details>
+        <details class="item"><summary><span><b>Interaktive Lernkurve auf dieser Seite.</b> <span>Zeigen, wie der Agent nach rechts unten findet.</span></span><span class="chev"></span></summary>
+          <div class="item-body"><p>Ein Schieberegler über die Episoden, dazu das Deep-Sea-Raster mit Besuchen und σ zu genau diesem Zeitpunkt. So sieht man, wie die Unsicherheit von oben nach unten verschwindet und UCB in die Ecke zieht. Dafür müsste der Lauf Zwischenstände der Karten speichern, etwa alle 50 Episoden.</p></div></details>
+      </div>
+    </details>
+  </section>
+
+  <footer>Python 3.12 · probly 0.9.1 · torch 2.15.0 · bsuite 0.3.6 · gymnasium 1.4.0 · JAXtari 0.2.0 · simglucose 0.2.11. Code: <span class="mono">qensemble.py</span>, <span class="mono">agents.py</span>, <span class="mono">envs.py</span>, <span class="mono">benchmark.py</span>.</footer>
+</main>
+<script>
+  document.getElementById("open-all").addEventListener("click", () => {
+    document.querySelectorAll("#ideen details").forEach((d) => { d.open = true; });
+  });
+  document.getElementById("close-all").addEventListener("click", () => {
+    document.querySelectorAll("#ideen details").forEach((d) => { d.open = false; });
+  });
+  // Verweise in der Übersicht öffnen das passende Thema
+  document.querySelectorAll("#offen a.ref").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      const n = a.dataset.topic;
+      const topic = [...document.querySelectorAll("#ideen details.topic")]
+        .find((d) => d.querySelector(".num")?.textContent.trim() === n);
+      if (!topic) return;
+      e.preventDefault();
+      topic.open = true;
+      topic.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+</script>
+

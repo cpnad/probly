@@ -1,0 +1,6 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+deepsea15            Ensemble ε → UCB + Prior      30        0.79 ± 0.40        0.43       113s
+deepsea15            Bootstrapped DQN + Prior      30        0.66 ± 0.47        0.36       117s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

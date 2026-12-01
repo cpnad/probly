@@ -1,0 +1,6 @@
+# Mit --no-deps installieren: simglucose verlangt veraltete Pakete (gym==0.9.4, gymnasium~=0.29),
+# braucht aber nur den Simulator-Kern. gym wird nur für den Import von simglucose benötigt.
+#   pip install --no-deps -r requirements-nodeps.txt
+gym==0.26.2
+gym-notices==0.1.0
+simglucose==0.2.11

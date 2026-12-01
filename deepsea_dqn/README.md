@@ -1,0 +1,156 @@
+# probly_dqn
+
+DQN mit gezielter Exploration über die Unsicherheit eines [probly](https://github.com/pwhofman/probly)-Ensembles.
+Die Idee ist in [`docs/UCB_Erklaerung.md`](docs/UCB_Erklaerung.md) erklärt.
+Die Ergebnisseite mit allen Diagrammen liegt in [`docs/seite/index.html`](docs/seite/index.html) (lokal im Browser öffnen),
+Hintergrundwissen und mögliche Fragen in [`docs/Wissen_und_Fragen.md`](docs/Wissen_und_Fragen.md).
+
+## Setup
+
+Python 3.12 (probly v0.9.1 unterstützt 3.12 bis 3.14).
+
+```sh
+git submodule update --init
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install --no-deps -r requirements-nodeps.txt   # simglucose (Glukose-Simulation)
+python -m jaxtari.install_sprites                   # einmalig für die JAXtari-Atari-Spiele
+pytest
+```
+
+probly liegt als Submodule in `external/probly` und ist auf v0.9.1 (Commit `853431d`) festgelegt.
+`requirements-nodeps.txt` braucht `--no-deps`, weil simglucose veraltete gym-Versionen verlangt,
+die es für den Simulator-Kern nicht braucht.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `probly_rl/` | Blueprint: `UncertaintyDQN` mit austauschbarer Umgebung, Netz, probly-Methode (Adapter für `ensemble`, `dropout`, `subensemble`) und Explorationsregel |
+| `qensemble.py` | alter Importpfad für das Q-Ensemble, liegt jetzt in `probly_rl/adapters/ensemble.py` |
+| `envs.py` | eine Schnittstelle für Deep Sea, Gymnasium, JAXtari und simglucose, mit Budgets `smoke`/`short`/`long` |
+| `agents.py` | die 10 Varianten der Experimente (DQN, Ensemble ε/UCB/ε→UCB, mit Prior, Bootstrapped DQN, MC-Dropout), gebaut aus `probly_rl` |
+| `probly_contrib/decider_action/` | Prototyp für einen Beitrag an probly: Aktionswahl aus einer probly-Stichprobe (`action_from_mean`, `_ucb`, `_lcb`, `_thompson`), NumPy und torch. `agents.py` wählt seine Aktionen damit; die Ergebnisse sind bitgleich zu vorher |
+| `benchmark.py` | Vergleich über Umgebungen, Varianten, Seeds und Budgets; JSON pro Lauf, Tabelle, Lernkurven |
+| `plot_deepsea.py` | Anteil gelöster Seeds über die Schritte, für Deep-Sea-Ergebnisse aus `benchmark.py` |
+| `deepsea_agents.py`, `compare.py` | ursprünglicher Versuch (Proof of Concept) mit Heatmaps von Besuchen und σ |
+| `seed_eval.py` | einfacher DQN auf Deep Sea über viele Seeds |
+
+## Blueprint `probly_rl`
+
+Ein DQN-Agent, bei dem man nur noch die Teile einsetzt, die sich ändern sollen:
+
+```python
+import gymnasium as gym
+from probly_rl import AgentConfig, UncertaintyDQN
+
+agent = UncertaintyDQN(
+    gym.make("MountainCar-v0"),     # jede Gymnasium-Umgebung mit diskreten Aktionen
+    uncertainty="ensemble",         # "ensemble", "dropout", "subensemble" oder eigener Adapter
+    explore="switch",               # "eps", "ucb", "switch", "thompson" oder Funktion Stichprobe -> Aktion
+    net=None,                       # optional: nn.Module oder (obs_dim, n_actions) -> nn.Module
+    config=AgentConfig(total_steps=50_000),
+)
+result = agent.learn()
+action = agent.act(obs)             # gierig, ohne Erkundung
+```
+
+| Was man ändern will | Was man ergänzt |
+|---|---|
+| Umgebung | nichts, Gymnasium mit diskreten Aktionen geht direkt (diskrete Beobachtungen werden One-Hot) |
+| Netz | `net=` |
+| Explorationsregel | eine Funktion von probly-Stichprobe zu Aktion, z. B. aus `probly_contrib.decider_action` |
+| probly-Methode | ein Adapter (`probly_rl/adapters/base.py`): bauen, Stichprobe, Loss, Gewichte. Beispiel für den kürzesten Fall: `probly_rl/adapters/subensemble.py` |
+
+Außerdem: `agent.learn(steps=...)` trainiert in Teilen weiter, `agent.save(pfad)` und
+`UncertaintyDQN.load(pfad, env)` speichern und laden, `device="cuda"`/`"mps"` rechnet auf der GPU,
+`seed=None` lässt den globalen Zufallszustand unangetastet.
+
+Hinweise zu den Methoden: MC-Dropout nutzt `mc_samples` (Standard 30) Durchläufe; seine
+Unsicherheit schrumpft kaum mit mehr Daten, und Thompson Sampling wird dafür abgelehnt, weil es
+keine festen Mitglieder gibt. Das Subensemble rechnet den eingefrorenen Rumpf nur einmal.
+
+`agents.py` baut die Varianten der Experimente daraus. Die Ergebnisse sind bitgleich zum
+Stand vor dem Umbau (geprüft auf Deep Sea und CartPole). Ein Entwurf für ein probly-Issue zu
+einem dabei gefundenen Fehler liegt in `docs/probly_beitrag/issue_weighted_variance.md`.
+
+## Ergebnisse (Deep Sea, `agents.py`, 30 Seeds)
+
+Gelöst = Return ohne Zufall am Ende über 0.5 (optimal 0.99). Gleiches Budget für alle Varianten.
+
+| Variante | 10×10, 10.000 Schritte | 15×15, 30.000 Schritte |
+|---|---|---|
+| DQN ε-greedy | 6/30 | 1/30 |
+| Ensemble ε-greedy | 21/30 | 5/30 |
+| Ensemble UCB | 19/30 | 4/30 |
+| Ensemble ε → UCB | 28/30 | 7/30 |
+| **Ensemble ε → UCB + Prior** | **30/30** | **22/30** |
+| Bootstrapped DQN + Prior | 22/30 | 18/30 |
+
+Fisher-Test (zweiseitig), ε → UCB + Prior gegen Bootstrapped DQN + Prior: 10×10 p ≈ 0.005,
+15×15 p ≈ 0.41 (nicht signifikant).
+
+![Anteil gelöster Seeds](results/agents/geloest.png)
+
+Nachrechnen:
+
+```sh
+V="dqn ens_eps ens_ucb ens_switch ens_switch_prior boot_prior"
+python benchmark.py --envs deepsea10 --variants $V --seeds $(seq 0 29) --steps 10000 --out results/agents/deepsea10
+python benchmark.py --envs deepsea15 --variants $V --seeds $(seq 0 29) --steps 30000 --out results/agents/deepsea15
+python plot_deepsea.py results/agents/deepsea10 results/agents/deepsea15 --out results/agents/geloest.png
+```
+
+Mit gewichteten Bellman-Updates (SUNRISE, `--weighted-backup 10`) liegen die Ergebnisse in
+`results/agents/*_weighted`.
+
+### Gleiche Rechenzeit
+
+Das Ensemble mit Prior braucht pro Schritt etwa 6× so lange wie DQN. Deshalb bekommt DQN hier
+etwa gleich viel Rechenzeit, mit 6 Updates pro Schritt (`--updates-per-step 6`) oder mit 6× so
+vielen Schritten:
+
+| Variante | 10×10 | Zeit | 15×15 | Zeit |
+|---|---|---|---|---|
+| DQN, normal | 6/30 | 4 s | 1/30 | 18 s |
+| DQN, 6 Updates pro Schritt | 5/30 | 25 s | 1/30 | 110 s |
+| DQN, 6× so viele Schritte | 14/30 | 31 s | 0/30 | 131 s |
+| Bootstrapped DQN + Prior | 22/30 | 25 s | 18/30 | 111 s |
+| **Ensemble ε → UCB + Prior** | **30/30** | 25 s | **22/30** | 111 s |
+
+![Anteil gelöster Seeds über die Rechenzeit](results/agents/gleiche_rechenzeit/geloest_zeit.png)
+
+Ergebnisse in `results/agents/gleiche_rechenzeit/`, Diagramm mit `python plot_rechenzeit.py --out …`.
+
+## Glukose-Simulation (simglucose, `adolescent#001`, 20.000 Schritte, 10 Seeds)
+
+Belohnung pro Tag höchstens 480. Ein Tag bricht ab bei Blutzucker unter 70 oder über 350 mg/dl.
+
+| Variante | Return am Ende | schlechtester Seed | abgebrochene Tage im Training |
+|---|---|---|---|
+| DQN ε-greedy | 435 ± 48 | 301 | 0 von 410 |
+| Bootstrapped DQN + Prior | 398 ± 70 | 249 | 12 von 414 |
+| Ensemble ε → UCB + Prior | 440 ± 17 | 405 | 0 von 410 |
+
+Im Mittel gleichauf mit DQN, aber am stabilsten über die Seeds. Ergebnisse in `results/agents/glucose_short/`.
+
+## Benutzen
+
+```sh
+python benchmark.py --envs deepsea10 cartpole --budget smoke          # schneller Probelauf
+python benchmark.py --envs deepsea15 --budget long --seeds 0 1 2 3 4  # Deep Sea 15×15
+python benchmark.py --envs lunarlander glucose-adolescent1 --budget short
+python compare.py                                                     # Deep-Sea-Heatmaps
+```
+
+Umgebungen: `deepsea10/15/20`, `cartpole`, `mountaincar`, `acrobot`, `lunarlander`,
+`jaxtari-pong/freeway/breakout`, `glucose-adolescent1`, `glucose-adult1`.
+
+## Tests
+
+```sh
+pytest                          # Unit-Tests (ca. 10 s)
+pytest -m e2e                   # alle Umgebungen mit Budget "smoke" (einige Minuten)
+pytest -m "e2e and learning"    # Lerntests mit Budget "short" (länger)
+```

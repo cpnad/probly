@@ -1,0 +1,45 @@
+40 Läufe: 4 Varianten × 10 Seeds, size=15, 2000 Episoden ...
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+findfont: Failed to find font weight 600 for DejaVu Sans, now using 700.
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+/Users/daniel/Documents/GitHub/probly_dqn/compare.py:132: RuntimeWarning: Mean of empty slice
+  sigmas = {v: np.nanmean([r.sigma for r in results if r.variant == v], axis=0) if v != "dqn_eps" else None
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+findfont: Failed to find font weight 300 for STIXGeneral, now using 400.
+findfont: Failed to find font weight 300 for STIXGeneral, now using 400.
+findfont: Failed to find font weight 300 for STIXNonUnicode, now using 400.
+findfont: Failed to find font weight 300 for STIXNonUnicode, now using 400.
+findfont: Failed to find font weight 300 for STIXSizeOneSym, now using 400.
+findfont: Failed to find font weight 300 for STIXSizeTwoSym, now using 400.
+findfont: Failed to find font weight 300 for STIXSizeThreeSym, now using 400.
+findfont: Failed to find font weight 300 for STIXSizeFourSym, now using 400.
+findfont: Failed to find font weight 300 for STIXSizeFiveSym, now using 400.
+findfont: Failed to find font weight 300 for cmmi10, now using 400.
+findfont: Failed to find font weight 300 for cmsy10, now using 400.
+findfont: Failed to find font weight 300 for cmr10, now using 400.
+findfont: Failed to find font weight 300 for cmtt10, now using 400.
+findfont: Failed to find font weight 300 for cmti10, now using 400.
+findfont: Failed to find font weight 300 for cmb10, now using 400.
+findfont: Failed to find font weight 300 for cmss10, now using 400.
+findfont: Failed to find font weight 300 for cmex10, now using 400.
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+findfont: Failed to find font weight 300 for DejaVu Sans, now using 400.
+findfont: Failed to find font weight 300 for DejaVu Sans Mono, now using 400.
+findfont: Failed to find font weight 300 for DejaVu Sans Display, now using 400.
+fertig in 1370s
+
+Variante             | gelöst | Ziel gefunden | erster Treffer | Treffer gesamt
+-------------------------------------------------------------------------------
+DQN, ε-greedy        |  0/10  |      0/10     |              - |         0 (Ø)
+Ensemble, ε-greedy   |  0/10  |      0/10     |              - |         0 (Ø)
+Ensemble, UCB        |  0/10  |      0/10     |              - |         0 (Ø)
+Ensemble, ε → UCB    |  1/10  |      1/10     |        Ep. 670 |       105 (Ø)
+
+gelöst          = Return 0.99 ohne Zufall am Ende des Trainings
+Ziel gefunden   = Belohnung +1 mindestens einmal im Training
+erster Treffer  = Median über die Seeds, die das Ziel gefunden haben
+Treffer gesamt  = Trainingsepisoden mit +1, Mittel über die Seeds
+
+Gespeichert: results/poc/lernkurven_size15.png
+             results/poc/heatmaps_size15.png

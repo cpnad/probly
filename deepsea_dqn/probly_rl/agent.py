@@ -1,0 +1,343 @@
+"""DQN agent whose exploration is driven by a probly uncertainty method.
+
+Minimal use::
+
+    import gymnasium as gym
+    from probly_rl import UncertaintyDQN
+
+    agent = UncertaintyDQN(gym.make("CartPole-v1"), uncertainty="ensemble", explore="switch")
+    result = agent.learn()
+    action = agent.act(obs)  # greedy
+
+What can be swapped without touching this file:
+
+- the environment: anything with the small :class:`~probly_rl.env.Env` interface, or Gymnasium;
+- the network: ``net=`` an ``nn.Module`` or a function ``(obs_dim, n_actions) -> nn.Module``;
+- the uncertainty method: ``uncertainty=`` a registered name or an
+  :class:`~probly_rl.adapters.UncertaintyAdapter` instance;
+- the exploration rule: ``explore=`` a mode name or a function ``probly sample -> actions``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+import copy
+from dataclasses import asdict
+import random
+import time
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import torch
+from torch import nn
+
+from probly.representation.sample.torch import TorchSample
+from probly_rl.adapters import ADAPTERS, UncertaintyAdapter, sigma_of
+from probly_rl.config import AgentConfig, RunResult
+from probly_rl.env import Env, as_env
+from probly_rl.replay import ReplayBuffer
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+try:  # once the action deciders are part of probly, use them from there
+    from probly.decider import action_from_mean, action_from_thompson, action_from_ucb  # ty: ignore
+except ImportError:
+    from probly_contrib.decider_action import action_from_mean, action_from_thompson, action_from_ucb
+
+ExploreRule = Callable[[TorchSample], Any]
+NetSpec = nn.Module | Callable[[int, int], nn.Module]
+EXPLORE_MODES = ("eps", "ucb", "switch", "thompson")
+CHECKPOINT_FORMAT = 1
+
+
+def _net_factory(net: NetSpec | None, obs_dim: int, n_actions: int) -> Callable[[], nn.Module] | None:
+    """Turn ``net`` into a function returning a fresh network on every call (or None for the default)."""
+    if net is None:
+        return None
+    if isinstance(net, nn.Module):
+        calls = 0
+
+        def from_module() -> nn.Module:
+            nonlocal calls
+            calls += 1
+            new = copy.deepcopy(net)
+            if calls > 1:  # e.g. the prior network: same architecture, new weights
+                for m in new.modules():
+                    if hasattr(m, "reset_parameters"):
+                        m.reset_parameters()
+            return new
+
+        return from_module
+    return lambda: net(obs_dim, n_actions)
+
+
+class UncertaintyDQN:
+    """DQN with replay and target networks; exploration from probly uncertainty.
+
+    Args:
+        env: Environment with discrete actions (:class:`~probly_rl.env.Env` or Gymnasium).
+        uncertainty: Name in :data:`probly_rl.adapters.ADAPTERS` ("ensemble", "dropout",
+            "subensemble", ...) or a ready :class:`~probly_rl.adapters.UncertaintyAdapter`.
+        net: Q-network as ``nn.Module`` or function ``(obs_dim, n_actions) -> nn.Module``.
+            Default: an MLP with ``config.layers`` hidden layers of width ``config.hidden``.
+        explore: "eps" (epsilon-greedy on the mean), "ucb" (mean + beta * sigma), "switch"
+            (epsilon-greedy for ``switch_frac`` of the budget, then UCB), "thompson" (follow one
+            member per episode), or a function mapping a probly sample (1, A, K) to actions.
+        config: Hyperparameters, see :class:`~probly_rl.config.AgentConfig`.
+        eval_env: Separate environment for greedy evaluation. Default: a deep copy of ``env``.
+        seed: Seeds Python, NumPy and torch (global state) before the model is built, for exact
+            reproducibility. ``None`` leaves the global random state alone.
+        num_members: Overrides ``config.num_members`` (ensemble; 1 gives plain DQN) or
+            ``config.mc_samples`` (dropout).
+        prior_scale: Overrides ``config.prior_scale`` (0 switches the prior networks off).
+        name: Label stored in the result as ``variant``.
+        device: Torch device for the networks, e.g. "cpu", "cuda" or "mps".
+    """
+
+    def __init__(
+        self,
+        env: Env | Any,  # noqa: ANN401
+        *,
+        uncertainty: str | UncertaintyAdapter = "ensemble",
+        net: NetSpec | None = None,
+        explore: str | ExploreRule = "switch",
+        config: AgentConfig | None = None,
+        eval_env: Env | Any | None = None,  # noqa: ANN401
+        seed: int | None = 0,
+        num_members: int | None = None,
+        prior_scale: float | None = None,
+        name: str | None = None,
+        device: torch.device | str = "cpu",
+    ) -> None:
+        """Build the model, target network, optimizer and replay buffer (see class docstring)."""
+        if isinstance(explore, str) and explore not in EXPLORE_MODES:
+            msg = f"explore must be one of {EXPLORE_MODES} or a function, got {explore!r}."
+            raise ValueError(msg)
+        self.cfg = config if config is not None else AgentConfig()
+        self.seed = seed
+        self.explore = explore
+        self.device = torch.device(device)
+        self.name = name or (uncertainty if isinstance(uncertainty, str) else type(uncertainty).__name__)
+        self._settings = {
+            "uncertainty": uncertainty if isinstance(uncertainty, str) else None,
+            "explore": explore if isinstance(explore, str) else None,
+            "num_members": num_members,
+            "prior_scale": prior_scale,
+            "name": self.name,
+            "seed": seed,
+        }
+        if seed is not None:
+            random.seed(seed)
+            np.random.seed(seed)  # noqa: NPY002
+            torch.manual_seed(seed)
+        self.rng = np.random.default_rng(seed)
+
+        self.env = as_env(env)
+        self.eval_env = as_env(eval_env) if eval_env is not None else as_env(copy.deepcopy(env))
+        if isinstance(uncertainty, UncertaintyAdapter):
+            self.model = uncertainty
+        else:
+            if uncertainty not in ADAPTERS:
+                msg = f"Unknown uncertainty {uncertainty!r}. Registered: {', '.join(ADAPTERS)}."
+                raise KeyError(msg)
+            factory = _net_factory(net, self.env.obs_dim, self.env.n_actions)
+            self.model = ADAPTERS[uncertainty](
+                self.env.obs_dim, self.env.n_actions, self.cfg, factory, num_members, prior_scale
+            )
+        if explore == "thompson" and not self.model.consistent_members:
+            msg = (
+                f"Thompson sampling needs members that stay the same over an episode; "
+                f"{type(self.model).__name__} draws fresh samples on every call. Use 'ucb' or 'switch'."
+            )
+            raise ValueError(msg)
+        self.model.to(self.device)
+        self.target = self.model.copy()
+        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.cfg.lr)
+        self.buffer = ReplayBuffer(
+            min(self.cfg.buffer_size, self.cfg.total_steps), self.env.obs_dim, self.model.mask_dim
+        )
+        self.switch_step = int(self.cfg.switch_frac * self.cfg.total_steps)
+        self.steps_done = 0
+        self.result = RunResult(self.env.name, self.name, seed, self.cfg.total_steps, config=asdict(self.cfg))
+        self._episode: dict[str, Any] | None = None  # state of the running episode between learn() calls
+
+    # ------------------------------------------------------------------ acting
+    def _tensor(self, obs: np.ndarray) -> torch.Tensor:
+        return torch.from_numpy(np.asarray(obs, np.float32)).unsqueeze(0).to(self.device)
+
+    def epsilon(self, step: int) -> float:
+        """Epsilon of the epsilon-greedy schedule at global step ``step``."""
+        cfg = self.cfg
+        frac = min(1.0, step / max(1, cfg.eps_decay_frac * cfg.total_steps))
+        return cfg.eps_start + frac * (cfg.eps_end - cfg.eps_start)
+
+    def act(self, obs: np.ndarray, explore: bool = False, member: int = 0) -> int:
+        """Action for one observation.
+
+        ``explore=False`` gives the greedy action (deployment). ``explore=True`` applies the
+        exploration rule at the current point of the schedule; ``member`` is the Thompson member.
+        """
+        if not explore:
+            with torch.no_grad():
+                return self.model.greedy_action(self._tensor(obs))
+        return self._act(np.asarray(obs, np.float32), max(1, self.steps_done), member)[0]
+
+    def _act(self, obs: np.ndarray, step: int, member: int) -> tuple[int, float]:
+        x = self._tensor(obs)
+        mode = self.explore
+        if mode == "switch":
+            mode = "ucb" if step >= self.switch_step else "eps"
+        with torch.no_grad():
+            if self.model.num_members > 1:
+                sample = self.model.sample(x)  # probly sample, tensor (1, A, K)
+                sig = float(sigma_of(sample).mean())
+                if callable(mode):
+                    return int(mode(sample)[0]), sig
+                if mode == "ucb":
+                    return int(action_from_ucb(sample, beta=self.cfg.beta)[0]), sig
+                if mode == "thompson":
+                    return int(action_from_thompson(sample, member=member)[0]), sig
+                greedy = int(action_from_mean(sample)[0])
+            else:  # a single network has no sigma: always epsilon-greedy
+                greedy, sig = self.model.greedy_action(x), float("nan")
+            if self.rng.random() < self.epsilon(step):
+                return int(self.rng.integers(self.env.n_actions)), sig
+            return greedy, sig
+
+    # ------------------------------------------------------------------ learning
+    def _train_step(self) -> None:
+        batch = tuple(t.to(self.device) for t in self.buffer.sample(self.cfg.batch_size, self.rng))
+        loss = self.model.loss(batch, self.target, self.cfg)
+        self.optimizer.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.grad_clip)
+        self.optimizer.step()
+
+    def evaluate(self) -> float:
+        """Mean greedy return over ``eval_episodes`` episodes of the evaluation environment."""
+        returns = []
+        for i in range(self.cfg.eval_episodes):
+            obs, total = self.eval_env.reset(10_000 + i), 0.0
+            for _ in range(self.eval_env.max_episode_steps):
+                with torch.no_grad():
+                    a = self.model.greedy_action(self._tensor(obs))
+                obs, r, term, trunc = self.eval_env.step(a)
+                total += r
+                if term or trunc:
+                    break
+            returns.append(total)
+        return float(np.mean(returns))
+
+    def _start_episodes(self) -> dict[str, Any]:
+        base = self.seed * 100_000 if self.seed is not None else int(self.rng.integers(2**31 - 100_000))
+        obs = self.env.reset(base)
+        member = int(self.rng.integers(self.model.num_members))
+        return {"base": base, "episode": 0, "obs": obs, "member": member, "return": 0.0, "sigmas": []}
+
+    def learn(self, steps: int | None = None) -> RunResult:
+        """Train and return the recorded curves (cumulative over all calls).
+
+        Args:
+            steps: Environment steps to train in this call. Default: what is left of
+                ``config.total_steps``. Further calls continue where the last one stopped; the
+                epsilon and switch schedules refer to ``config.total_steps``.
+
+        Raises:
+            RuntimeError: If ``steps`` is None and the budget is already used up.
+        """
+        cfg, env, rng, k, result = self.cfg, self.env, self.rng, self.model.num_members, self.result
+        if steps is None:
+            steps = cfg.total_steps - self.steps_done
+            if steps <= 0:
+                msg = f"The budget of {cfg.total_steps} steps is used up. Pass learn(steps=...) to train further."
+                raise RuntimeError(msg)
+        if self._episode is None:
+            self._episode = self._start_episodes()
+        ep = self._episode
+        eval_every = max(1, cfg.total_steps // cfg.eval_points)
+        first, last = self.steps_done + 1, self.steps_done + steps
+
+        start = time.perf_counter()
+        for step in range(first, last + 1):
+            action, sig = self._act(ep["obs"], step, ep["member"])
+            ep["sigmas"].append(sig)
+            obs2, r, term, trunc = env.step(action)
+            self.buffer.add(ep["obs"], action, r, obs2, float(term), self.model.make_mask(rng))
+            ep["return"] += r
+            ep["obs"] = obs2
+
+            if step >= cfg.learning_starts and step % cfg.train_every == 0 and self.buffer.size >= cfg.batch_size:
+                for _ in range(cfg.updates_per_step):
+                    self._train_step()
+            if step % cfg.target_update_steps == 0:
+                self.target.load_from(self.model)
+
+            if term or trunc:
+                result.episode_returns.append(ep["return"])
+                result.episode_ends.append(step)
+                ep["episode"] += 1
+                ep["obs"] = env.reset(ep["base"] + ep["episode"])
+                ep["member"] = int(rng.integers(k))  # Thompson: new member per episode
+                ep["return"] = 0.0
+
+            if step % eval_every == 0 or step == last:
+                sigmas = ep["sigmas"]
+                result.eval_steps.append(step)
+                result.eval_returns.append(self.evaluate())
+                result.sigma_steps.append(step)
+                result.sigma_mean.append(float(np.nanmean(sigmas)) if sigmas and k > 1 else float("nan"))
+                ep["sigmas"] = []
+            self.steps_done = step
+
+        result.total_steps = self.steps_done
+        result.seconds += time.perf_counter() - start
+        return result
+
+    # ------------------------------------------------------------------ saving
+    def save(self, path: str | Path) -> None:
+        """Save weights, optimizer state, config and settings. The replay buffer is not saved."""
+        torch.save(
+            {
+                "format": CHECKPOINT_FORMAT,
+                "model": self.model.state_dict(),
+                "target": self.target.state_dict(),
+                "optimizer": self.optimizer.state_dict(),
+                "config": asdict(self.cfg),
+                "settings": self._settings,
+                "steps_done": self.steps_done,
+            },
+            path,
+        )
+
+    @classmethod
+    def load(
+        cls,
+        path: str | Path,
+        env: Env | Any,  # noqa: ANN401
+        **overrides: Any,  # noqa: ANN401
+    ) -> UncertaintyDQN:
+        """Rebuild an agent saved with :meth:`save` and load its weights.
+
+        A custom network, adapter instance or exploration function cannot be stored; pass the
+        same ``net=``, ``uncertainty=`` or ``explore=`` again in ``overrides``. Other keyword
+        arguments of the constructor (``eval_env``, ``device``, ...) can be given as well.
+        """
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
+        if ckpt.get("format") != CHECKPOINT_FORMAT:
+            msg = f"Unknown checkpoint format {ckpt.get('format')!r} in {path}."
+            raise ValueError(msg)
+        settings = {k: v for k, v in ckpt["settings"].items() if v is not None}
+        if "uncertainty" not in settings and "uncertainty" not in overrides:
+            msg = "The checkpoint used an adapter instance; pass uncertainty=... to load it."
+            raise ValueError(msg)
+        if "explore" not in settings and "explore" not in overrides:
+            msg = "The checkpoint used an exploration function; pass explore=... to load it."
+            raise ValueError(msg)
+        kwargs = {**settings, **overrides, "config": AgentConfig(**ckpt["config"])}
+        agent = cls(env, **kwargs)
+        agent.model.load_state_dict(ckpt["model"])
+        agent.target.load_state_dict(ckpt["target"])
+        agent.optimizer.load_state_dict(ckpt["optimizer"])
+        agent.steps_done = ckpt["steps_done"]
+        return agent

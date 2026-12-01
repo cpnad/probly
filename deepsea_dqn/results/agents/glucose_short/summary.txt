@@ -1,0 +1,7 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+glucose-adolescent1  DQN ε-greedy                  10      435.00 ± 48.39     442.34       397s
+glucose-adolescent1  Ensemble ε → UCB + Prior      10      439.51 ± 16.85     446.72       384s
+glucose-adolescent1  Bootstrapped DQN + Prior      10      397.59 ± 69.96     394.69       493s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

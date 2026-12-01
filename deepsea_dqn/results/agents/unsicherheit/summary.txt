@@ -1,0 +1,7 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+deepsea10            Ensemble ε → UCB + Prior      30        0.99 ± 0.00        0.63        26s
+deepsea10            MC-Dropout UCB                30        0.03 ± 0.18        0.02        13s
+deepsea10            MC-Dropout ε → UCB            30        0.26 ± 0.44        0.18        12s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

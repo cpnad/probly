@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Umgebung
+.venv/
+.env
+
+# Trainingsergebnisse
+*.pt
+*.pth
+runs/
+checkpoints/
+
+# System / Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Gespeicherte Modelle (SB3) und Logs
+*.zip
+*.log
+
+# gehört nicht zum Projekt
+oracleJdk-*.jdk/
