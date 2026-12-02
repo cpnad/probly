@@ -1,0 +1,87 @@
+# Ideen
+
+Alles, was man noch versuchen oder einbauen könnte, nach Thema. Jede Idee hat eine Nummer (I…) und
+nennt ihre Todos (T…) in [`TODO.md`](TODO.md). „Noch kein Todo“ heißt: lohnt sich vielleicht, ist aber
+noch nicht eingeplant.
+
+## Ergebnisse absichern
+
+- **I1 Aussagekraft auf 15×15.** Bei 22/30 gegen 18/30 hat der Fisher-Test mit 30 Seeds nur etwa 14 %
+  Power. Für 80 % braucht es etwa 200 bis 250 Seeds pro Variante (simuliert). → T5
+- **I2 Größeres Budget auf 15×15.** Bootstrapped DQN + Prior steigt am Ende noch. Holt es mit mehr
+  Schritten auf? → T10
+- **I3 Braucht es den Wechsel ε → UCB mit Prior noch?** `ens_ucb_prior` ist eingebaut, aber noch nicht
+  auf 30 Seeds gelaufen. Betrifft genau den Teil, der als neu gilt. → T4
+- **I4 Mehrere Karten.** Deep Sea lief bisher immer mit `mapping_seed = 42`. → T9
+- **I5 Skalierung.** Deep Sea 20×20 und die Kurve „Schritte bis gelöst“ gegen N, die klassische
+  Abbildung für tiefe Exploration. → T12
+- **I6 Ablationen.** β, Umschaltzeitpunkt, K, Bootstrap-Masken, Stärke des Priors, eigenes Target pro
+  Mitglied. → T15
+- **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16
+- **I8 Regret und IQM.** Kumulierter Regret wie in bsuite, IQM mit Konfidenzintervallen für Returns. → T18
+
+## Verstehen und erklären
+
+- **I9 σ mit dem echten Fehler vergleichen.** Q* ist für Deep Sea bekannt. Ist σ dort groß, wo |Q̄ − Q*|
+  groß ist? → T11
+- **I10 Andere Kodierung der Eingabe.** One-Hot gegen (Zeile, Spalte). Mit Koordinaten verallgemeinern
+  die Netze stärker, σ sollte schneller schrumpfen. Noch kein Todo.
+- **I11 Bandit-Test vorab.** UCB mit probly-σ auf einem einfachen Banditen mit bekanntem Regret, um σ
+  und β zu prüfen. Noch kein Todo.
+- **I12 Agent zeigen.** Gespeicherten Agenten abspielen oder eine interaktive Lernkurve mit Besuchen und
+  σ im Raster. Speichern geht schon (`agent.save`). Noch kein Todo.
+
+## Methode verbessern
+
+- **I13 Unsicherheit ins Target.** r + γ·max [Q(s′) + β·σ(s′)], damit UCB weiter als einen Schritt
+  schaut (Uncertainty Bellman Equation). Noch kein Todo.
+- **I14 n-Schritt-Returns.** Die Belohnung kommt schneller am Start an. Noch kein Todo.
+- **I15 Adaptiv umschalten, β normalisieren.** Umschalten nach der ersten Belohnung statt fest bei
+  30 %, β unabhängig von der Belohnungsskala. Noch kein Todo.
+- **I16 Explorations-Bonus auf die Belohnung.** σ als zusätzliche Belohnung statt nur in der
+  Aktionswahl. Aus dem Meeting: „Rewardfunktionen anhand von Exploration anbieten“. → T7
+- **I17 Vielfalt im Ensemble fördern.** Ein Zusatzterm im Loss schiebt die Mitglieder auseinander
+  (Repulsive Ensembles). Noch kein Todo.
+- **I18 Replay nach Unsicherheit.** Erfahrungen mit großem σ öfter ziehen. Noch kein Todo.
+
+## Unsicherheitsquellen aus probly
+
+- **I19 Subensemble mit mitlernendem Rumpf.** probly's `subensemble` friert den Rumpf ein. Das Meeting
+  wünscht „3 Köpfe mit einem Backbone, mit gleichem Modell lernen“, also einen Rumpf, der mitlernt.
+  Billiger als ein Ensemble. → T3
+- **I20 Weitere Methoden.** BatchEnsemble, Masksembles, Laplace, SNGP, DDU als Adapter. Frage: Welche
+  Methode liefert die nützlichste Unsicherheit pro Rechenzeit? → T17
+- **I21 Aleatorisch und epistemisch trennen.** Mitglieder geben Mittelwert und Varianz aus (`het_net`)
+  oder Quantile (QR-DQN). Aus dem Meeting: „epistemisch minus aleatorisch“. Weiter gedacht:
+  Information-Directed Sampling. → T13
+- **I22 Andere Dropout-Raten.** MC-Dropout mit p = 0.1 war nicht besser als DQN. Eine höhere Rate
+  vergrößert σ, ändert aber nicht, dass es mit mehr Daten kaum schrumpft. Noch kein Todo.
+- **I23 Credal Sets und Kalibrierung.** Intervall pro Aktion mit probly's Credal-Methoden; prüfen, ob σ
+  kalibriert ist. Noch kein Todo.
+
+## Vergleichsverfahren
+
+- **I24 Weitere Baselines.** Zählbonus mit echten Besuchszählern als Obergrenze, Tabellen-Q-Learning,
+  RND, NoisyNets, Boltzmann, Mehrheitswahl. Noch kein Todo.
+
+## Für das ganze Team
+
+- **I25 Blueprint für alle Teilprojekte.** `probly_rl` so ablegen, dass JaxAtari, Glukose, Roboter,
+  Curling und LunarLander ihn nutzen können. → T2
+- **I26 Pseudocode für die Vorstellung.** „Funktion, in die das und das reinkommt“ aus dem Meeting. → T1
+- **I27 Stufenlose Aktionen.** SAC mit einem Ensemble als Critic (REDQ), etwa für eine frei wählbare
+  Insulindosis oder den Roboterarm. Noch kein Todo.
+- **I28 Sicher erkunden, offline lernen.** UCB nur unter Aktionen mit ausreichend hohem LCB; aus Daten
+  des Standardreglers lernen mit Q̄ − β·σ. Vor allem für die Glukose-Simulation. Noch kein Todo.
+- **I29 LunarLander mit und ohne probly.** Aus dem Meeting. → T14
+
+## Beiträge an probly
+
+- **I30 Issue: Varianzzerlegung ignoriert Gewichte.** `sample_var()` 9, `epistemic` 25 für dieselbe
+  gewichtete Stichprobe; in 0.9.1 und in diesem Fork. Entwurf liegt bereit. → T6
+- **I31 Aktionswahl als probly-Decider.** UCB, LCB, Thompson und gierig, NumPy und torch, Prototyp in
+  `probly_contrib/decider_action`. → T8
+- **I32 Subensemble mit `freeze_backbone=False`.** Damit es auch für Netze passt, die von Null lernen. → T20
+- **I33 Galerie-Beispiel.** Kleines Deep Sea in NumPy mit Ensemble + UCB für probly's Beispielgalerie. → T19
+- **I34 Issue: `representer` ist langsam.** Etwa 8× langsamer als die Netze selbst rechnen; vorher auf
+  dem aktuellen probly nachmessen. Noch kein Todo.

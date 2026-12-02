@@ -1,0 +1,69 @@
+# Todo
+
+Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Idee (I…) in
+[`IDEEN.md`](IDEEN.md), zu der es gehört. Befehle im Ordner `deepsea_rl` mit aktiver `../.venv` ausführen.
+
+## Bis zur Vorstellung am 21.12.
+
+- [ ] **T1** Pseudocode-Folie aus dem Blueprint: Aufruf von `UncertaintyDQN`, die drei Antworten eines
+  Adapters, je Teilprojekt ein Beispiel (JaxAtari, Glukose, Roboter, Curling, LunarLander). Vorher bei
+  allen fragen: Aktionen diskret oder stufenlos? Umgebung Gymnasium-kompatibel? → I26
+- [ ] **T2** Mit dem Team klären, ob `probly_rl` einen eigenen Ordner auf oberster Ebene bekommt,
+  damit alle Teilprojekte es gleich importieren. → I25
+- [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
+  und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
+- [ ] **T4** `ens_ucb_prior` auf 30 Seeds: Braucht es die ε-Phase mit Prior überhaupt noch? → I3
+  ```sh
+  python benchmark.py --envs deepsea10 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 10000 --out results/agents/deepsea10
+  python benchmark.py --envs deepsea15 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 30000 --out results/agents/deepsea15
+  ```
+- [ ] **T5** Den Satz zur Aussagekraft auf eine Folie: 30 Seeds reichen auf 15×15 nicht für einen
+  signifikanten Unterschied, etwa 200 bis 250 wären nötig. → I1
+- [ ] **T6** Issue-Entwurf `docs/probly_beitrag/issue_weighted_variance.md` mit den Betreuenden
+  besprechen, auf dem aktuellen upstream-`main` nachprüfen, dann einreichen. → I30
+- [ ] **T7** Option im Blueprint: σ als Bonus auf die Belohnung statt nur in der Aktionswahl
+  („Rewardfunktionen anhand von Exploration“ aus dem Meeting). → I16
+
+## Bis Anfang Januar
+
+- [ ] **T8** Deciders als PR an probly: nach `probly/decider/action/` verschieben, Backends über
+  `delayed_register` laden, Tests nach Backend aufteilen, Eintrag in `CHANGELOG.md`, vorher Issue. → I31
+- [ ] **T9** `mapping_seed` von Deep Sea als Einstellung herausführen und 5 Karten × 30 Seeds rechnen. → I4
+- [ ] **T10** 15×15 mit größerem Budget: Holt Bootstrapped DQN + Prior auf? → I2
+  ```sh
+  python benchmark.py --envs deepsea15 --variants ens_switch_prior boot_prior --seeds $(seq 0 29) --steps 100000 --out results/agents/deepsea15_long
+  ```
+- [ ] **T11** σ entlang des optimalen Wegs loggen und mit dem Fehler |Q̄ − Q*| vergleichen, mit und
+  ohne Prior. Das wird die Abbildung, die erklärt, warum der Prior hilft. → I9
+- [ ] **T12** Deep Sea 20×20 rechnen und die Skalierungskurve zeichnen (Schritte bis gelöst gegen N). → I5
+- [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
+  Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
+- [ ] **T14** LunarLander: normaler Agent gegen Agent mit probly, wie im Meeting besprochen. → I29
+  ```sh
+  python benchmark.py --envs lunarlander --variants dqn ens_eps ens_switch_prior --seeds 0 1 2 3 4 --budget long --out results/agents/lunarlander
+  ```
+
+## Bis zur Abgabe im Februar
+
+- [ ] **T15** Ablationen: β, `switch_frac`, K, `mask_prob`, `prior_scale`, gemeinsames Target statt
+  eines pro Mitglied. → I6
+- [ ] **T16** Gleiches Tuning für alle Varianten, z. B. 20 Optuna-Versuche je Variante. → I7
+- [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
+- [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
+- [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33
+- [ ] **T20** Option `freeze_backbone=False` für probly's `subensemble` als PR, nach Rücksprache. → I32
+- [ ] **T21** Puffer für Review-Runden, schreiben, Präsentation. Die Abgabe nicht vom Merge eines PRs abhängig machen.
+
+## Erledigt
+
+- [x] DQN mit probly-Ensemble, UCB und Wechsel ε → UCB (`agents.py`)
+- [x] Randomized Prior Functions: 15×15 von 7/30 auf 22/30
+- [x] Vergleich mit Bootstrapped DQN + Prior, 30 Seeds, Fisher-Tests
+- [x] Vergleich bei gleicher Rechenzeit (DQN mit 6 Updates pro Schritt oder 6× so vielen Schritten)
+- [x] Gewichtete Bellman-Updates (SUNRISE) als Option
+- [x] Erster Test auf der Glukose-Simulation
+- [x] Blueprint `probly_rl` mit Adaptern für Ensemble, MC-Dropout und Subensemble
+- [x] Regeln zur Aktionswahl im probly-Stil (`probly_contrib/decider_action`)
+- [x] MC-Dropout gegen Ensemble: 8/30 gegen 30/30 auf 10×10
+- [x] Fehler in probly gefunden (Varianzzerlegung ignoriert Gewichte), Issue-Entwurf geschrieben
+- [x] Auf die probly-Version dieses Forks umgestellt, Ergebnisse bitgleich

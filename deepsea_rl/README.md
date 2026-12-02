@@ -1,8 +1,39 @@
 # deepsea_rl
 
-Teilprojekt Deep Sea im Team-Fork von probly (Branch `deepsea`).
+Teilprojekt **Deep Sea** im Team-Fork von probly, Branch `deepsea`.
 
-DQN mit gezielter Exploration über die Unsicherheit eines [probly](https://github.com/pwhofman/probly)-Ensembles.
+## Ziel dieses Branches
+
+1. **Zeigen, dass probly-Unsicherheit Exploration in RL gezielt lenken kann.** Ein DQN mit einem
+   probly-Ensemble misst, wo es wenig weiß (σ), und erkundet mit UCB (Q̄ + β·σ) genau dort. Testfeld
+   ist Deep Sea aus bsuite: Das Ziel liegt am Ende eines langen Wegs, den Zufallsexploration kaum findet.
+2. **Daraus Bausteine für alle Teilprojekte machen.** `probly_rl/` ist ein Blueprint: ein DQN-Agent,
+   in den man Umgebung, Netz, probly-Methode und Explorationsregel einsetzt. Das ist die Antwort auf
+   die Frage aus dem Team-Meeting, wie RL und probly allgemein verbunden werden (Vorstellung am 21.12.).
+3. **Beiträge an probly vorbereiten.** Regeln zur Aktionswahl für `probly.decider`
+   (`probly_contrib/`) und ein Issue zu einem gefundenen Fehler (`docs/probly_beitrag/`).
+
+## Stand in Zahlen
+
+Deep Sea, 30 Seeds, gelöst = Ziel ohne Zufall erreicht:
+
+| Variante | 10×10 | 15×15 |
+|---|---|---|
+| DQN, ε-greedy | 6/30 | 1/30 |
+| MC-Dropout, ε → UCB | 8/30 | – |
+| Bootstrapped DQN + Prior | 22/30 | 18/30 |
+| **Ensemble, ε → UCB + Prior** | **30/30** | **22/30** |
+
+Der Vorsprung bleibt auch bei gleicher Rechenzeit. Auf 15×15 ist der Abstand zu Bootstrapped DQN +
+Prior mit 30 Seeds nicht signifikant (dafür bräuchte es etwa 200 Seeds pro Variante).
+
+## Wie es weitergeht
+
+- [`TODO.md`](TODO.md): was als Nächstes zu tun ist, nach Termin geordnet. Jedes Todo nennt die Idee, zu der es gehört.
+- [`IDEEN.md`](IDEEN.md): alle Ideen nach Thema. Jede Idee nennt ihre Todos oder „noch kein Todo“.
+
+## Mehr zum Lesen
+
 Die Idee ist in [`docs/UCB_Erklaerung.md`](docs/UCB_Erklaerung.md) erklärt.
 Die Ergebnisseite mit allen Diagrammen liegt in [`docs/seite/index.html`](docs/seite/index.html) (lokal im Browser öffnen),
 Hintergrundwissen und mögliche Fragen in [`docs/Wissen_und_Fragen.md`](docs/Wissen_und_Fragen.md).
