@@ -33,6 +33,7 @@ Prior mit 30 Seeds nicht signifikant (dafür bräuchte es etwa 200 Seeds pro Var
   Andockstellen für probly in RL) und alle Ideen danach geordnet, zu welchem Baustein sie beitragen.
 - [`TODO.md`](TODO.md): was als Nächstes zu tun ist, nach Termin geordnet. Jedes Todo nennt die Idee, zu der es gehört.
 - [`IDEEN.md`](IDEEN.md): alle Ideen nach Thema. Jede Idee nennt ihre Todos oder „noch kein Todo“.
+- [`docs/versuche/`](docs/versuche/README.md): ein Protokoll je Versuch, mit Ergebnissen und wie man sie nachrechnet.
 
 ## Mehr zum Lesen
 
