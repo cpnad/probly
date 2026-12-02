@@ -349,3 +349,69 @@ def test_n_step_and_bonus_train_end_to_end(uncertainty):
     prior = None if uncertainty == "ensemble" else 0.0
     r = UncertaintyDQN(**deepsea(), uncertainty=uncertainty, prior_scale=prior, config=cfg).learn()
     assert len(r.episode_returns) == 20 and np.isfinite(r.eval_returns[-1])
+
+
+# ---------------------------------------------------------------- UCB mit normiertem sigma (T25)
+def _sample(values):
+    """TorchSample (1, A, K) aus Werten je Aktion und Mitglied."""
+    from probly.representation.sample.torch import TorchSample
+
+    return TorchSample(torch.tensor([values], dtype=torch.float32), sample_dim=-1)
+
+
+def _scaled_agent(scale, beta=1.0, clip=3.0):
+    cfg = AgentConfig(total_steps=200, eval_points=1, eval_episodes=1, hidden=16, beta=beta,
+                      ucb_scale=scale, ucb_scale_clip=clip)
+    return UncertaintyDQN(**deepsea(), explore="ucb", config=cfg)
+
+
+def test_ucb_scale_rejects_unknown_mode():
+    with pytest.raises(ValueError, match="ucb_scale"):
+        _scaled_agent("quatsch")
+
+
+def test_scaled_ucb_sigma_and_gap():
+    # Aktion 0: Mittel 1.0, sigma 0; Aktion 1: Mittel 0.5, sigma 0.5
+    sample = _sample([[1.0, 1.0], [0.0, 1.0]])
+    agent = _scaled_agent("sigma", beta=0.4)
+    agent.sigma_running, agent.gap_running = 0.5, 0.1
+    assert agent._scaled_ucb(sample) == 0  # 0.5 + 0.4 * 1 < 1.0
+    agent.cfg.beta = 0.6
+    assert agent._scaled_ucb(sample) == 1  # 0.5 + 0.6 * 1 > 1.0
+    agent = _scaled_agent("gap", beta=4.0)
+    agent.sigma_running, agent.gap_running = 0.5, 0.1
+    assert agent._scaled_ucb(sample) == 0  # 0.5 + 4 * 0.1 * 1 < 1.0
+    agent.gap_running = 0.2
+    assert agent._scaled_ucb(sample) == 1  # 0.5 + 4 * 0.2 * 1 > 1.0
+
+
+def test_scaled_ucb_clips_sigma_relative_to_its_mean():
+    sample = _sample([[1.0, 1.0], [0.0, 1.0]])  # sigma der Aktion 1: 0.5
+    agent = _scaled_agent("sigma", beta=0.2, clip=2.0)
+    agent.sigma_running = 0.01  # sigma / Mittel = 50, begrenzt auf 2
+    assert agent._scaled_ucb(sample) == 0  # 0.5 + 0.2 * 2 < 1.0
+
+
+def test_running_means_start_with_the_first_state_then_follow_slowly():
+    agent = _scaled_agent("gap")
+    agent.cfg.ucb_scale_momentum = 0.5
+    agent._update_running(_sample([[1.0, 1.0], [0.0, 1.0]]))  # sigma 0 und 0.5, Abstand 0.5
+    assert agent.sigma_running == pytest.approx(0.25) and agent.gap_running == pytest.approx(0.5)
+    agent._update_running(_sample([[3.0, 3.0], [0.0, 0.0]]))  # sigma 0, Abstand 3
+    assert agent.sigma_running == pytest.approx(0.125) and agent.gap_running == pytest.approx(1.75)
+
+
+@pytest.mark.parametrize("scale", ["sigma", "gap"])
+def test_scaled_ucb_trains_and_survives_save_and_load(scale, tmp_path):
+    agent = _scaled_agent(scale)
+    r = agent.learn()
+    assert len(r.episode_returns) == 20 and agent.sigma_running > 0 and agent.gap_running >= 0
+    agent.save(tmp_path / "agent.pt")
+    loaded = UncertaintyDQN.load(tmp_path / "agent.pt", make_env("deepsea10"), eval_env=make_env("deepsea10"))
+    assert (loaded.sigma_running, loaded.gap_running) == (agent.sigma_running, agent.gap_running)
+
+
+def test_default_ucb_keeps_no_running_means():
+    agent = UncertaintyDQN(**deepsea(), explore="ucb", config=TINY)
+    agent.learn()
+    assert agent.sigma_running is None and agent.gap_running is None

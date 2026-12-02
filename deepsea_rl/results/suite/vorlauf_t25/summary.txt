@@ -1,0 +1,31 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                   deepsea10        cartpole
+ens_ucb_prior                              0.89 ± 0.30     0.03 ± 0.09 
+ens_ucb_prior:ucb_scale=sigma,beta=0.02   -0.00 ± 0.00     0.06 ± 0.09 
+ens_ucb_prior:ucb_scale=sigma,beta=0.05    0.49 ± 0.50     0.13 ± 0.20 
+ens_ucb_prior:ucb_scale=sigma,beta=0.2     0.99 ± 0.00     0.02 ± 0.08 
+ens_ucb_prior:ucb_scale=gap,beta=0.5       0.10 ± 0.30     0.28 ± 0.21 
+ens_ucb_prior:ucb_scale=gap,beta=1.0       0.29 ± 0.45     0.17 ± 0.13 
+ens_ucb_prior:ucb_scale=gap,beta=2.0       0.69 ± 0.45     0.21 ± 0.15 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                              IQM Ende        Intervall  IQM Kurve  Läufe
+ens_ucb_prior                                0.44     [0.21, 0.58]       0.16     20
+ens_ucb_prior:ucb_scale=sigma,beta=0.02     -0.00    [-0.01, 0.03]      -0.00     20
+ens_ucb_prior:ucb_scale=sigma,beta=0.05      0.14    [-0.01, 0.47]       0.06     20
+ens_ucb_prior:ucb_scale=sigma,beta=0.2       0.53     [0.48, 0.58]       0.16     20
+ens_ucb_prior:ucb_scale=gap,beta=0.5         0.08     [0.04, 0.21]       0.02     20
+ens_ucb_prior:ucb_scale=gap,beta=1.0         0.10     [0.04, 0.27]       0.03     20
+ens_ucb_prior:ucb_scale=gap,beta=2.0         0.39     [0.14, 0.64]       0.15     20
+
+Schadet nirgends? Vergleich mit der Basis ens_ucb_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
+ens_ucb_prior:ucb_scale=sigma,beta=0.02 nein: deepsea10 -0.90 (p = 0.000)   (gesichert besser in 0 von 2)
+ens_ucb_prior:ucb_scale=sigma,beta=0.05 nein: deepsea10 -0.40 (p = 0.020)   (gesichert besser in 0 von 2)
+ens_ucb_prior:ucb_scale=sigma,beta=0.2  ja   (gesichert besser in 0 von 2)
+ens_ucb_prior:ucb_scale=gap,beta=0.5    nein: deepsea10 -0.80 (p = 0.000)   (gesichert besser in 1 von 2)
+ens_ucb_prior:ucb_scale=gap,beta=1.0    nein: deepsea10 -0.60 (p = 0.004)   (gesichert besser in 1 von 2)
+ens_ucb_prior:ucb_scale=gap,beta=2.0    ja; Verdacht: deepsea10 -0.20 (p = 0.19)   (gesichert besser in 1 von 2)
+
+Referenzen (unten / oben):
+  deepsea10                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“

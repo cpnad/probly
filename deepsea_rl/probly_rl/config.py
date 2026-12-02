@@ -17,6 +17,9 @@ class AgentConfig:
     num_members: int = 5  # K: ensemble members, or Monte Carlo samples for dropout
     mask_prob: float = 0.5  # ensemble: probability that a member learns from a transition
     beta: float = 2.0  # UCB weight of sigma
+    ucb_scale: str = "none"  # UCB bonus: "none" beta*sigma, "sigma" beta*s, "gap" beta*gap*s, s = min(sigma/mean, clip)
+    ucb_scale_clip: float = 3.0  # upper bound of sigma relative to its running mean
+    ucb_scale_momentum: float = 0.001  # weight of the newest state in the running means (about 1/steps)
     prior_scale: float = 3.0  # ensemble: weight of the fixed random prior network, 0 = off
     switch_frac: float = 0.3  # explore="switch": fraction of the budget with epsilon-greedy
     eps_start: float = 1.0

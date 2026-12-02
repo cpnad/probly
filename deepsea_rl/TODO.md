@@ -88,8 +88,11 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Offen: Bei Glukose erreicht die feste Grundrate (untere Referenz) schon 437,6, die gelernten Agenten
   lagen bisher bei 435 bis 440. Normiert liegen sie damit um 0, und „schadet nirgends“ reagiert dort
   schon auf etwa 4 Punkte Return. Bezugswerte bei Bedarf in `REFERENCES` anpassen.*
-- [ ] **T25** β normalisieren (σ durch den laufenden Mittelwert teilen und begrenzen, wie im
+- [x] **T25** β normalisieren (σ durch den laufenden Mittelwert teilen und begrenzen, wie im
   Glukose-Wrapper), damit dieselbe Einstellung in allen Umgebungen passt. → I15
+  *Abgeschlossen 02.12. als negatives Ergebnis: Einstellung `ucb_scale` (`sigma`, `gap`) eingebaut; im
+  Vorlauf (Deep Sea 10×10, CartPole, UCB ohne ε-Phase) passt kein β für beide. Die ε-Phase bleibt
+  der robuste Weg. Protokoll: `docs/versuche/2026-12-02_beta_normalisieren.md`.*
 
 ## Bis Anfang Januar
 

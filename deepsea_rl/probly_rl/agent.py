@@ -49,6 +49,7 @@ except ImportError:
 ExploreRule = Callable[[TorchSample], Any]
 NetSpec = nn.Module | Callable[[int, int], nn.Module]
 EXPLORE_MODES = ("eps", "ucb", "switch", "thompson")
+UCB_SCALES = ("none", "sigma", "gap")
 CHECKPOINT_FORMAT = 1
 
 
@@ -158,6 +159,9 @@ class UncertaintyDQN:
         if self.cfg.n_step < 1:
             msg = f"n_step must be at least 1, got {self.cfg.n_step}."
             raise ValueError(msg)
+        if self.cfg.ucb_scale not in UCB_SCALES:
+            msg = f"ucb_scale must be one of {UCB_SCALES}, got {self.cfg.ucb_scale!r}."
+            raise ValueError(msg)
         if not 0.0 <= self.cfg.n_step_frac <= 1.0:
             msg = f"n_step_frac must lie in [0, 1], got {self.cfg.n_step_frac}."
             raise ValueError(msg)
@@ -172,6 +176,8 @@ class UncertaintyDQN:
         self.steps_done = 0
         self.result = RunResult(self.env.name, self.name, seed, self.cfg.total_steps, config=asdict(self.cfg))
         self._episode: dict[str, Any] | None = None  # state of the running episode between learn() calls
+        self.sigma_running: float | None = None  # ucb_scale: running mean of sigma over visited states
+        self.gap_running: float | None = None  # ucb_scale="gap": running mean of the gap best - second best
 
     # ------------------------------------------------------------------ acting
     def _tensor(self, obs: np.ndarray) -> torch.Tensor:
@@ -205,6 +211,10 @@ class UncertaintyDQN:
                 sig = float(sigma_of(sample).mean())
                 if callable(mode):
                     return int(mode(sample)[0]), sig
+                if self.cfg.ucb_scale != "none":
+                    self._update_running(sample)
+                    if mode == "ucb":
+                        return self._scaled_ucb(sample), sig
                 if mode == "ucb":
                     return int(action_from_ucb(sample, beta=self.cfg.beta)[0]), sig
                 if mode == "thompson":
@@ -215,6 +225,32 @@ class UncertaintyDQN:
             if self.rng.random() < self.epsilon(step):
                 return int(self.rng.integers(self.env.n_actions)), sig
             return greedy, sig
+
+    def _update_running(self, sample: TorchSample) -> None:
+        """Running means of sigma and of the gap between the two best mean values (ucb_scale)."""
+        mean = sample.tensor.mean(dim=sample.sample_axis)[0]  # (A,)
+        sigma = float(sigma_of(sample)[0].mean())
+        top = mean.topk(min(2, mean.numel())).values
+        gap = float(top[0] - top[-1])
+        m = self.cfg.ucb_scale_momentum
+        if self.sigma_running is None or self.gap_running is None:
+            self.sigma_running, self.gap_running = sigma, gap
+        else:
+            self.sigma_running += m * (sigma - self.sigma_running)
+            self.gap_running += m * (gap - self.gap_running)
+
+    def _scaled_ucb(self, sample: TorchSample) -> int:
+        """argmax of mean + beta * scale * min(sigma / running mean of sigma, clip).
+
+        ``ucb_scale="sigma"`` uses scale 1 (as the exploration bonus of the glucose wrapper);
+        ``"gap"`` uses the running mean gap between the best and second best action, so beta = 1
+        means: an action of typical uncertainty is worth one typical gap.
+        """
+        cfg = self.cfg
+        mean = sample.tensor.mean(dim=sample.sample_axis)[0]  # (A,)
+        rel = (sigma_of(sample)[0] / max(self.sigma_running or 0.0, 1e-12)).clamp(max=cfg.ucb_scale_clip)
+        scale = 1.0 if cfg.ucb_scale == "sigma" else (self.gap_running or 0.0)
+        return int((mean + cfg.beta * scale * rel).argmax())
 
     # ------------------------------------------------------------------ learning
     def bonus_now(self) -> float:
@@ -351,6 +387,7 @@ class UncertaintyDQN:
                 "config": asdict(self.cfg),
                 "settings": self._settings,
                 "steps_done": self.steps_done,
+                "ucb_running": [self.sigma_running, self.gap_running],
             },
             path,
         )
@@ -385,4 +422,5 @@ class UncertaintyDQN:
         agent.target.load_state_dict(ckpt["target"])
         agent.optimizer.load_state_dict(ckpt["optimizer"])
         agent.steps_done = ckpt["steps_done"]
+        agent.sigma_running, agent.gap_running = ckpt.get("ucb_running", [None, None])  # older checkpoints: none
         return agent
