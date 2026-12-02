@@ -158,6 +158,9 @@ class UncertaintyDQN:
         if self.cfg.n_step < 1:
             msg = f"n_step must be at least 1, got {self.cfg.n_step}."
             raise ValueError(msg)
+        if not 0.0 <= self.cfg.n_step_frac <= 1.0:
+            msg = f"n_step_frac must lie in [0, 1], got {self.cfg.n_step_frac}."
+            raise ValueError(msg)
         self.model.to(self.device)
         self.target = self.model.copy()
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.cfg.lr)
@@ -165,6 +168,7 @@ class UncertaintyDQN:
             min(self.cfg.buffer_size, self.cfg.total_steps), self.env.obs_dim, self.model.mask_dim
         )
         self.switch_step = int(self.cfg.switch_frac * self.cfg.total_steps)
+        self.n_step_end = int(self.cfg.n_step_frac * self.cfg.total_steps)  # one-step returns after this step
         self.steps_done = 0
         self.result = RunResult(self.env.name, self.name, seed, self.cfg.total_steps, config=asdict(self.cfg))
         self._episode: dict[str, Any] | None = None  # state of the running episode between learn() calls
@@ -301,8 +305,10 @@ class UncertaintyDQN:
             if term or trunc:  # end of episode: remaining transitions get shorter returns
                 while ep["pending"]:
                     self._flush_one(ep["pending"], obs2, term)
-            elif len(ep["pending"]) == cfg.n_step:
-                self._flush_one(ep["pending"], obs2, term)
+            else:  # after n_step_end only one-step returns; transitions still waiting get shorter ones
+                n_now = cfg.n_step if step <= self.n_step_end else 1
+                while len(ep["pending"]) >= n_now:
+                    self._flush_one(ep["pending"], obs2, term)
             ep["return"] += r
             ep["obs"] = obs2
 

@@ -36,10 +36,11 @@ LABELS = {
     "boot_prior": "Bootstrapped DQN + Prior",
     "drop_ucb": "MC-Dropout UCB",
     "drop_switch": "MC-Dropout ε → UCB",
+    "ens_eps_prior": "Ensemble ε-greedy + Prior",
 }
 # feste Farbe je Variante (validierte kategoriale Palette, Reihenfolge = Slots 1-8, dann zwei Zusatzfarben)
 COLORS = dict(zip(VARIANTS, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948",
-                             "#7a5c3e", "#5f6b73"]))
+                             "#7a5c3e", "#5f6b73", "#b8860b"]))
 
 
 def _job(args: tuple[str, str, int, AgentConfig, str]) -> str:

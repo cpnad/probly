@@ -14,9 +14,13 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
 - [ ] **T4** `ens_ucb_prior` auf 30 Seeds: Braucht es die ε-Phase mit Prior überhaupt noch? → I3
+  Dazu `ens_eps_prior` auf 30 Seeds: In der zweiten Runde (02.12.) war ε-greedy + Prior ohne UCB mit
+  9/10 und 8/10 fast so gut wie ε → UCB + Prior. Wie viel trägt UCB, wie viel der Prior?
   ```sh
   python benchmark.py --envs deepsea10 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 10000 --out results/agents/deepsea10
   python benchmark.py --envs deepsea15 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 30000 --out results/agents/deepsea15
+  python benchmark.py --envs deepsea10 --variants ens_eps_prior --seeds $(seq 0 29) --steps 10000 --out results/agents/deepsea10
+  python benchmark.py --envs deepsea15 --variants ens_eps_prior --seeds $(seq 0 29) --steps 30000 --out results/agents/deepsea15
   ```
 - [ ] **T5** Den Satz zur Aussagekraft auf eine Folie: 30 Seeds reichen auf 15×15 nicht für einen
   signifikanten Unterschied, etwa 200 bis 250 wären nötig. → I1
@@ -39,11 +43,17 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Stand 02.12.: eingebaut. Erster Test (10 Seeds) schlechter als ohne: κ = 1 löst 9/10 und 6/10
   statt 10/10 und 8/10, κ = 2 nur 2/10 auf 15×15. Nächste Versuche: κ schneller auf 0
   (`--target-bonus-decay 0.5`), Bonus ohne UCB (ε-greedy), um doppelten Optimismus zu vermeiden. Protokoll: `docs/versuche/2026-12-02_blick_in_die_zukunft.md`.*
+  *Zweite Runde 02.12.: Abklingen 0.5 hilft nicht (8/10, 3/10); ohne UCB schadet der Bonus am meisten
+  (`ens_eps_prior`: 8/10 → 2/10 auf 15×15, p = 0.023). Neue Vermutung: Bonus zu groß gegen die
+  Zielbelohnung 1. Letzter Versuch: `--target-bonus 0.1 --target-bonus-clip 0.1`; bringt das nichts,
+  als negatives Ergebnis abschließen.*
 - [ ] **T23** Weg 1, Teil 2: n-Schritt-Returns. Neue Einstellung `n_step`, im Puffer ein Abzinsungsfaktor
   je Übergang. → I14
   *Stand 02.12.: eingebaut. n = 3 findet das Ziel schneller (erstes Ziel nach 1.440 statt 2.395
   Schritten), bleibt aber seltener drauf: 5/10 und 2/10. Vermutlich mischen die Returns die späteren
   Explorationsaktionen ein. Nächste Versuche: n = 2, n-Schritt nur in der ε-Phase. Protokoll: `docs/versuche/2026-12-02_blick_in_die_zukunft.md`.*
+  *Zweite Runde 02.12.: n = 2 löst 9/10 und 4/10; n = 3 nur in der ε-Phase (neue Einstellung
+  `n_step_frac`) 6/10 und 8/10. Kein klarer Gewinn, nichts signifikant besser als die Basis.*
 - [ ] **T24** Testreihe `suite.py`: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose
   (und JAXtari Freeway, falls Sprites da sind), je 5 Seeds, Ergebnisse je Umgebung normiert, Gesamtwert
   (IQM) und eine Zeile „schadet nirgends“. Zuerst die Ausgangslage mit `dqn`, `ens_eps`,

@@ -39,6 +39,7 @@ class AgentConfig:
     target_bonus_clip: float = 1.0  # upper bound for kappa * sigma per step
     target_bonus_decay: float = 1.0  # fraction of the budget over which kappa falls linearly to 0
     n_step: int = 1  # steps per return, 1 = one-step targets
+    n_step_frac: float = 1.0  # fraction of the budget with n-step returns, afterwards one-step
     dropout_p: float = 0.1  # dropout: drop probability of the inserted dropout layers
     mc_samples: int = 30  # dropout: Monte Carlo forward passes per sample (cheap, they are batched)
     eval_points: int = 10

@@ -12,6 +12,7 @@ Varianten (alle mit gleichem Budget an Umgebungsschritten):
     boot_prior        Bootstrapped DQN + Prior (Osband et al. 2018), starke Vergleichsbasis
     drop_ucb          MC-Dropout aus probly statt Ensemble, UCB von Anfang an
     drop_switch       MC-Dropout, epsilon-greedy, dann UCB
+    ens_eps_prior     Ensemble + Prior, epsilon-greedy auf Q̄ (ohne UCB, z. B. für den Bonus im Target)
 
 Der Agent selbst steckt in `probly_rl.UncertaintyDQN`. Hier wird nur festgelegt, welche
 Unsicherheitsquelle, welche Explorationsregel und ob Prior-Netze.
@@ -39,6 +40,7 @@ VARIANTS: dict[str, dict] = {
     "boot_prior": {"explore": "thompson", "prior": True},
     "drop_ucb": {"uncertainty": "dropout", "explore": "ucb", "prior": False},
     "drop_switch": {"uncertainty": "dropout", "explore": "switch", "prior": False},
+    "ens_eps_prior": {"explore": "eps", "prior": True},
 }
 
 

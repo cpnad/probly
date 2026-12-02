@@ -284,6 +284,19 @@ def test_n_step_returns_and_shorter_returns_at_episode_end():
     np.testing.assert_array_equal(buf.next_obs[:4].argmax(1), [3, 4, 4, 4])
 
 
+def test_n_step_frac_switches_to_one_step_returns():
+    """Nach n_step_frac des Budgets nur noch Einschritt-Returns; Wartende bekommen kürzere Returns."""
+    cfg = AgentConfig(total_steps=4, n_step=3, n_step_frac=0.5, gamma=0.9, learning_starts=10_000,
+                      eval_points=1, eval_episodes=1, hidden=8)
+    agent = UncertaintyDQN(_Chain(), eval_env=_Chain(), config=cfg, num_members=2)
+    agent.learn()
+    buf = agent.buffer
+    np.testing.assert_allclose(buf.reward[:4], [1 + 0.81 * 2, 0.9 * 2, 2, 3], rtol=1e-6)
+    np.testing.assert_allclose(buf.discount[:4], [0.729, 0.81, 0.9, 0.9], rtol=1e-6)
+    np.testing.assert_array_equal(buf.done[:4], [0, 0, 0, 1])
+    np.testing.assert_array_equal(buf.next_obs[:4].argmax(1), [3, 3, 3, 4])
+
+
 @pytest.mark.parametrize("uncertainty", ["ensemble", "subensemble", "dropout"])
 def test_n_step_and_bonus_train_end_to_end(uncertainty):
     bonus = 0.0 if uncertainty == "dropout" else 1.0
