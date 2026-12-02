@@ -490,6 +490,40 @@ ol.todo li a.ref:hover { text-decoration: underline; }
   </section>
 
   <section>
+    <h2>Vergleich 4: Blick in die Zukunft (erster Versuch)</h2>
+    <p>UCB schaut nur einen Schritt weit. Zwei neue Einstellungen sollen das ändern. Beide sind standardmäßig aus, die bisherigen Ergebnisse bleiben bitgleich.</p>
+    <ul>
+      <li><b>Unsicherheit ins Target</b> (<code>target_bonus</code> κ): Das Lernziel wird r + min(κ·σ(s, a), Grenze) + γ·Q(s′). Der Bonus wandert über die Bellman-Updates zurück, so lernt der Agent, wie viel Unbekanntes eine Aktion in Zukunft erschließt. κ fällt über das Training auf 0.</li>
+      <li><b>n-Schritt-Returns</b> (<code>n_step</code>): Belohnung und Bonus kommen schneller am Start an.</li>
+    </ul>
+    <p>Gemessen gegen Ensemble, ε → UCB + Prior ohne Zusatz, 10 Seeds je Größe:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Einstellung</th><th>10×10 gelöst</th><th>erstes Ziel (Median)</th><th>15×15 gelöst</th><th>Zeit (15×15)</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>ohne (Basis)</td><td><span class="bar"><i style="--v:100%"></i>10/10</span></td><td>Schritt 2.395</td><td><span class="bar"><i style="--v:80%"></i>8/10</span></td><td>91 s</td></tr>
+          <tr><td>κ = 0.5</td><td><span class="bar"><i style="--v:90%"></i>9/10</span></td><td>3.985</td><td><span class="bar"><i style="--v:60%"></i>6/10</span></td><td>111 s</td></tr>
+          <tr><td>κ = 1</td><td><span class="bar"><i style="--v:90%"></i>9/10</span></td><td>2.625</td><td><span class="bar"><i style="--v:60%"></i>6/10</span></td><td>134 s</td></tr>
+          <tr><td>κ = 2</td><td><span class="bar"><i style="--v:80%"></i>8/10</span></td><td>2.515</td><td><span class="bar"><i style="--v:20%"></i>2/10</span></td><td>141 s</td></tr>
+          <tr><td>n = 3</td><td><span class="bar"><i style="--v:50%"></i>5/10</span></td><td>1.440</td><td><span class="bar"><i style="--v:20%"></i>2/10</span></td><td>141 s</td></tr>
+          <tr><td>κ = 1 und n = 3</td><td><span class="bar"><i style="--v:70%"></i>7/10</span></td><td>1.590</td><td><span class="bar"><i style="--v:50%"></i>5/10</span></td><td>146 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>In dieser Form schlechter als ohne.</b> κ = 0.5 und 1 liegen knapp darunter (mit 10 Seeds nicht signifikant), κ = 2 und n = 3 deutlich.</li>
+      <li><b>n-Schritt findet das Ziel schneller</b> (Median 1.440 statt 2.395 Schritte), bleibt aber seltener drauf.</li>
+      <li><b>Kontrolle, je 3 Seeds:</b> Auf Acrobot ohne Unterschied (−89 gegen −88 am Ende). Auf CartPole mit beiden Zusätzen schlechter (93 gegen 167).</li>
+    </ul>
+    <p><b>Vermutete Gründe und nächste Versuche:</b></p>
+    <ol class="steps">
+      <li><b>κ fällt zu langsam.</b> Es erreicht 0 erst im letzten Schritt, bis dahin bewertet der Agent auch beim gierigen Testen noch optimistisch. Nächster Versuch: κ nach der Hälfte des Budgets bei 0.</li>
+      <li><b>Doppelter Optimismus.</b> UCB nutzt σ schon in der Aktionswahl, jetzt kommt es zusätzlich ins Target. Nächster Versuch: Bonus mit ε-greedy statt UCB.</li>
+      <li><b>n-Schritt-Returns mischen die Exploration ein.</b> Ein falscher Schritt nach dem richtigen Weg lässt den ganzen Weg schlecht aussehen. Nächster Versuch: n = 2 oder n-Schritt nur in der ε-Phase.</li>
+    </ol>
+  </section>
+
+  <section>
     <h2>Fazit</h2>
     <p>Die Unsicherheit aus dem probly-Ensemble lenkt die Exploration gezielt zum Ziel, wenn vorher genug Daten gesammelt wurden. Ohne Prior verschwindet σ bei 15×15 zu früh. Mit Prior-Netzen bleibt es in unbekannten Zuständen groß, und das Verfahren löst 22 von 30 Seeds.</p>
     <h3>Einschränkungen</h3>
@@ -722,7 +756,7 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
         <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Randomized Prior Functions.</b> <span>Jedes Mitglied bekommt ein festes Zufallsnetz dazu.</span></span><span class="chev"></span></summary>
           <div class="item-body"><p>Q<sub>k</sub>(s) = f<sub>k</sub>(s) + λ·p<sub>k</sub>(s). Das Prior-Netz p<sub>k</sub> wird nie trainiert. Wo Daten sind, gleicht f<sub>k</sub> den Prior aus, und die Mitglieder werden sich einig. Wo keine Daten sind, bleiben die verschiedenen Priors stehen, und σ bleibt groß. Das ist der bekannte Weg, Deep Sea bei großem N zu lösen (Osband et al., 2018).</p><p>Im Code: <code>QEnsemble(..., prior_scale=3.0)</code>, Varianten <code>ens_switch_prior</code>, <code>ens_ucb_prior</code>, <code>boot_prior</code>. Mit Prior ist σ in den Tests etwa doppelt so groß.</p><p><b>Ergebnis (30 Seeds):</b> 15×15 von 7/30 auf 22/30, 10×10 von 28/30 auf 30/30. Ausführlich im Abschnitt „Was „+ Prior“ bedeutet“ oben.</p></div></details>
         <details class="item"><summary><span><b>Unsicherheit ins Target übernehmen.</b> <span>Optimismus wandert vom Ziel zum Start.</span></span><span class="chev"></span></summary>
-          <div class="item-body"><p>Statt r + γ·max Q(s′) wird das Target r + γ·max [Q(s′) + β·σ(s′)]. Dann fließt die Neugier für spätere Zustände in die Bewertung früherer Zustände ein. UCB schaut so nicht mehr nur einen Schritt weit. Verwandt mit der „Uncertainty Bellman Equation“ (O’Donoghue et al., 2018).</p><p>Aufwand: wenige Zeilen in <code>train_step</code>. Wichtig ist, den Bonus zu begrenzen, sonst schaukeln sich die Q-Werte auf.</p></div></details>
+          <div class="item-body"><p>Statt r + γ·max Q(s′) wird das Target r + γ·max [Q(s′) + β·σ(s′)]. Dann fließt die Neugier für spätere Zustände in die Bewertung früherer Zustände ein. UCB schaut so nicht mehr nur einen Schritt weit. Verwandt mit der „Uncertainty Bellman Equation“ (O’Donoghue et al., 2018).</p><p>Aufwand: wenige Zeilen in <code>train_step</code>. Wichtig ist, den Bonus zu begrenzen, sonst schaukeln sich die Q-Werte auf.</p><p><b>Stand:</b> eingebaut als <code>target_bonus</code>, zusammen mit <code>n_step</code>. Der erste Versuch war schlechter als ohne, siehe „Vergleich 4“.</p></div></details>
         <details class="item"><summary><span><b>n-Schritt-Returns.</b> <span>Belohnung schneller zurückgeben.</span></span><span class="chev"></span></summary>
           <div class="item-body"><p>Target = r<sub>t</sub> + γr<sub>t+1</sub> + … + γ<sup>n</sup>·max Q(s<sub>t+n</sub>). Mit n = 3 bis 5 kommt die Belohnung in Deep Sea mehrfach schneller am Start an. Fast alle modernen DQN-Varianten (z. B. Rainbow) nutzen das.</p></div></details>
         <details class="item"><summary><span><span class="tag done">eingebaut</span><b>Thompson Sampling.</b> <span>Pro Episode einem zufälligen Mitglied folgen.</span></span><span class="chev"></span></summary>
