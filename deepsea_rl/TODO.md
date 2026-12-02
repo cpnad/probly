@@ -24,8 +24,9 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   besprechen, auf dem aktuellen upstream-`main` nachprüfen, dann einreichen. → I30
 - [ ] **T7** Explorations-Bonus auf die Belohnung nicht neu bauen, sondern mit dem Wrapper aus dem
   Branch `simglucose` (`glucose_rl/wrappers.py`) abstimmen, damit es eine gemeinsame Version gibt.
-  Dann auf Deep Sea vergleichen: Unsicherheit in der Aktionswahl (UCB) gegen Unsicherheit als Bonus
-  auf die Belohnung. → I16, I35
+  Der Wrapper ruft glukose-eigene Funktionen auf und muss dafür verallgemeinert werden (Schätzer für
+  jede Umgebung, Fallback-Regler als Parameter). Dann auf Deep Sea vergleichen: Unsicherheit in der
+  Aktionswahl (UCB) gegen Unsicherheit als Bonus auf die Belohnung. → I16, I35, I37
 
 ## Bis Anfang Januar
 

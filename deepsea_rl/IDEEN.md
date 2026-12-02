@@ -37,12 +37,17 @@ noch nicht eingeplant.
   schaut (Uncertainty Bellman Equation). Noch kein Todo.
 - **I14 n-Schritt-Returns.** Die Belohnung kommt schneller am Start an. Noch kein Todo.
 - **I15 Adaptiv umschalten, β normalisieren.** Umschalten nach der ersten Belohnung statt fest bei
-  30 %, β unabhängig von der Belohnungsskala. Noch kein Todo.
+  30 %, β unabhängig von der Belohnungsskala. Der Glukose-Wrapper normiert σ schon (Mittelwert der
+  Referenz-Unsicherheit) und begrenzt es; das lässt sich übernehmen. Noch kein Todo.
 - **I16 Explorations-Bonus auf die Belohnung.** σ als zusätzliche Belohnung statt nur in der
   Aktionswahl. Aus dem Meeting: „Rewardfunktionen anhand von Exploration anbieten“. Der Branch
   `simglucose` hat dafür schon einen Gymnasium-Wrapper. → T7
 - **I35 Wo wirkt die Unsicherheit besser?** In der Aktionswahl (UCB) oder als Bonus auf die Belohnung?
-  Deep Sea kann das sauber beantworten, im Team gibt es den Vergleich noch nicht. → T7
+  Deep Sea kann das sauber beantworten, im Team gibt es den Vergleich noch nicht. Beim Bonus fließt σ
+  über die Returns mehrere Schritte zurück, bei UCB nicht. → T7
+- **I37 Den Glukose-Wrapper verallgemeinern.** Er ruft glukose-eigene Funktionen auf. Nötig sind ein
+  Schätzer, der für jede Umgebung aus (Zustand, Aktion) den nächsten Zustand vorhersagt, und der
+  Fallback-Regler als Parameter. → T7
 - **I17 Vielfalt im Ensemble fördern.** Ein Zusatzterm im Loss schiebt die Mitglieder auseinander
   (Repulsive Ensembles). Noch kein Todo.
 - **I18 Replay nach Unsicherheit.** Erfahrungen mit großem σ öfter ziehen. Noch kein Todo.
@@ -56,11 +61,15 @@ noch nicht eingeplant.
   Methode liefert die nützlichste Unsicherheit pro Rechenzeit? → T17
 - **I21 Aleatorisch und epistemisch trennen.** Mitglieder geben Mittelwert und Varianz aus (`het_net`)
   oder Quantile (QR-DQN). Aus dem Meeting: „epistemisch minus aleatorisch“. Weiter gedacht:
-  Information-Directed Sampling. → T13
+  Information-Directed Sampling. Das Glukose-Dynamikmodell macht das schon mit Gauß-Ausgaben
+  (`predictor_type="gaussian_distribution_predictor"`); als Vorlage nutzen. → T13
 - **I22 Andere Dropout-Raten.** MC-Dropout mit p = 0.1 war nicht besser als DQN. Eine höhere Rate
   vergrößert σ, ändert aber nicht, dass es mit mehr Daten kaum schrumpft. Noch kein Todo.
 - **I23 Credal Sets und Kalibrierung.** Intervall pro Aktion mit probly's Credal-Methoden; prüfen, ob σ
   kalibriert ist. Noch kein Todo.
+- **I36 Prior-Netze für das Glukose-Dynamikmodell.** Auf Deep Sea fiel σ ohne Prior zusammen
+  (15×15: 7/30 ohne, 22/30 mit). Das Glukose-Ensemble hat noch keine. Mit dem Glukose-Teil abstimmen.
+  Noch kein Todo.
 
 ## Vergleichsverfahren
 

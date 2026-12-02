@@ -44,6 +44,51 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
 Adapter. Deep Sea liefert die Belege, dass gezielte Exploration wirkt (30/30 gegen 6/30 auf 10×10).
 Die Bausteine 2 und 3 kommen aus dem Branch `simglucose` und sollten zusammengeführt werden.
 
+## Vergleich: Deep Sea und Glukose im Detail
+
+Stand: Branch `simglucose` vom 01.12. (`glucose_rl/uncertainty.py`, `wrappers.py`, `callbacks.py`,
+`configs/`). **Kurz: gleiche Idee, grundverschiedene Umsetzung.** Beide nutzen probly-Unsicherheit, um
+gezielt zu erkunden, machen aber ein anderes Netz unsicher und setzen σ an einer anderen Stelle ein.
+
+### Was gleich ist
+
+| | Deep Sea | Glukose |
+|---|---|---|
+| probly-Methode | `ensemble` (`reset_params=True`), Dropout zum Vergleich | ebenso `ensemble` oder `dropout` |
+| Unsicherheit | epistemisches σ aus `SecondOrderVarianceDecomposition` | ebenso |
+| Mitglieder verschieden halten | Bootstrap-Masken, eigenes Target je Mitglied | eigener Minibatch je Mitglied |
+| σ am Anfang nicht trauen | erst 30 % ε-greedy, dann UCB | `warmup_steps: 5000`, bevor der Bonus wirkt |
+| Ergebnis | Ensemble klar besser als Dropout (30/30 gegen 8/30) | Ensemble besser als Dropout (Meeting) |
+
+### Was grundverschieden ist
+
+| | Deep Sea | Glukose |
+|---|---|---|
+| **probly macht unsicher** | das **Q-Netz**: Wie gut ist Aktion a? | ein **Dynamikmodell**: Wie ändert sich der Blutzucker nach (Zustand, Insulin)? |
+| Ausgabe je Mitglied | ein Punktwert, also aleatorisch = 0 | **Mittelwert und Varianz**, also aleatorisch und epistemisch wirklich getrennt |
+| **σ wirkt** | in der **Aktionswahl**: argmax(Q̄ + β·σ) | in der **Belohnung**: r + β·σ_epistemisch, normiert und begrenzt |
+| Sicherheit | keine | **Fallback**: σ über dem 95-%-Quantil, dann übernimmt der Standardregler |
+| RL-Algorithmus | eigener DQN, diskrete Aktionen | SAC oder PPO aus stable-baselines3, stufenlose Aktionen |
+| Training des unsicheren Modells | zusammen mit RL (TD-Loss) | getrennt, überwacht (Gauß-NLL), alle 1.000 Schritte |
+| Prior-Netze | ja, entscheidend (sonst fällt σ zusammen) | nein |
+| probly-Aufruf | `TorchSample` direkt befüllt | `representer`, allgemein, aber langsamer |
+| Forschungslinie | Bootstrapped DQN, UCB mit Q-Ensembles (Osband 2016, Chen 2017) | Exploration über Uneinigkeit von Dynamikmodellen (z. B. Pathak et al. 2019) |
+
+### Was daraus folgt
+
+1. **Der Vergleich Aktionswahl gegen Belohnung lohnt sich** (I35). Beim Bonus auf die Belohnung fließt σ
+   über die Bellman-Updates in die Returns. Der Agent lernt dann, auch mehrere Schritte entfernte
+   unsichere Bereiche anzusteuern. Genau das kann UCB nicht, es schaut nur einen Schritt weit (I13).
+2. **Der Glukose-Wrapper ist so nicht wiederverwendbar** (I37). Er ruft glukose-eigene Funktionen auf
+   (`planned_rate`, `bb_rate`, `insulin_feature`, `step_insulin`). Für die Bausteine 2 und 3 braucht es
+   einen Schätzer, der für jede Umgebung aus (Zustand, Aktion) den nächsten Zustand vorhersagt, und den
+   Fallback-Regler als Parameter. Das sind die „verallgemeinerten Funktionen“ aus dem Meeting.
+3. **Voneinander lernen:**
+   - Glukose von Deep Sea: Prior-Netze, weil σ ohne sie auf Deep Sea zusammenfiel (I36). LCB aus den
+     Deciders als weichere Alternative zur harten Fallback-Schwelle.
+   - Deep Sea von Glukose: den Bonus normieren und begrenzen (I15), die Aufwärmphase, und vor allem
+     aleatorisch und epistemisch über Gauß-Ausgaben trennen (I21). Das ist dort schon umgesetzt.
+
 ## Ideen nach Bausteinen
 
 Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (noch kein Todo).
@@ -58,6 +103,7 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 | I22 Andere Dropout-Raten | offen | – |
 | I17 Vielfalt im Ensemble fördern | offen | – |
 | I23 Credal Sets und Kalibrierung von σ | offen | – |
+| I36 Prior-Netze auch für das Glukose-Dynamikmodell | offen, mit Glukose abstimmen | – |
 
 ### Baustein 1: Unsicherheit in der Aktionswahl (DQN)
 
@@ -75,6 +121,7 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 |---|---|---|
 | I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | geplant | T7 |
 | I35 Wo wirkt Unsicherheit besser: Aktionswahl oder Belohnung? | geplant | T7 |
+| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | geplant | T7 |
 
 ### Baustein 3: Sicherheit
 
@@ -122,11 +169,11 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 
 | Baustein | Ideen | davon geplant | offen |
 |---|---|---|---|
-| 0 probly macht unsicher | 6 | 3 | 3 |
+| 0 probly macht unsicher | 7 | 3 | 4 |
 | 1 Aktionswahl | 5 | 1 | 4 |
-| 2 Belohnung | 2 | 2 | 0 |
+| 2 Belohnung | 3 | 3 | 0 |
 | 3 Sicherheit | 2 | 0 | 2 |
 | Belege auf Deep Sea | 11 | 8 | 3 |
 | Team und Vorstellung | 4 | 3 | 1 |
 | Beiträge an probly | 5 | 4 | 1 |
-| **gesamt** | **35** | **21** | **14** |
+| **gesamt** | **37** | **22** | **15** |
