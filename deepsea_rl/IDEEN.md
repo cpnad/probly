@@ -39,7 +39,10 @@ noch nicht eingeplant.
 - **I15 Adaptiv umschalten, β normalisieren.** Umschalten nach der ersten Belohnung statt fest bei
   30 %, β unabhängig von der Belohnungsskala. Noch kein Todo.
 - **I16 Explorations-Bonus auf die Belohnung.** σ als zusätzliche Belohnung statt nur in der
-  Aktionswahl. Aus dem Meeting: „Rewardfunktionen anhand von Exploration anbieten“. → T7
+  Aktionswahl. Aus dem Meeting: „Rewardfunktionen anhand von Exploration anbieten“. Der Branch
+  `simglucose` hat dafür schon einen Gymnasium-Wrapper. → T7
+- **I35 Wo wirkt die Unsicherheit besser?** In der Aktionswahl (UCB) oder als Bonus auf die Belohnung?
+  Deep Sea kann das sauber beantworten, im Team gibt es den Vergleich noch nicht. → T7
 - **I17 Vielfalt im Ensemble fördern.** Ein Zusatzterm im Loss schiebt die Mitglieder auseinander
   (Repulsive Ensembles). Noch kein Todo.
 - **I18 Replay nach Unsicherheit.** Erfahrungen mit großem σ öfter ziehen. Noch kein Todo.

@@ -5,9 +5,10 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
 
 ## Bis zur Vorstellung am 21.12.
 
-- [ ] **T1** Pseudocode-Folie aus dem Blueprint: Aufruf von `UncertaintyDQN`, die drei Antworten eines
-  Adapters, je Teilprojekt ein Beispiel (JaxAtari, Glukose, Roboter, Curling, LunarLander). Vorher bei
-  allen fragen: Aktionen diskret oder stufenlos? Umgebung Gymnasium-kompatibel? → I26
+- [ ] **T1** Pseudocode-Folie mit dem Endziel-Vorschlag aus [`UEBERSICHT.md`](UEBERSICHT.md): die drei
+  Andockstellen (Aktionswahl, Belohnung, Sicherheit), je Teilprojekt ein Beispiel (JaxAtari, Glukose,
+  Roboter, Curling, LunarLander). Vorher bei allen fragen: Aktionen diskret oder stufenlos? Welcher
+  RL-Algorithmus? Umgebung Gymnasium-kompatibel? Am 21.12. das Endziel gemeinsam festlegen. → I26
 - [ ] **T2** Mit dem Team klären, ob `probly_rl` einen eigenen Ordner auf oberster Ebene bekommt,
   damit alle Teilprojekte es gleich importieren. → I25
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
@@ -21,8 +22,10 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   signifikanten Unterschied, etwa 200 bis 250 wären nötig. → I1
 - [ ] **T6** Issue-Entwurf `docs/probly_beitrag/issue_weighted_variance.md` mit den Betreuenden
   besprechen, auf dem aktuellen upstream-`main` nachprüfen, dann einreichen. → I30
-- [ ] **T7** Option im Blueprint: σ als Bonus auf die Belohnung statt nur in der Aktionswahl
-  („Rewardfunktionen anhand von Exploration“ aus dem Meeting). → I16
+- [ ] **T7** Explorations-Bonus auf die Belohnung nicht neu bauen, sondern mit dem Wrapper aus dem
+  Branch `simglucose` (`glucose_rl/wrappers.py`) abstimmen, damit es eine gemeinsame Version gibt.
+  Dann auf Deep Sea vergleichen: Unsicherheit in der Aktionswahl (UCB) gegen Unsicherheit als Bonus
+  auf die Belohnung. → I16, I35
 
 ## Bis Anfang Januar
 
