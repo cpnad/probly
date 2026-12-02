@@ -32,12 +32,12 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   jede Umgebung, Fallback-Regler als Parameter). Dann auf Deep Sea vergleichen: Unsicherheit in der
   Aktionswahl (UCB) gegen Unsicherheit als Bonus auf die Belohnung. → I16, I35, I37
 
-## Baustein 1 verbessern (jetzt dran)
+## Baustein 1 verbessern (jetzt dran: T24)
 
 In dieser Reihenfolge. Jede Verbesserung kommt als Einstellung, die standardmäßig aus ist, damit
 alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht nur auf Deep Sea.
 
-- [ ] **T22** Weg 1, Teil 1: Unsicherheit ins Target. Der Bonus κ·σ(s, a) kommt in das Lernziel und
+- [x] **T22** Weg 1, Teil 1: Unsicherheit ins Target. Der Bonus κ·σ(s, a) kommt in das Lernziel und
   wandert über die Bellman-Updates in die Zukunft zurück. Neue Einstellungen `target_bonus`,
   `target_bonus_clip`, `target_bonus_decay`. → I13
   *Stand 02.12.: eingebaut. Erster Test (10 Seeds) schlechter als ohne: κ = 1 löst 9/10 und 6/10
@@ -45,15 +45,16 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   (`--target-bonus-decay 0.5`), Bonus ohne UCB (ε-greedy), um doppelten Optimismus zu vermeiden. Protokoll: `docs/versuche/2026-12-02_blick_in_die_zukunft.md`.*
   *Zweite Runde 02.12.: Abklingen 0.5 hilft nicht (8/10, 3/10); ohne UCB schadet der Bonus am meisten
   (`ens_eps_prior`: 8/10 → 2/10 auf 15×15, p = 0.023). Neue Vermutung: Bonus zu groß gegen die
-  Zielbelohnung 1. Letzter Versuch: `--target-bonus 0.1 --target-bonus-clip 0.1`; bringt das nichts,
-  als negatives Ergebnis abschließen.*
-- [ ] **T23** Weg 1, Teil 2: n-Schritt-Returns. Neue Einstellung `n_step`, im Puffer ein Abzinsungsfaktor
+  Zielbelohnung 1. Dritte Runde mit `--target-bonus 0.1 --target-bonus-clip 0.1`: neutral (10/10 und
+  7/10), kein Nutzen. **Abgeschlossen als negatives Ergebnis**; die Einstellung bleibt für die Testreihe.*
+- [x] **T23** Weg 1, Teil 2: n-Schritt-Returns. Neue Einstellung `n_step`, im Puffer ein Abzinsungsfaktor
   je Übergang. → I14
   *Stand 02.12.: eingebaut. n = 3 findet das Ziel schneller (erstes Ziel nach 1.440 statt 2.395
   Schritten), bleibt aber seltener drauf: 5/10 und 2/10. Vermutlich mischen die Returns die späteren
   Explorationsaktionen ein. Nächste Versuche: n = 2, n-Schritt nur in der ε-Phase. Protokoll: `docs/versuche/2026-12-02_blick_in_die_zukunft.md`.*
   *Zweite Runde 02.12.: n = 2 löst 9/10 und 4/10; n = 3 nur in der ε-Phase (neue Einstellung
-  `n_step_frac`) 6/10 und 8/10. Kein klarer Gewinn, nichts signifikant besser als die Basis.*
+  `n_step_frac`) 6/10 und 8/10. Kein klarer Gewinn, nichts signifikant besser als die Basis.
+  **Abgeschlossen als negatives Ergebnis**; die Einstellung bleibt für die Testreihe.*
 - [ ] **T24** Testreihe `suite.py`: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose
   (und JAXtari Freeway, falls Sprites da sind), je 5 Seeds, Ergebnisse je Umgebung normiert, Gesamtwert
   (IQM) und eine Zeile „schadet nirgends“. Zuerst die Ausgangslage mit `dqn`, `ens_eps`,

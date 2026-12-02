@@ -16,3 +16,11 @@ for name in "bonus1_decay05 ens_switch_prior --target-bonus 1.0 --target-bonus-d
   python benchmark.py --envs deepsea10 --variants $variant --seeds $SEEDS --steps 10000 "$@" --out results/zukunft/$out/d10
   python benchmark.py --envs deepsea15 --variants $variant --seeds $SEEDS --steps 30000 "$@" --out results/zukunft/$out/d15
 done
+# Dritte Runde: kleiner Bonus, damit er über den ganzen Weg unter der Zielbelohnung 1 bleibt.
+for name in "bonus01_clip01 ens_switch_prior --target-bonus 0.1 --target-bonus-clip 0.1" \
+            "eps_prior_bonus01_clip01 ens_eps_prior --target-bonus 0.1 --target-bonus-clip 0.1"; do
+  set -- $name
+  out=$1; variant=$2; shift 2
+  python benchmark.py --envs deepsea10 --variants $variant --seeds $SEEDS --steps 10000 "$@" --out results/zukunft/$out/d10
+  python benchmark.py --envs deepsea15 --variants $variant --seeds $SEEDS --steps 30000 "$@" --out results/zukunft/$out/d15
+done

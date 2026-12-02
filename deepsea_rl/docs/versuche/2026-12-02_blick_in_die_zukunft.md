@@ -3,7 +3,9 @@
 **Kurz:** Zwei Zusätze sollen dem DQN-Baustein helfen, über den nächsten Schritt hinaus zu erkunden.
 In der ersten Form machen beide den Agenten **schlechter**. n-Schritt-Returns finden das Ziel zwar
 schneller, der Agent bleibt aber seltener darauf. Die Folgeversuche (zweite Runde, unten) zu den drei
-vermuteten Gründen bringen keine Einstellung über die Basis. Der Bonus schadet auch ohne UCB.
+vermuteten Gründen bringen keine Einstellung über die Basis. Der Bonus schadet auch ohne UCB. Ein kleiner
+Bonus (dritte Runde) schadet kaum noch, hilft aber auch nicht. **Ergebnis: T22 und T23 als negatives
+Ergebnis abgeschlossen.**
 
 Gehört zu: Todos T22, T23 in [`TODO.md`](../../TODO.md), Ideen I13, I14 in [`IDEEN.md`](../../IDEEN.md).
 
@@ -156,6 +158,32 @@ Effekt auf 15×15 (längerer Weg, mehr aufsummierter Bonus) größer ist.
 
 Bringt der kleine Bonus nichts, T22 und T23 als negatives Ergebnis abschließen und auf der Testreihe
 (T24) weitermachen.
+
+## Dritte Runde: kleiner Bonus (02.12.)
+
+Prüft die neue Vermutung „Bonus zu groß“: κ = 0.1 und `target_bonus_clip = 0.1`, damit der Bonus über
+den ganzen Weg (10 bzw. 15 Schritte) unter der Zielbelohnung 1 bleibt. Aufbau wie oben, nachrechnen mit
+`sh run_zukunft2.sh` (fertige Läufe werden übersprungen).
+
+| Einstellung | 10×10 gelöst | gelöst ab | erstes Ziel | Zeit | 15×15 gelöst | gelöst ab | erstes Ziel | Zeit |
+|---|---|---|---|---|---|---|---|---|
+| **Basis `ens_switch_prior`** | **10/10** | 4.500 | 2.395 | 23 s | **8/10** | 15.000 | 10.830 | 91 s |
+| κ = 0.1, clip 0.1 | 10/10 | 5.000 | 2.565 | 28 s | 7/10 | 15.000 | 11.085 | 109 s |
+| **Basis `ens_eps_prior`** | 9/10 | 4.000 | 2.350 | 25 s | 8/10 | 21.000 | 15.315 | 91 s |
+| `ens_eps_prior`, κ = 0.1, clip 0.1 | 8/10 | 4.000 | 2.460 | 34 s | 4/10 | 16.500 | 14.602 | 127 s |
+
+Fisher-Test gegen die jeweilige Basis: nichts signifikant (p = 1.0, außer ε-greedy auf 15×15, p = 0.17).
+
+- **Die Vermutung „Bonus zu groß“ stimmt zum Teil.** Mit kleinem Bonus fällt der Schaden weg
+  (UCB-Variante) oder wird kleiner (ε-greedy: 4/10 statt 2/10 mit κ = 1).
+- **Ein Nutzen zeigt sich aber nicht.** Kein Lauf ist besser als die Basis, weder beim Lösen noch beim
+  ersten Ziel. Der Bonus kostet 20 bis 40 % Rechenzeit.
+
+**Entscheidung:** T22 (Unsicherheit ins Target) und T23 (n-Schritt-Returns) werden als negatives
+Ergebnis abgeschlossen. Beide Einstellungen bleiben im Code (standardmäßig aus), damit sie auf der
+Testreihe (T24) noch einmal geprüft werden können; auf Deep Sea lohnen weitere Varianten nicht. Offen
+bleibt die Idee, Q und Q⁺ in getrennten Köpfen zu lernen und nur auf Q gierig zu bewerten (neu als I40
+vormerken, falls gewünscht).
 
 ## Für die Arbeit
 

@@ -6,7 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
-| 2026-12-02 | [Blick in die Zukunft](2026-12-02_blick_in_die_zukunft.md): Unsicherheit ins Target, n-Schritt-Returns, zwei Runden | Keine Einstellung besser als ohne; der Bonus schadet auch ohne UCB, vermutlich ist er zu groß gegen die Zielbelohnung. Nebenbei: ε-greedy + Prior fast so gut wie ε → UCB + Prior. | `results/zukunft/` |
+| 2026-12-02 | [Blick in die Zukunft](2026-12-02_blick_in_die_zukunft.md): Unsicherheit ins Target, n-Schritt-Returns, drei Runden | Keine Einstellung besser als ohne; ein großer Bonus schadet, ein kleiner ist neutral. Als negatives Ergebnis abgeschlossen. Nebenbei: ε-greedy + Prior fast so gut wie ε → UCB + Prior. | `results/zukunft/` |
 | 2026-12-01 | Unsicherheitsquelle austauschen (Vergleich 3) | MC-Dropout 8/30 und 1/30 auf 10×10, Ensemble + Prior 30/30. | `results/agents/unsicherheit/` |
 | vor 12/01 | Glukose-Simulation, erster Test | Im Mittel gleichauf mit DQN, am stabilsten, sicherer als Bootstrapped DQN + Prior. | `results/agents/glucose_short/` |
 | vor 12/01 | Gleiche Rechenzeit (Vergleich 2) | DQN mit 6× Rechenzeit holt nicht auf; der Vorsprung kommt von der Exploration. | `results/agents/gleiche_rechenzeit/` |
