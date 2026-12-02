@@ -80,9 +80,11 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Ausgangslage gerechnet 02.12. (47 Minuten): ε → UCB + Prior IQM 0.41 [0.26, 0.56], DQN 0.26 [0.16, 0.42];
   „schadet“ schlägt bei Glukose für alle an, das ist Seed-Glück von DQN. Protokoll:
   `docs/versuche/2026-12-02_testreihe_ausgangslage.md`.*
-- [ ] **T28** Testreihe nachschärfen: Glukose und LunarLander mit 10 Seeds; „schadet“ nur melden, wenn
+- [x] **T28** Testreihe nachschärfen: Glukose und LunarLander mit 10 Seeds; „schadet“ nur melden, wenn
   ein Test (Mann-Whitney) es stützt oder relativ zur Streuung der Basis; Budget für CartPole und
   LunarLander prüfen. → I39
+  *Erledigt 02.12.: `SEEDS_PER_ENV`, „schadet“ nur mit Mann-Whitney (p < 0.05), Budget geprüft und
+  gelassen. Ergebnis: ε → UCB + Prior schadet nirgends, IQM 0.39 [0.30, 0.46] gegen DQN 0.28.*
   *Offen: Bei Glukose erreicht die feste Grundrate (untere Referenz) schon 437,6, die gelernten Agenten
   lagen bisher bei 435 bis 440. Normiert liegen sie damit um 0, und „schadet nirgends“ reagiert dort
   schon auf etwa 4 Punkte Return. Bezugswerte bei Bedarf in `REFERENCES` anpassen.*

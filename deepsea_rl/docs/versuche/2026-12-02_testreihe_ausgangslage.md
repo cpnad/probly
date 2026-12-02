@@ -4,7 +4,9 @@
 den höchsten Gesamtwert (IQM 0.41 gegen 0.26 bei DQN), die Intervalle überlappen aber. Die
 Ensemble-Varianten helfen dort, wo Exploration zählt (Deep Sea, Acrobot, MountainCar). UCB von Anfang
 an schadet auf CartPole deutlich. Die Zeile „schadet nirgends“ schlägt bei Glukose für alle Varianten
-an; das ist hier Seed-Glück von DQN, kein echter Schaden. Die Testreihe braucht dort mehr Seeds.
+an; das ist hier Seed-Glück von DQN, kein echter Schaden. **Nachgeschärft (T28, unten):** Mit 10 Seeds
+für Glukose und LunarLander und einem Test hinter „schadet“ bleibt für ε → UCB + Prior kein Schaden
+übrig; UCB ohne ε-Phase schadet auf CartPole und LunarLander, Bootstrapped DQN + Prior auf LunarLander.
 
 Gehört zu: Todo T24 in [`TODO.md`](../../TODO.md), Idee I39 in [`IDEEN.md`](../../IDEEN.md).
 
@@ -89,6 +91,48 @@ Referenzen (unten / oben): Deep Sea 0 / 1; MountainCar −200 / −110; Acrobot 
 | „Schadet“ mit fester Schwelle 0.1 schlägt bei Glukose auf Rauschen an | Schwelle relativ zur Streuung der Basis, oder nur melden, wenn ein Test (Mann-Whitney) es stützt |
 | CartPole und LunarLander im Budget `short` unfertig | Budget erhöhen oder in der Deutung als „Exploration-Testreihe“ führen |
 | Freeway fehlt (keine Sprites) | `python -m jaxtari.install_sprites`, dann mit `--envs` dazunehmen |
+
+## Nachgeschärft (T28, 02.12.)
+
+Änderungen an `suite.py`:
+
+- **Seeds je Umgebung:** Glukose und LunarLander 10 Seeds, die anderen 5 (`SEEDS_PER_ENV`).
+- **„schadet“ nur mit Test:** normierter Mittelwert mehr als 0.1 unter der Basis **und** einseitiger
+  Mann-Whitney-Test mit p < 0.05. Liegt nur der Mittelwert darunter, heißt es „Verdacht“. Analog zählt
+  „gesichert besser“ nur mit Test. Neue Einstellung `--alpha`.
+- **Budget geprüft, unverändert gelassen:** CartPole schwankt bei DQN schon ab 2.000 Schritten zwischen
+  180 und 280, mehr Schritte helfen dort wohl nicht (eher Stabilität der Einstellungen). LunarLander
+  steigt am Ende noch; ein Budget von 200.000 bis 300.000 wäre 6-mal so teuer und ist als T14 geplant.
+
+Nachgerechnet: Seeds 5 bis 9 für Glukose und LunarLander, alle 5 Varianten (50 Läufe, 31 Minuten).
+Die Glukose-Läufe stimmen mit `results/agents/glucose_short` überein.
+
+| Variante | IQM Ende | 95-%-Intervall | IQM Kurve | schadet (gegen DQN) | Verdacht |
+|---|---|---|---|---|---|
+| DQN ε-greedy | 0.28 | [0.19, 0.41] | 0.25 | | |
+| Ensemble ε-greedy | 0.32 | [0.23, 0.42] | 0.26 | nirgends | |
+| **Ensemble ε → UCB + Prior** | **0.39** | [0.30, 0.46] | **0.34** | **nirgends** | |
+| Ensemble UCB + Prior | 0.30 | [0.17, 0.47] | 0.21 | CartPole (p = 0.006), LunarLander (p = 0.016) | Glukose |
+| Bootstrapped DQN + Prior | 0.29 | [0.19, 0.43] | 0.20 | LunarLander (p = 0.001) | Glukose |
+
+Glukose und LunarLander mit 10 Seeds (Return ohne Zufall am Ende):
+
+| Variante | Glukose Mittel | Median | Std. | LunarLander Mittel | Median | Std. |
+|---|---|---|---|---|---|---|
+| DQN | 435.0 | 454.5 | 48.4 | 7.4 | −13.3 | 63.9 |
+| Ensemble ε | 434.3 | 449.5 | 43.7 | −3.6 | −4.3 | 9.8 |
+| ε → UCB + Prior | **439.5** | 442.3 | **16.9** | −2.5 | −4.6 | **7.8** |
+| UCB + Prior | 423.8 | 436.9 | 43.1 | −42.9 | −49.5 | 60.2 |
+| Bootstrapped DQN + Prior | 397.6 | 412.2 | 70.0 | −72.5 | −79.9 | 38.4 |
+
+**Was sich ändert:**
+
+- **ε → UCB + Prior schadet nirgends** und hat weiter den höchsten Gesamtwert; das Intervall ist enger
+  geworden ([0.30, 0.46]), überlappt aber noch mit DQN ([0.19, 0.41]). In keiner Umgebung ist es mit
+  5 bzw. 10 Seeds *gesichert* besser.
+- **Es ist das stabilste Verfahren:** auf Glukose und LunarLander die kleinste Streuung über die Seeds.
+- **UCB ohne ε-Phase schadet bei dichter Belohnung** (CartPole, LunarLander), Bootstrapped DQN + Prior
+  auf LunarLander. Beides jetzt mit Test gestützt.
 
 ## Für die Arbeit
 

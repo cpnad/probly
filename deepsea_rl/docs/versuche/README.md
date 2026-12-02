@@ -6,7 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
-| 2026-12-02 | [Testreihe, Ausgangslage](2026-12-02_testreihe_ausgangslage.md): 5 Varianten, 6 Umgebungen, 5 Seeds | ε → UCB + Prior insgesamt vorn (IQM 0.41 gegen 0.26), Intervalle überlappen; hilft bei dünner Belohnung, UCB ohne ε-Phase schadet auf CartPole. Glukose braucht mehr Seeds. | `results/suite/short/` |
+| 2026-12-02 | [Testreihe, Ausgangslage](2026-12-02_testreihe_ausgangslage.md): 5 Varianten, 6 Umgebungen, 5 Seeds | ε → UCB + Prior insgesamt vorn (IQM 0.39 gegen 0.28) und schadet nirgends; Intervalle überlappen. UCB ohne ε-Phase schadet auf CartPole und LunarLander. Nachgeschärft mit 10 Seeds für Glukose/LunarLander und Test hinter „schadet“ (T28). | `results/suite/short/` |
 | 2026-12-02 | [UCB oder Prior?](2026-12-02_ucb_oder_prior.md): ε-Phase und UCB einzeln weglassen, 30 Seeds | Nur ε → UCB + Prior löst 10×10 in 30/30, reine Formen 26/30 (p = 0.11); auf 15×15 alle gleichauf, UCB findet schneller. Der Prior trägt den Großteil. | `results/agents/deepsea10/`, `deepsea15/` |
 | 2026-12-02 | [Subensemble](2026-12-02_subensemble.md): ein mitlernender Rumpf, K Köpfe | 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt in der zweiten Hälfte auf ein Viertel. | `results/agents/deepsea10/`, `results/subensemble/k3/` |
 | 2026-12-02 | [Blick in die Zukunft](2026-12-02_blick_in_die_zukunft.md): Unsicherheit ins Target, n-Schritt-Returns, drei Runden | Keine Einstellung besser als ohne; ein großer Bonus schadet, ein kleiner ist neutral. Als negatives Ergebnis abgeschlossen. Nebenbei: ε-greedy + Prior fast so gut wie ε → UCB + Prior. | `results/zukunft/` |

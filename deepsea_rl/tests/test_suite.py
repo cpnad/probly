@@ -57,20 +57,38 @@ def test_fixed_policy_return_on_deepsea():
     assert suite.fixed_policy_return("deepsea10", 0) <= 0.0
 
 
-def test_report_flags_harm_against_basis(monkeypatch):
-    monkeypatch.setitem(suite.REFERENCES, "a", suite.Reference(0.0, 1.0, ""))
-    monkeypatch.setitem(suite.REFERENCES, "b", suite.Reference(0.0, 10.0, ""))
-    refs = {"a": (0.0, 1.0), "b": (0.0, 10.0)}
+def test_report_flags_harm_only_with_test_support(monkeypatch):
+    for env in ("a", "b", "c"):
+        monkeypatch.setitem(suite.REFERENCES, env, suite.Reference(0.0, 1.0, ""))
+    refs = {"a": (0.0, 1.0), "b": (0.0, 1.0), "c": (0.0, 1.0)}
+    base = [0.50, 0.52, 0.48, 0.51, 0.49]
     data = {
-        "dqn": {"a": {"end": [0.5, 0.5], "curve": [0.2, 0.2]}, "b": {"end": [5.0, 5.0], "curve": [2.0, 2.0]}},
-        "ens_eps": {"a": {"end": [0.9, 0.9], "curve": [0.5, 0.5]}, "b": {"end": [2.0, 2.0], "curve": [1.0, 1.0]}},
+        "dqn": {e: {"end": base, "curve": base} for e in refs},
+        "ens_eps": {
+            "a": {"end": [0.90, 0.92, 0.88, 0.91, 0.89], "curve": base},  # klar besser
+            "b": {"end": [0.20, 0.22, 0.18, 0.21, 0.19], "curve": base},  # klar schlechter
+            "c": {"end": [0.95, 0.95, 0.0, 0.0, 0.0], "curve": base},  # im Mittel schlechter, streut aber
+        },
     }
     text, numbers = report(data, refs, [parse_setup("dqn"), parse_setup("ens_eps")], parse_setup("dqn"), 0.1)
     vs = numbers["setups"]["ens_eps"]["vs_basis"]
-    assert vs["harms"] == ["b"]
+    assert vs["harms"] == ["b"] and vs["suspect"] == ["c"] and vs["better"] == ["a"]
     assert vs["diff"]["a"] == pytest.approx(0.4) and vs["diff"]["b"] == pytest.approx(-0.3)
-    assert "nein: b -0.30" in text and "deutlich besser in 1 von 2" in text
+    assert vs["p_less"]["b"] < 0.05 < vs["p_less"]["c"]
+    assert "nein: b -0.30 (p = 0.004)" in text and "Verdacht: c" in text and "gesichert besser in 1 von 3" in text
     assert numbers["setups"]["dqn"]["iqm_end"] == pytest.approx(0.5)
+
+
+def test_compare_without_spread_or_with_few_seeds():
+    assert suite.compare([1.0, 1.0], [1.0, 1.0], (0.0, 1.0), 0.1, 0.05)[3] == ""
+    # zwei gegen zwei Seeds: der Test kann p < 0.05 gar nicht erreichen, also nur Verdacht
+    assert suite.compare([0.0, 0.0], [1.0, 1.0], (0.0, 1.0), 0.1, 0.05)[3] == "verdacht"
+
+
+def test_seeds_per_env():
+    assert suite.seeds_for("deepsea15", None) == [0, 1, 2, 3, 4]
+    assert suite.seeds_for("glucose-adolescent1", None) == list(range(10))
+    assert suite.seeds_for("glucose-adolescent1", [3]) == [3]
 
 
 @pytest.mark.e2e

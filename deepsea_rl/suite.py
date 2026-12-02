@@ -7,7 +7,10 @@ Rechnet jede Einstellung auf allen Umgebungen der Testreihe, normiert die Return
 - Gesamtwert: IQM (Mittel der mittleren 50 %) über alle Läufe aller Umgebungen, mit 95-%-Intervall
   aus einem nach Umgebungen geschichteten Bootstrap (wie in rliable)
 - „schadet nirgends“: in welchen Umgebungen eine Einstellung um mehr als --harm (normiert) unter der
-  Basis liegt
+  Basis liegt und ein einseitiger Mann-Whitney-Test das mit p < --alpha stützt. Liegt sie nur im
+  Mittel darunter, ohne dass der Test es stützt, steht die Umgebung unter „Verdacht“.
+
+Seeds: standardmäßig 5 je Umgebung, bei Umgebungen mit großer Streuung mehr (SEEDS_PER_ENV).
 
 Eine Einstellung ist eine Variante aus agents.py, optional mit festen Werten aus AgentConfig:
 
@@ -19,7 +22,7 @@ Ausgangslage wiederverwendet.
 
 Beispiele:
     python suite.py                                   # Ausgangslage: 5 Varianten, 6 Umgebungen, 5 Seeds
-    python suite.py --budget smoke --seeds 0          # nur prüfen, ob alles durchläuft
+    python suite.py --budget smoke --seeds 0          # nur prüfen, ob alles durchläuft (Seeds für alle gleich)
     python suite.py --setups "ens_switch_prior:beta=1.0" --basis ens_switch_prior
     python suite.py --envs deepsea15 cartpole jaxtari-freeway
     python suite.py --report-only
@@ -35,7 +38,7 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import trim_mean
+from scipy.stats import mannwhitneyu, trim_mean
 
 from agents import VARIANTS, AgentConfig, make_config
 from benchmark import _job, _parse_bool
@@ -43,6 +46,11 @@ from envs import ENVS, make_env
 
 SUITE_ENVS = ["deepsea15", "mountaincar", "acrobot", "cartpole", "lunarlander", "glucose-adolescent1"]
 BASELINE_SETUPS = ["dqn", "ens_eps", "ens_switch_prior", "ens_ucb_prior", "boot_prior"]
+
+DEFAULT_SEEDS = 5
+#: Mehr Seeds, wo die Läufe stark streuen (Ausgangslage 02.12.: mit 5 Seeds war DQN auf Glukose nur
+#: durch Seed-Glück vorn).
+SEEDS_PER_ENV = {"glucose-adolescent1": 10, "glucose-adult1": 10, "lunarlander": 10}
 
 #: Budget "short" der Testreihe; Deep Sea 15x15 wie in den bisherigen Vergleichen mit 30.000 Schritten.
 SHORT_STEPS = {
@@ -117,6 +125,11 @@ def parse_setup(text: str) -> Setup:
     return Setup(text, variant, tuple(overrides))
 
 
+def seeds_for(env: str, seeds: list[int] | None) -> list[int]:
+    """Seeds einer Umgebung: die angegebenen, sonst 0 bis SEEDS_PER_ENV (Standard DEFAULT_SEEDS) - 1."""
+    return list(seeds) if seeds is not None else list(range(SEEDS_PER_ENV.get(env, DEFAULT_SEEDS)))
+
+
 def steps_for(env: str, budget: str) -> int:
     """Umgebungsschritte je Lauf: bei "short" die Werte der Testreihe, sonst das Budget der Umgebung."""
     if budget == "short" and env in SHORT_STEPS:
@@ -186,13 +199,13 @@ def iqm_interval(per_env: list[np.ndarray], reps: int = 2000, seed: int = 0) -> 
     return float(lo), float(hi)
 
 
-def collect(out: Path, setups: list[Setup], envs: list[str], seeds: list[int]) -> dict:
+def collect(out: Path, setups: list[Setup], envs: list[str], seeds: list[int] | None) -> dict:
     """Rohwerte je Einstellung und Umgebung: Return am Ende und Mittel der Kurve, je Seed."""
     data: dict[str, dict[str, dict[str, list[float]]]] = {}
     for st in setups:
         for env in envs:
             ends, curves = [], []
-            for s in seeds:
+            for s in seeds_for(env, seeds):
                 path = out / st.folder / env / f"{st.variant}_seed{s}.json"
                 if path.exists():
                     r = json.loads(path.read_text())
@@ -203,8 +216,27 @@ def collect(out: Path, setups: list[Setup], envs: list[str], seeds: list[int]) -
     return data
 
 
+def compare(values: list[float], basis: list[float], ref: tuple[float, float], harm: float,
+            alpha: float) -> tuple[float, float, float, str]:
+    """Normierter Abstand der Mittelwerte zur Basis, einseitige p-Werte und Urteil.
+
+    Urteil: "schadet" (Abstand < -harm und Mann-Whitney ``less`` mit p < alpha), "verdacht" (nur der
+    Abstand), "besser" (Abstand > harm und ``greater`` mit p < alpha) oder "".
+    """
+    diff = float(normalize(np.mean(values), ref) - normalize(np.mean(basis), ref))
+    if np.ptp(np.concatenate([values, basis])) == 0:  # alle gleich: kein Unterschied
+        return diff, 1.0, 1.0, ""
+    p_less = float(mannwhitneyu(values, basis, alternative="less").pvalue)
+    p_greater = float(mannwhitneyu(values, basis, alternative="greater").pvalue)
+    if diff < -harm:
+        return diff, p_less, p_greater, "schadet" if p_less < alpha else "verdacht"
+    if diff > harm and p_greater < alpha:
+        return diff, p_less, p_greater, "besser"
+    return diff, p_less, p_greater, ""
+
+
 def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup], basis: Setup,
-           harm: float) -> tuple[str, dict]:
+           harm: float, alpha: float = 0.05) -> tuple[str, dict]:
     """Text für die Konsole und dieselben Zahlen als dict (für summary.json)."""
     names = [st.name for st in setups if st.name in data]
     envs = [e for e in refs if all(e in data.get(n, {}) for n in names)]
@@ -239,18 +271,28 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
         }
 
     if basis.name in data:
-        lines += ["", f"Schadet nirgends? Vergleich mit der Basis {basis.name}: Umgebungen, in denen der "
-                      f"normierte Mittelwert um mehr als {harm} darunter liegt"]
+        lines += ["", f"Schadet nirgends? Vergleich mit der Basis {basis.name}: schadet = normierter Mittelwert "
+                      f"mehr als {harm} darunter und Mann-Whitney (einseitig) p < {alpha}; "
+                      f"Verdacht = nur der Abstand"]
         for n in names:
             if n == basis.name:
                 continue
-            diffs = {e: float(normalize(np.mean(data[n][e]["end"]), refs[e])
-                              - normalize(np.mean(data[basis.name][e]["end"]), refs[e])) for e in envs}
-            worse = {e: d for e, d in diffs.items() if d < -harm}
-            better = sum(d > harm for d in diffs.values())
-            verdict = "ja" if not worse else "nein: " + ", ".join(f"{e} {d:+.2f}" for e, d in worse.items())
-            lines.append(f"{n:<{width}} {verdict}   (deutlich besser in {better} von {len(envs)})")
-            numbers["setups"][n]["vs_basis"] = {"basis": basis.name, "diff": diffs, "harms": sorted(worse)}
+            res = {e: compare(data[n][e]["end"], data[basis.name][e]["end"], refs[e], harm, alpha) for e in envs}
+            harms = [e for e in envs if res[e][3] == "schadet"]
+            suspect = [e for e in envs if res[e][3] == "verdacht"]
+            better = [e for e in envs if res[e][3] == "besser"]
+            verdict = "ja" if not harms else "nein: " + ", ".join(
+                f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.3f})" for e in harms)
+            if suspect:
+                verdict += "; Verdacht: " + ", ".join(f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.2f})" for e in suspect)
+            lines.append(f"{n:<{width}} {verdict}   (gesichert besser in {len(better)} von {len(envs)})")
+            numbers["setups"][n]["vs_basis"] = {
+                "basis": basis.name, "harm": harm, "alpha": alpha,
+                "diff": {e: res[e][0] for e in envs},
+                "p_less": {e: res[e][1] for e in envs},
+                "p_greater": {e: res[e][2] for e in envs},
+                "harms": harms, "suspect": suspect, "better": better,
+            }
 
     lines += ["", "Referenzen (unten / oben):"]
     lines += [f"  {e:<20} {refs[e][0]:>9.1f} / {refs[e][1]:<7.1f} {REFERENCES[e].note}" for e in envs]
@@ -278,9 +320,11 @@ def main() -> None:
     p.add_argument("--setups", nargs="+", default=BASELINE_SETUPS, help="Varianten, optional mit :feld=wert,...")
     p.add_argument("--basis", default=None, help="Vergleich für „schadet nirgends“ (Standard: erste Einstellung)")
     p.add_argument("--envs", nargs="+", default=SUITE_ENVS, choices=list(ENVS))
-    p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
+    p.add_argument("--seeds", nargs="+", type=int, default=None,
+                   help=f"für alle Umgebungen gleich (Standard: {DEFAULT_SEEDS}, mehr laut SEEDS_PER_ENV)")
     p.add_argument("--budget", choices=["smoke", "short", "long"], default="short")
     p.add_argument("--harm", type=float, default=0.1, help="ab diesem normierten Abstand gilt es als Schaden")
+    p.add_argument("--alpha", type=float, default=0.05, help="Signifikanzniveau des Mann-Whitney-Tests")
     p.add_argument("--out", type=Path, default=None, help="Standard: results/suite/<budget>")
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--report-only", action="store_true")
@@ -299,7 +343,7 @@ def main() -> None:
             for env in envs:
                 (out / st.folder / env).mkdir(parents=True, exist_ok=True)
                 cfg = make_config(env, steps_for(env, args.budget), args.budget, **dict(st.overrides))
-                for s in args.seeds:
+                for s in seeds_for(env, args.seeds):
                     path = out / st.folder / env / f"{st.variant}_seed{s}.json"
                     if not path.exists():
                         jobs.append((env, st.variant, s, cfg, str(path)))
@@ -318,7 +362,7 @@ def main() -> None:
         print("Keine Ergebnisse gefunden.")
         return
     refs = references([e for e in envs if any(e in d for d in data.values())], out)
-    text, numbers = report(data, refs, setups, basis, args.harm)
+    text, numbers = report(data, refs, setups, basis, args.harm, args.alpha)
     print("\n" + text)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.txt").write_text(text + "\n")
