@@ -13,6 +13,12 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   damit alle Teilprojekte es gleich importieren. → I25
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
+  *Stand 02.12.: eingebaut, noch nicht gemessen. Einstellung `train_backbone` (Rumpf lernt mit) und
+  Prior je Kopf im Subensemble-Adapter, Variante `sub_switch_prior` (wie `ens_switch_prior`). Messen:*
+  ```sh
+  python benchmark.py --envs deepsea10 --variants sub_switch_prior --seeds $(seq 0 9) --steps 10000 --out results/agents/deepsea10
+  python benchmark.py --envs deepsea10 --variants sub_switch_prior --seeds $(seq 0 9) --steps 10000 --num-members 3 --out results/subensemble/k3
+  ```
 - [ ] **T4** `ens_ucb_prior` auf 30 Seeds: Braucht es die ε-Phase mit Prior überhaupt noch? → I3
   Dazu `ens_eps_prior` auf 30 Seeds: In der zweiten Runde (02.12.) war ε-greedy + Prior ohne UCB mit
   9/10 und 8/10 fast so gut wie ε → UCB + Prior. Wie viel trägt UCB, wie viel der Prior?

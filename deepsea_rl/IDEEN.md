@@ -67,6 +67,13 @@ noch nicht eingeplant.
 - **I19 Subensemble mit mitlernendem Rumpf.** probly's `subensemble` friert den Rumpf ein. Das Meeting
   wünscht „3 Köpfe mit einem Backbone, mit gleichem Modell lernen“, also einen Rumpf, der mitlernt.
   Billiger als ein Ensemble. → T3
+  *Eingebaut 02.12.: `train_backbone=True` holt den Rumpf aus probly's eingefrorener Hülle; dazu ein
+  fester Prior je Kopf auf der Eingabe (nicht auf dem Rumpf, sonst verändert er sich mit). Darauf kann
+  später Q/Q⁺ in getrennten Kopfgruppen aufbauen (I40).*
+- **I40 Q und Q⁺ in getrennten Köpfen.** Aus dem Versuch „Blick in die Zukunft“: Der Bonus im Target
+  schadet, weil auch die gierige Bewertung auf den optimistischen Werten läuft. Idee: Subensemble mit
+  mitlernendem Rumpf und 2K Köpfen; K Köpfe lernen Q (ohne Bonus, für Bewertung und σ), K Köpfe lernen
+  Q⁺ (mit Bonus κ·σ, für die Aktionswahl beim Erkunden). → T3, T22
 - **I20 Weitere Methoden.** BatchEnsemble, Masksembles, Laplace, SNGP, DDU als Adapter. Frage: Welche
   Methode liefert die nützlichste Unsicherheit pro Rechenzeit? → T17
 - **I21 Aleatorisch und epistemisch trennen.** Mitglieder geben Mittelwert und Varianz aus (`het_net`)

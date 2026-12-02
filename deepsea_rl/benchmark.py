@@ -37,10 +37,19 @@ LABELS = {
     "drop_ucb": "MC-Dropout UCB",
     "drop_switch": "MC-Dropout ε → UCB",
     "ens_eps_prior": "Ensemble ε-greedy + Prior",
+    "sub_switch_prior": "Subensemble ε → UCB + Prior",
 }
 # feste Farbe je Variante (validierte kategoriale Palette, Reihenfolge = Slots 1-8, dann zwei Zusatzfarben)
 COLORS = dict(zip(VARIANTS, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948",
-                             "#7a5c3e", "#5f6b73", "#b8860b"]))
+                             "#7a5c3e", "#5f6b73", "#b8860b", "#4b8f8c"]))
+
+
+def _parse_bool(text: str) -> bool:
+    if text.lower() in ("1", "true", "ja", "yes"):
+        return True
+    if text.lower() in ("0", "false", "nein", "no"):
+        return False
+    raise argparse.ArgumentTypeError(f"Wahrheitswert erwartet (1/0, true/false), nicht {text!r}")
 
 
 def _job(args: tuple[str, str, int, AgentConfig, str]) -> str:
@@ -131,7 +140,8 @@ def main() -> None:
     skip = {"total_steps"}
     for f in fields(AgentConfig):
         if f.name not in skip:
-            p.add_argument(f"--{f.name.replace('_', '-')}", type=type(f.default), default=None)
+            kind = _parse_bool if isinstance(f.default, bool) else type(f.default)  # bool("0") wäre True
+            p.add_argument(f"--{f.name.replace('_', '-')}", type=kind, default=None)
     args = p.parse_args()
     out = args.out or Path("results/benchmark") / (f"steps{args.steps}" if args.steps else args.budget)
     overrides = {f.name: getattr(args, f.name) for f in fields(AgentConfig)

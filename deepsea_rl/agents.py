@@ -13,12 +13,15 @@ Varianten (alle mit gleichem Budget an Umgebungsschritten):
     drop_ucb          MC-Dropout aus probly statt Ensemble, UCB von Anfang an
     drop_switch       MC-Dropout, epsilon-greedy, dann UCB
     ens_eps_prior     Ensemble + Prior, epsilon-greedy auf Q̄ (ohne UCB, z. B. für den Bonus im Target)
+    sub_switch_prior  wie ens_switch_prior, aber Subensemble: ein mitlernender Rumpf, K Köpfe, Prior je Kopf
 
 Der Agent selbst steckt in `probly_rl.UncertaintyDQN`. Hier wird nur festgelegt, welche
 Unsicherheitsquelle, welche Explorationsregel und ob Prior-Netze.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import torch
 
@@ -41,6 +44,7 @@ VARIANTS: dict[str, dict] = {
     "drop_ucb": {"uncertainty": "dropout", "explore": "ucb", "prior": False},
     "drop_switch": {"uncertainty": "dropout", "explore": "switch", "prior": False},
     "ens_eps_prior": {"explore": "eps", "prior": True},
+    "sub_switch_prior": {"uncertainty": "subensemble", "explore": "switch", "prior": True, "cfg": {"train_backbone": True}},
 }
 
 
@@ -56,6 +60,7 @@ def run(env_name: str, variant: str, seed: int, cfg: AgentConfig) -> RunResult:
     if variant not in VARIANTS:
         raise ValueError(f"Unbekannte Variante {variant!r}. Erlaubt: {', '.join(VARIANTS)}")
     v = VARIANTS[variant]
+    cfg = replace(cfg, **v.get("cfg", {}))  # feste Einstellungen der Variante
     torch.set_num_threads(1)
     agent = UncertaintyDQN(
         make_env(env_name),

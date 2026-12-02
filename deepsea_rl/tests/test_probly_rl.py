@@ -93,6 +93,51 @@ def test_subensemble_trains_only_heads_and_runs_backbone_once():
     assert all(m[0] is target.members[0][0] for m in target.members)
 
 
+def _subensemble(train_backbone, prior_scale):
+    cfg = AgentConfig(total_steps=200, eval_points=1, eval_episodes=1, hidden=16, train_backbone=train_backbone)
+    return UncertaintyDQN(**deepsea(), uncertainty="subensemble", config=cfg, prior_scale=prior_scale)
+
+
+@pytest.mark.parametrize("prior_scale", [0.0, 3.0])
+def test_subensemble_with_learning_backbone(prior_scale):
+    agent = _subensemble(True, prior_scale)
+    q = agent.model.q
+    assert isinstance(q, SharedBackboneQ)
+    backbone = (q.members[0].net if prior_scale else q.members[0])[0]
+    # Rumpf (100 -> 16) einmal, dazu 5 Köpfe (16 -> 2); Prior-Netze lernen nicht mit
+    assert sum(p.numel() for p in agent.model.parameters()) == 100 * 16 + 16 + 5 * (16 * 2 + 2)
+    x = torch.rand(3, 100)
+    slow = torch.stack([m(x) for m in q.members])  # wie ein normales Ensemble
+    assert torch.allclose(q(x), slow)
+    before = backbone[0].weight.detach().clone()
+    agent.learn()
+    assert not torch.equal(before, backbone[0].weight)  # der Rumpf hat gelernt
+    target = agent.target.q  # Kopie teilt den Rumpf weiterhin
+    first = target.members[0].net if prior_scale else target.members[0]
+    assert all((m.net if prior_scale else m)[0] is first[0] for m in target.members)
+
+
+def test_subensemble_prior_is_fixed_and_differs_per_head():
+    agent = _subensemble(False, 3.0)
+    members = agent.model.q.members
+    priors = [m.prior for m in members]
+    assert all(not p.requires_grad for prior in priors for p in prior.parameters())
+    assert not torch.equal(priors[0][0].weight, priors[1][0].weight)
+    before = priors[0][0].weight.clone()
+    agent.learn()
+    assert torch.equal(before, priors[0][0].weight)
+    assert sum(p.numel() for p in agent.model.parameters()) == 5 * (16 * 2 + 2)  # Rumpf bleibt eingefroren
+
+
+def test_subensemble_variant_runs_through_agents():
+    from agents import make_config, run
+
+    cfg = make_config("deepsea10", total_steps=200, eval_points=1, eval_episodes=1, hidden=16)
+    r = run("deepsea10", "sub_switch_prior", 0, cfg)
+    assert r.config["train_backbone"] is True and r.config["prior_scale"] == 3.0
+    assert len(r.episode_returns) == 20 and r.sigma_mean[-1] > 0
+
+
 def test_custom_network_module_and_function():
     net = nn.Sequential(nn.Linear(100, 8), nn.Tanh(), nn.Linear(8, 2))
     agent = UncertaintyDQN(**deepsea(), net=net, config=TINY)
