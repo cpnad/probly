@@ -1,0 +1,17 @@
+# Versuchsprotokolle
+
+Ein Protokoll je Versuch: Frage, was eingebaut wurde, Aufbau, Ergebnisse, Deutung, nächste Schritte und
+wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf der Ergebnisseite
+([`../seite/index.html`](../seite/index.html)); hier nur kurz mit Verweis auf die Rohdaten.
+
+| Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
+|---|---|---|---|
+| 2026-12-02 | [Blick in die Zukunft](2026-12-02_blick_in_die_zukunft.md): Unsicherheit ins Target, n-Schritt-Returns | In der ersten Form schlechter als ohne; n-Schritt findet das Ziel schneller, bleibt aber seltener drauf. | `results/zukunft/` |
+| 2026-12-01 | Unsicherheitsquelle austauschen (Vergleich 3) | MC-Dropout 8/30 und 1/30 auf 10×10, Ensemble + Prior 30/30. | `results/agents/unsicherheit/` |
+| vor 12/01 | Glukose-Simulation, erster Test | Im Mittel gleichauf mit DQN, am stabilsten, sicherer als Bootstrapped DQN + Prior. | `results/agents/glucose_short/` |
+| vor 12/01 | Gleiche Rechenzeit (Vergleich 2) | DQN mit 6× Rechenzeit holt nicht auf; der Vorsprung kommt von der Exploration. | `results/agents/gleiche_rechenzeit/` |
+| vor 12/01 | Gleiche Schritte, mit Prior (Vergleich 1) | ε → UCB + Prior 30/30 und 22/30, Bootstrapped DQN + Prior 22/30 und 18/30. | `results/agents/deepsea10/`, `deepsea15/` |
+| vor 12/01 | Gewichtete Bellman-Updates (SUNRISE) | Hilft beiden Verfahren etwas, am Abstand ändert sich nichts. | `results/agents/*_weighted/` |
+| vor 12/01 | Proof of Concept | ε → UCB löst 10×10 in 10 von 10 Seeds, 15×15 nur 1 von 10. | `results/poc/` |
+
+Vorlage für ein neues Protokoll: die Abschnitte aus dem neuesten Protokoll übernehmen.
