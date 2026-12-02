@@ -538,19 +538,53 @@ env = probly_rl.ExplorationBonus(env, model, beta=0.1)           # Baustein 2
 env = probly_rl.SafetyFallback(env, model, controller=regler)    # Baustein 3
 agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus bleibt unverändert</pre>
     <p><b>Wo Deep Sea steht:</b> Baustein 1 ist fertig, Baustein 0 hat drei Adapter, und Deep Sea liefert die Belege, dass gezielte Exploration wirkt. Neu dazu kommt eine Frage, die nur Deep Sea sauber beantworten kann: <b>Wirkt die Unsicherheit besser in der Aktionswahl oder als Bonus auf die Belohnung?</b> Dafür soll der Bonus-Wrapper mit <code>simglucose</code> abgestimmt und auf Deep Sea gegen UCB verglichen werden.</p>
+    <h3>Deep Sea und Glukose im Detail</h3>
+    <p><b>Kurz: gleiche Idee, grundverschiedene Umsetzung.</b> Beide nutzen probly-Unsicherheit, um gezielt zu erkunden. Sie machen aber ein anderes Netz unsicher und setzen σ an einer anderen Stelle ein. Stand: Branch <code>simglucose</code> vom 01.12.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gleich</th><th>Deep Sea</th><th>Glukose</th></tr></thead>
+        <tbody>
+          <tr><td>probly-Methode</td><td><code>ensemble</code>, Dropout zum Vergleich</td><td>ebenso <code>ensemble</code> oder <code>dropout</code></td></tr>
+          <tr><td>Unsicherheit</td><td colspan="2">epistemisches σ aus <code>SecondOrderVarianceDecomposition</code></td></tr>
+          <tr><td>Mitglieder verschieden halten</td><td>Bootstrap-Masken, eigenes Target</td><td>eigener Minibatch je Mitglied</td></tr>
+          <tr><td>σ am Anfang nicht trauen</td><td>erst 30 % ε-greedy, dann UCB</td><td>5.000 Schritte Aufwärmphase</td></tr>
+          <tr><td>Ergebnis</td><td>Ensemble besser als Dropout (30/30 gegen 8/30)</td><td>Ensemble besser als Dropout</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Verschieden</th><th>Deep Sea</th><th>Glukose</th></tr></thead>
+        <tbody>
+          <tr><td><b>probly macht unsicher</b></td><td>das Q-Netz: Wie gut ist Aktion a?</td><td>ein Dynamikmodell: Wie ändert sich der Blutzucker?</td></tr>
+          <tr><td>Ausgabe je Mitglied</td><td>ein Punktwert, aleatorisch = 0</td><td>Mittelwert und Varianz, aleatorisch und epistemisch getrennt</td></tr>
+          <tr><td><b>σ wirkt</b></td><td>in der Aktionswahl: argmax(Q̄ + β·σ)</td><td>in der Belohnung: r + β·σ, normiert und begrenzt</td></tr>
+          <tr><td>Sicherheit</td><td>keine</td><td>Fallback auf den Standardregler bei großem σ</td></tr>
+          <tr><td>RL-Algorithmus</td><td>eigener DQN, diskret</td><td>SAC oder PPO (stable-baselines3), stufenlos</td></tr>
+          <tr><td>Training des unsicheren Modells</td><td>mit RL zusammen (TD-Loss)</td><td>getrennt, überwacht (Gauß-NLL)</td></tr>
+          <tr><td>Prior-Netze</td><td>ja, entscheidend</td><td>nein</td></tr>
+          <tr><td>Forschungslinie</td><td>Bootstrapped DQN, UCB mit Q-Ensembles (Osband 2016, Chen 2017)</td><td>Uneinigkeit von Dynamikmodellen (z. B. Pathak et al. 2019)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Der Vergleich „Aktionswahl oder Belohnung“ lohnt sich.</b> Beim Bonus auf die Belohnung fließt σ über die Bellman-Updates in die Returns. Der Agent steuert dann auch unsichere Bereiche an, die mehrere Schritte entfernt sind. UCB schaut nur einen Schritt weit.</li>
+      <li><b>Der Glukose-Wrapper ist so nicht wiederverwendbar.</b> Er ruft glukose-eigene Funktionen auf. Für den Baukasten braucht es einen Schätzer, der für jede Umgebung den nächsten Zustand vorhersagt, und den Fallback-Regler als Parameter.</li>
+      <li><b>Voneinander lernen:</b> Glukose kann die Prior-Netze übernehmen (ohne sie fiel σ auf Deep Sea zusammen) und LCB als weichere Alternative zur harten Fallback-Schwelle. Deep Sea kann das Normieren und Begrenzen des Bonus übernehmen und vor allem die Trennung von aleatorisch und epistemisch über Gauß-Ausgaben, die dort schon umgesetzt ist.</li>
+    </ul>
     <h3>Alle Ideen nach Bausteinen</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Baustein</th><th>Ideen</th><th>mit Todo</th><th>offen</th></tr></thead>
         <tbody>
-          <tr><td>0 · probly macht unsicher</td><td>6</td><td>3</td><td>3</td></tr>
+          <tr><td>0 · probly macht unsicher</td><td>7</td><td>3</td><td>4</td></tr>
           <tr><td>1 · Aktionswahl</td><td>5</td><td>1</td><td>4</td></tr>
-          <tr><td>2 · Belohnung</td><td>2</td><td>2</td><td>0</td></tr>
+          <tr><td>2 · Belohnung</td><td>3</td><td>3</td><td>0</td></tr>
           <tr><td>3 · Sicherheit</td><td>2</td><td>0</td><td>2</td></tr>
           <tr><td>Belege auf Deep Sea</td><td>11</td><td>8</td><td>3</td></tr>
           <tr><td>Team und Vorstellung</td><td>4</td><td>3</td><td>1</td></tr>
           <tr><td>Beiträge an probly</td><td>5</td><td>4</td><td>1</td></tr>
-          <tr class="best"><td>gesamt</td><td>35</td><td>21</td><td>14</td></tr>
+          <tr class="best"><td>gesamt</td><td>37</td><td>22</td><td>15</td></tr>
         </tbody>
       </table>
     </div>
