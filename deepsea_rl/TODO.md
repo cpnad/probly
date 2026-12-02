@@ -28,6 +28,23 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   jede Umgebung, Fallback-Regler als Parameter). Dann auf Deep Sea vergleichen: Unsicherheit in der
   Aktionswahl (UCB) gegen Unsicherheit als Bonus auf die Belohnung. → I16, I35, I37
 
+## Baustein 1 verbessern (jetzt dran)
+
+In dieser Reihenfolge. Jede Verbesserung kommt als Einstellung, die standardmäßig aus ist, damit
+alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht nur auf Deep Sea.
+
+- [ ] **T22** Weg 1, Teil 1: Unsicherheit ins Target. Der Bonus κ·σ(s, a) kommt in das Lernziel und
+  wandert über die Bellman-Updates in die Zukunft zurück. Neue Einstellungen `target_bonus`,
+  `target_bonus_clip`, `target_bonus_decay`. → I13
+- [ ] **T23** Weg 1, Teil 2: n-Schritt-Returns. Neue Einstellung `n_step`, im Puffer ein Abzinsungsfaktor
+  je Übergang. → I14
+- [ ] **T24** Testreihe `suite.py`: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose
+  (und JAXtari Freeway, falls Sprites da sind), je 5 Seeds, Ergebnisse je Umgebung normiert, Gesamtwert
+  (IQM) und eine Zeile „schadet nirgends“. Zuerst die Ausgangslage mit `dqn`, `ens_eps`,
+  `ens_switch_prior`, `ens_ucb_prior`, `boot_prior`. → I39
+- [ ] **T25** β normalisieren (σ durch den laufenden Mittelwert teilen und begrenzen, wie im
+  Glukose-Wrapper), damit dieselbe Einstellung in allen Umgebungen passt. → I15
+
 ## Bis Anfang Januar
 
 - [ ] **T8** Deciders als PR an probly: nach `probly/decider/action/` verschieben, Backends über
@@ -42,6 +59,9 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
 - [ ] **T12** Deep Sea 20×20 rechnen und die Skalierungskurve zeichnen (Schritte bis gelöst gegen N). → I5
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
+- [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
+  Belohnung voraus; seine Uneinigkeit wird zum Explorations-Bonus. Gemeinsam mit dem Glukose-Teil als
+  allgemeine Fassung von dessen Dynamikmodell bauen. → I38, I37
 - [ ] **T14** LunarLander: normaler Agent gegen Agent mit probly, wie im Meeting besprochen. → I29
   ```sh
   python benchmark.py --envs lunarlander --variants dqn ens_eps ens_switch_prior --seeds 0 1 2 3 4 --budget long --out results/agents/lunarlander
@@ -56,6 +76,9 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
 - [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33
 - [ ] **T20** Option `freeze_backbone=False` für probly's `subensemble` als PR, nach Rücksprache. → I32
+- [ ] **T27** Weg 2b: Vorausschauen mit dem Weltmodell. Für jede Aktion 2 bis 3 Schritte im Kopf
+  durchspielen und die Aktion mit dem besten vorgestellten Ergebnis wählen; die Unsicherheit wächst mit
+  jedem Schritt und geht in die Bewertung ein. → I38
 - [ ] **T21** Puffer für Review-Runden, schreiben, Präsentation. Die Abgabe nicht vom Merge eines PRs abhängig machen.
 
 ## Erledigt

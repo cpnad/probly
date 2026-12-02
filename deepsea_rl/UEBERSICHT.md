@@ -105,15 +105,16 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 | I23 Credal Sets und Kalibrierung von σ | offen | – |
 | I36 Prior-Netze auch für das Glukose-Dynamikmodell | offen, mit Glukose abstimmen | – |
 
-### Baustein 1: Unsicherheit in der Aktionswahl (DQN)
+### Baustein 1: Unsicherheit in der Aktionswahl und Blick in die Zukunft (DQN)
 
 | Idee | Status | Todo |
 |---|---|---|
 | I3 Braucht es den Wechsel ε → UCB mit Prior noch? | geplant | T4 |
-| I13 Unsicherheit ins Target, damit UCB weiter schaut | offen | – |
-| I14 n-Schritt-Returns | offen | – |
-| I15 Adaptiv umschalten, β normalisieren | offen | – |
+| I13 Unsicherheit ins Target, damit der Agent in die Zukunft schaut | geplant | T22 |
+| I14 n-Schritt-Returns | geplant | T23 |
+| I15 Adaptiv umschalten, β normalisieren | geplant | T25 |
 | I18 Replay nach Unsicherheit gewichten | offen | – |
+| I38 Weltmodell mit probly: Zukunft vorhersagen, vorausschauen | geplant | T26, T27 |
 
 ### Baustein 2: Unsicherheit in der Belohnung
 
@@ -121,7 +122,7 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 |---|---|---|
 | I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | geplant | T7 |
 | I35 Wo wirkt Unsicherheit besser: Aktionswahl oder Belohnung? | geplant | T7 |
-| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | geplant | T7 |
+| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | geplant | T7, T26 |
 
 ### Baustein 3: Sicherheit
 
@@ -130,7 +131,7 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 | I28 Sicher erkunden, offline lernen (vor allem Glukose) | offen, Teile im Branch `simglucose` | – |
 | I27 Stufenlose Aktionen mit Ensemble-Critic (REDQ) | offen | – |
 
-### Belege auf Deep Sea
+### Belege: Deep Sea und Testreihe
 
 | Idee | Status | Todo |
 |---|---|---|
@@ -145,6 +146,7 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 | I10 Andere Kodierung der Eingabe | offen | – |
 | I11 Bandit-Test vorab | offen | – |
 | I24 Weitere Baselines (Zählbonus, Tabelle, RND, …) | offen | – |
+| I39 Testreihe über mehrere Umgebungen statt nur Deep Sea | geplant | T24 |
 
 ### Team und Vorstellung
 
@@ -170,10 +172,10 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 | Baustein | Ideen | davon geplant | offen |
 |---|---|---|---|
 | 0 probly macht unsicher | 7 | 3 | 4 |
-| 1 Aktionswahl | 5 | 1 | 4 |
+| 1 Aktionswahl und Zukunft | 6 | 5 | 1 |
 | 2 Belohnung | 3 | 3 | 0 |
 | 3 Sicherheit | 2 | 0 | 2 |
-| Belege auf Deep Sea | 11 | 8 | 3 |
+| Belege: Deep Sea und Testreihe | 12 | 9 | 3 |
 | Team und Vorstellung | 4 | 3 | 1 |
 | Beiträge an probly | 5 | 4 | 1 |
-| **gesamt** | **37** | **22** | **15** |
+| **gesamt** | **39** | **27** | **12** |

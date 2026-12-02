@@ -19,6 +19,9 @@ noch nicht eingeplant.
   Mitglied. → T15
 - **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16
 - **I8 Regret und IQM.** Kumulierter Regret wie in bsuite, IQM mit Konfidenzintervallen für Returns. → T18
+- **I39 Testreihe statt nur Deep Sea.** Der DQN-Baustein soll in vielen Umgebungen funktionieren. Jede
+  Verbesserung muss den Gesamtwert über mehrere Umgebungen heben und darf keine deutlich verschlechtern.
+  Deep Sea beantwortet nur die Frage nach tiefer Exploration. → T24
 
 ## Verstehen und erklären
 
@@ -34,11 +37,13 @@ noch nicht eingeplant.
 ## Methode verbessern
 
 - **I13 Unsicherheit ins Target.** r + γ·max [Q(s′) + β·σ(s′)], damit UCB weiter als einen Schritt
-  schaut (Uncertainty Bellman Equation). Noch kein Todo.
-- **I14 n-Schritt-Returns.** Die Belohnung kommt schneller am Start an. Noch kein Todo.
+  schaut (Uncertainty Bellman Equation). Der Agent lernt so, wie viel Unbekanntes eine Aktion in
+  Zukunft erschließt. → T22
+- **I14 n-Schritt-Returns.** Die Belohnung und der Bonus aus I13 kommen schneller am Start an. → T23
 - **I15 Adaptiv umschalten, β normalisieren.** Umschalten nach der ersten Belohnung statt fest bei
   30 %, β unabhängig von der Belohnungsskala. Der Glukose-Wrapper normiert σ schon (Mittelwert der
-  Referenz-Unsicherheit) und begrenzt es; das lässt sich übernehmen. Noch kein Todo.
+  Referenz-Unsicherheit) und begrenzt es; das lässt sich übernehmen. Voraussetzung dafür, dass eine
+  Einstellung in allen Umgebungen passt. → T25
 - **I16 Explorations-Bonus auf die Belohnung.** σ als zusätzliche Belohnung statt nur in der
   Aktionswahl. Aus dem Meeting: „Rewardfunktionen anhand von Exploration anbieten“. Der Branch
   `simglucose` hat dafür schon einen Gymnasium-Wrapper. → T7
@@ -47,10 +52,15 @@ noch nicht eingeplant.
   über die Returns mehrere Schritte zurück, bei UCB nicht. → T7
 - **I37 Den Glukose-Wrapper verallgemeinern.** Er ruft glukose-eigene Funktionen auf. Nötig sind ein
   Schätzer, der für jede Umgebung aus (Zustand, Aktion) den nächsten Zustand vorhersagt, und der
-  Fallback-Regler als Parameter. → T7
+  Fallback-Regler als Parameter. → T7, T26
 - **I17 Vielfalt im Ensemble fördern.** Ein Zusatzterm im Loss schiebt die Mitglieder auseinander
   (Repulsive Ensembles). Noch kein Todo.
 - **I18 Replay nach Unsicherheit.** Erfahrungen mit großem σ öfter ziehen. Noch kein Todo.
+- **I38 Weltmodell mit probly: die Zukunft vorhersagen.** Ein Ensemble lernt aus (s, a) den nächsten
+  Zustand und die Belohnung. Nutzen: (a) Uneinigkeit der Modelle als Explorations-Bonus, wie im
+  Glukose-Teil; (b) Vorausschauen: jede Aktion ein paar Schritte im Kopf durchspielen; (c) Dyna: aus
+  vorgestellten Übergängen zusätzlich lernen. Große Ansätze wie MuZero oder Dreamer sind bis Februar
+  zu viel. → T26, T27
 
 ## Unsicherheitsquellen aus probly
 
