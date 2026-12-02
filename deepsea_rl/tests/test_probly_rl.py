@@ -199,3 +199,95 @@ def test_runs_on_mps():
     agent = UncertaintyDQN(gym.make("CartPole-v1"), config=TINY, device="mps")
     assert next(iter(agent.model.parameters())).device.type == "mps"
     assert len(agent.learn().eval_returns) == 1
+
+
+# ---------------------------------------------------------------- Blick in die Zukunft: Target-Bonus, n-Schritt
+def _batch(b=16, obs=100, k=5, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    return (
+        torch.rand(b, obs, generator=g),
+        torch.randint(0, 2, (b,), generator=g),
+        torch.rand(b, generator=g),
+        torch.rand(b, obs, generator=g),
+        torch.zeros(b),
+        torch.ones(k, b),
+        torch.full((b,), 0.99),
+    )
+
+
+def test_target_bonus_off_or_without_disagreement_changes_nothing():
+    cfg = AgentConfig(hidden=16)
+    torch.manual_seed(0)
+    model = EnsembleAdapter.build(100, 2, cfg)
+    batch = _batch()
+    base = model.loss(batch, model, cfg)
+    assert torch.equal(model.loss(batch, model, cfg, bonus=0.0), base)
+    same = EnsembleAdapter.build(100, 2, cfg)  # alle Mitglieder gleich: sigma = 0, Bonus wirkungslos
+    for m in same.q.members[1:]:
+        m.load_state_dict(same.q.members[0].state_dict())
+    assert torch.equal(same.loss(batch, same, cfg, bonus=5.0), same.loss(batch, same, cfg))
+
+
+def test_target_bonus_is_clipped_and_raises_the_target():
+    cfg = AgentConfig(hidden=16, target_bonus_clip=0.3)
+    torch.manual_seed(0)
+    model = EnsembleAdapter.build(100, 2, cfg)
+    batch = _batch()
+    shifted = list(batch)
+    shifted[2] = batch[2] + 0.3  # riesiges kappa: Bonus überall genau an der Obergrenze
+    assert torch.allclose(model.loss(batch, model, cfg, bonus=1e6), model.loss(tuple(shifted), model, cfg))
+    assert model.loss(batch, model, cfg, bonus=1.0) != model.loss(batch, model, cfg)
+
+
+def test_bonus_decays_linearly_to_zero():
+    cfg = AgentConfig(total_steps=200, target_bonus=2.0, target_bonus_decay=0.5, hidden=16)
+    agent = UncertaintyDQN(**deepsea(), config=cfg)
+    values = []
+    for done in (0, 50, 100, 150):
+        agent.steps_done = done
+        values.append(agent.bonus_now())
+    assert values == [2.0, 1.0, 0.0, 0.0]
+
+
+def test_target_bonus_needs_an_adapter_that_supports_it():
+    cfg = AgentConfig(total_steps=200, target_bonus=1.0, hidden=16, mc_samples=8)
+    with pytest.raises(ValueError, match="target_bonus"):
+        UncertaintyDQN(**deepsea(), uncertainty="dropout", prior_scale=0.0, config=cfg)
+    UncertaintyDQN(**deepsea(), uncertainty="subensemble", prior_scale=0.0, config=cfg)
+
+
+class _Chain:
+    """Vier Schritte, Belohnungen 1, 0, 2, 3, dann Ende. Beobachtung = One-Hot des Schritts."""
+
+    name, obs_dim, n_actions, max_episode_steps = "chain", 5, 2, 4
+
+    def reset(self, seed):
+        self.t = 0
+        return np.eye(5, dtype=np.float32)[0]
+
+    def step(self, action):
+        r = [1.0, 0.0, 2.0, 3.0][self.t]
+        self.t += 1
+        return np.eye(5, dtype=np.float32)[self.t], r, self.t == 4, False
+
+
+def test_n_step_returns_and_shorter_returns_at_episode_end():
+    cfg = AgentConfig(total_steps=4, n_step=3, gamma=0.9, learning_starts=10_000, eval_points=1, eval_episodes=1, hidden=8)
+    agent = UncertaintyDQN(_Chain(), eval_env=_Chain(), config=cfg, num_members=2)
+    agent.learn()
+    buf = agent.buffer
+    assert buf.size == 4
+    np.testing.assert_allclose(buf.reward[:4], [1 + 0.81 * 2, 0.9 * 2 + 0.81 * 3, 2 + 0.9 * 3, 3], rtol=1e-6)
+    np.testing.assert_allclose(buf.discount[:4], [0.729, 0.729, 0.81, 0.9], rtol=1e-6)
+    np.testing.assert_array_equal(buf.done[:4], [0, 1, 1, 1])
+    np.testing.assert_array_equal(buf.obs[:4].argmax(1), [0, 1, 2, 3])
+    np.testing.assert_array_equal(buf.next_obs[:4].argmax(1), [3, 4, 4, 4])
+
+
+@pytest.mark.parametrize("uncertainty", ["ensemble", "subensemble", "dropout"])
+def test_n_step_and_bonus_train_end_to_end(uncertainty):
+    bonus = 0.0 if uncertainty == "dropout" else 1.0
+    cfg = AgentConfig(total_steps=200, eval_points=1, eval_episodes=1, hidden=16, mc_samples=8, n_step=3, target_bonus=bonus)
+    prior = None if uncertainty == "ensemble" else 0.0
+    r = UncertaintyDQN(**deepsea(), uncertainty=uncertainty, prior_scale=prior, config=cfg).learn()
+    assert len(r.episode_returns) == 20 and np.isfinite(r.eval_returns[-1])

@@ -35,6 +35,10 @@ class AgentConfig:
     double_dqn: bool = True
     grad_clip: float = 10.0
     weighted_backup: float = 0.0  # ensemble: SUNRISE temperature T, 0 = off
+    target_bonus: float = 0.0  # kappa: weight of sigma(s, a) in the learning target, 0 = off
+    target_bonus_clip: float = 1.0  # upper bound for kappa * sigma per step
+    target_bonus_decay: float = 1.0  # fraction of the budget over which kappa falls linearly to 0
+    n_step: int = 1  # steps per return, 1 = one-step targets
     dropout_p: float = 0.1  # dropout: drop probability of the inserted dropout layers
     mc_samples: int = 30  # dropout: Monte Carlo forward passes per sample (cheap, they are batched)
     eval_points: int = 10

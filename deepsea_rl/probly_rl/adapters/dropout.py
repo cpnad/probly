@@ -84,9 +84,9 @@ class DropoutAdapter(UncertaintyAdapter):
         self.model.eval()
         return int(self.model(x)[0].argmax())
 
-    def loss(self, batch: Batch, target: DropoutAdapter, cfg: AgentConfig) -> torch.Tensor:
-        """Huber loss with dropout in the online network; targets without dropout."""
-        s, a, r, s2, done, _ = batch
+    def loss(self, batch: Batch, target: DropoutAdapter, cfg: AgentConfig, bonus: float = 0.0) -> torch.Tensor:  # noqa: ARG002
+        """Huber loss with dropout in the online network; targets without dropout. No target bonus."""
+        s, a, r, s2, done, _, disc = batch
         self.model.train()
         q = self.model(s).gather(1, a.view(-1, 1)).squeeze(1)  # (B,)
         with torch.no_grad():
@@ -97,7 +97,7 @@ class DropoutAdapter(UncertaintyAdapter):
                 q_next = q_next_target.gather(1, self.model(s2).argmax(1, keepdim=True)).squeeze(1)
             else:
                 q_next = q_next_target.max(dim=1).values
-            y = r + cfg.gamma * (1 - done) * q_next
+            y = r + cfg.gamma * (1 - done) * q_next if cfg.n_step == 1 else r + disc * (1 - done) * q_next
         self.model.train()
         return F.smooth_l1_loss(q, y)
 

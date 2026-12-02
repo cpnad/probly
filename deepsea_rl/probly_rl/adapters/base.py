@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from probly.representation.sample.torch import TorchSample
     from probly_rl.config import AgentConfig
 
-    Batch = tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
+    Batch = tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
 
 
 class UncertaintyAdapter(ABC):
@@ -38,6 +38,9 @@ class UncertaintyAdapter(ABC):
     #: follows one member for a whole episode). False for methods that draw fresh samples, like
     #: MC dropout.
     consistent_members: bool = True
+
+    #: True if :meth:`loss` can add the optimistic target bonus kappa * sigma(s, a).
+    supports_target_bonus: bool = False
 
     @abstractmethod
     def parameters(self) -> list[torch.nn.Parameter]:
@@ -52,8 +55,12 @@ class UncertaintyAdapter(ABC):
         """Deterministic best action for a single state x (1, obs_dim), used for evaluation."""
 
     @abstractmethod
-    def loss(self, batch: Batch, target: Self, cfg: AgentConfig) -> torch.Tensor:
-        """Scalar loss on a replay batch (obs, action, reward, next_obs, done, mask)."""
+    def loss(self, batch: Batch, target: Self, cfg: AgentConfig, bonus: float = 0.0) -> torch.Tensor:
+        """Scalar loss on a replay batch (obs, action, reward, next_obs, done, mask, discount).
+
+        ``discount`` is gamma**m for an m-step return. ``bonus`` is the current kappa of the
+        optimistic target; adapters with ``supports_target_bonus = False`` receive 0.
+        """
 
     @abstractmethod
     def copy(self) -> Self:

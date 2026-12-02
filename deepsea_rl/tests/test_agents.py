@@ -41,8 +41,8 @@ def test_replay_buffer_wraps_and_samples_shapes():
     for i in range(8):
         buf.add(np.full(3, i, np.float32), i % 2, 1.0, np.zeros(3, np.float32), 0.0, np.ones(4, np.float32))
     assert buf.size == 5
-    s, a, r, s2, done, mask = buf.sample(10, np.random.default_rng(0))
-    assert s.shape == (10, 3) and a.shape == (10,) and mask.shape == (4, 10)
+    s, a, r, s2, done, mask, disc = buf.sample(10, np.random.default_rng(0))
+    assert s.shape == (10, 3) and a.shape == (10,) and mask.shape == (4, 10) and disc.shape == (10,)
     assert set(s[:, 0].tolist()) <= {3.0, 4.0, 5.0, 6.0, 7.0}  # älteste Einträge überschrieben
 
 

@@ -153,6 +153,8 @@ class EnsembleAdapter(UncertaintyAdapter):
     With ``num_members=1`` this is plain DQN.
     """
 
+    supports_target_bonus = True
+
     def __init__(self, q: QEnsemble, mask_prob: float = 0.5) -> None:
         """Wrap a :class:`QEnsemble`; each member learns a transition with probability ``mask_prob``."""
         self.q = q
@@ -206,11 +208,18 @@ class EnsembleAdapter(UncertaintyAdapter):
         """Argmax of the mean over the members."""
         return int(self.q(x)[:, 0].mean(0).argmax())
 
-    def loss(self, batch: Batch, target: EnsembleAdapter, cfg: AgentConfig) -> torch.Tensor:
-        """Masked Huber loss, one (double) DQN target per member."""
-        s, a, r, s2, done, mask = batch
+    def loss(self, batch: Batch, target: EnsembleAdapter, cfg: AgentConfig, bonus: float = 0.0) -> torch.Tensor:
+        """Masked Huber loss, one (double) DQN target per member.
+
+        With ``bonus`` > 0 the target becomes optimistic: r + min(bonus * sigma(s, a), clip) + discount * Q(s').
+        sigma is the disagreement of the target members on the action taken. Because the bonus is part
+        of what is learned, it travels back over the Bellman updates: the agent learns how much unknown
+        territory an action opens up in the future, not only in the next step.
+        """
+        s, a, r, s2, done, mask, disc = batch
         k = self.q.k
-        q = self.q(s).gather(2, a.view(1, -1, 1).expand(k, -1, 1)).squeeze(2)  # (K, B)
+        idx = a.view(1, -1, 1).expand(k, -1, 1)
+        q = self.q(s).gather(2, idx).squeeze(2)  # (K, B)
         with torch.no_grad():
             q_next_target = target.q(s2)  # (K, B, A)
             if cfg.double_dqn:
@@ -218,7 +227,11 @@ class EnsembleAdapter(UncertaintyAdapter):
                 q_next = q_next_target.gather(2, best).squeeze(2)
             else:
                 q_next = q_next_target.max(dim=2).values
-            y = r + cfg.gamma * (1 - done) * q_next  # own target per member
+            if bonus > 0:
+                sigma = target.q(s).gather(2, idx).squeeze(2).std(0, unbiased=False)  # (B,)
+                r = r + (bonus * sigma).clamp(max=cfg.target_bonus_clip)
+            # own target per member; the one-step form keeps earlier results bit-identical
+            y = r + cfg.gamma * (1 - done) * q_next if cfg.n_step == 1 else r + disc * (1 - done) * q_next
             weight = backup_weight(q_next, cfg.weighted_backup)  # (B,)
         return (mask * weight * F.smooth_l1_loss(q, y, reduction="none")).sum() / mask.sum().clamp(min=1)
 

@@ -20,6 +20,7 @@ What can be swapped without touching this file:
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable
 import copy
 from dataclasses import asdict
@@ -151,6 +152,12 @@ class UncertaintyDQN:
                 f"{type(self.model).__name__} draws fresh samples on every call. Use 'ucb' or 'switch'."
             )
             raise ValueError(msg)
+        if self.cfg.target_bonus > 0 and not self.model.supports_target_bonus:
+            msg = f"{type(self.model).__name__} does not support target_bonus; use the ensemble or subensemble adapter."
+            raise ValueError(msg)
+        if self.cfg.n_step < 1:
+            msg = f"n_step must be at least 1, got {self.cfg.n_step}."
+            raise ValueError(msg)
         self.model.to(self.device)
         self.target = self.model.copy()
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.cfg.lr)
@@ -206,9 +213,21 @@ class UncertaintyDQN:
             return greedy, sig
 
     # ------------------------------------------------------------------ learning
+    def bonus_now(self) -> float:
+        """Current kappa of the optimistic target: falls linearly from ``target_bonus`` to 0.
+
+        The agent learns the optimistic values Q+ and also evaluates greedily on them; letting kappa
+        reach 0 lets Q settle back to the real values by the end of the decay.
+        """
+        cfg = self.cfg
+        if cfg.target_bonus <= 0:
+            return 0.0
+        frac = min(1.0, self.steps_done / max(1, cfg.target_bonus_decay * cfg.total_steps))
+        return cfg.target_bonus * (1.0 - frac)
+
     def _train_step(self) -> None:
         batch = tuple(t.to(self.device) for t in self.buffer.sample(self.cfg.batch_size, self.rng))
-        loss = self.model.loss(batch, self.target, self.cfg)
+        loss = self.model.loss(batch, self.target, self.cfg, bonus=self.bonus_now())
         self.optimizer.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.grad_clip)
@@ -233,7 +252,22 @@ class UncertaintyDQN:
         base = self.seed * 100_000 if self.seed is not None else int(self.rng.integers(2**31 - 100_000))
         obs = self.env.reset(base)
         member = int(self.rng.integers(self.model.num_members))
-        return {"base": base, "episode": 0, "obs": obs, "member": member, "return": 0.0, "sigmas": []}
+        return {
+            "base": base,
+            "episode": 0,
+            "obs": obs,
+            "member": member,
+            "return": 0.0,
+            "sigmas": [],
+            "pending": deque(),  # transitions waiting for their n-step return
+        }
+
+    def _flush_one(self, pending: deque, last_obs: np.ndarray, term: bool) -> None:
+        """Write the oldest pending transition with its (up to) n-step return into the buffer."""
+        m = len(pending)
+        ret = sum(self.cfg.gamma**i * p[2] for i, p in enumerate(pending)) if m > 1 else pending[0][2]
+        s0, a0, _, mask0 = pending.popleft()
+        self.buffer.add(s0, a0, ret, last_obs, float(term), mask0, self.cfg.gamma**m)
 
     def learn(self, steps: int | None = None) -> RunResult:
         """Train and return the recorded curves (cumulative over all calls).
@@ -263,7 +297,12 @@ class UncertaintyDQN:
             action, sig = self._act(ep["obs"], step, ep["member"])
             ep["sigmas"].append(sig)
             obs2, r, term, trunc = env.step(action)
-            self.buffer.add(ep["obs"], action, r, obs2, float(term), self.model.make_mask(rng))
+            ep["pending"].append((ep["obs"], action, r, self.model.make_mask(rng)))  # mask every step, as before
+            if term or trunc:  # end of episode: remaining transitions get shorter returns
+                while ep["pending"]:
+                    self._flush_one(ep["pending"], obs2, term)
+            elif len(ep["pending"]) == cfg.n_step:
+                self._flush_one(ep["pending"], obs2, term)
             ep["return"] += r
             ep["obs"] = obs2
 
