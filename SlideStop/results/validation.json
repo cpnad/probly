@@ -1,0 +1,77 @@
+[
+  {
+    "variant": "dqn",
+    "seed": 7,
+    "trained_members": 1,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_eps",
+    "seed": 7,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_ucb",
+    "seed": 7,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true,
+    "ucb_changed_actions": 461
+  },
+  {
+    "variant": "dqn",
+    "seed": 17,
+    "trained_members": 1,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_eps",
+    "seed": 17,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_ucb",
+    "seed": 17,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true,
+    "ucb_changed_actions": 446
+  },
+  {
+    "variant": "dqn",
+    "seed": 27,
+    "trained_members": 1,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_eps",
+    "seed": 27,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true
+  },
+  {
+    "variant": "ens_ucb",
+    "seed": 27,
+    "trained_members": 5,
+    "all_members_updated": true,
+    "test_episodes": 30,
+    "matched_scenarios": true,
+    "ucb_changed_actions": 466
+  }
+]

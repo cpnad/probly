@@ -1,0 +1,9 @@
+# Direct dependencies. See environment-lock.txt for the recorded experiment versions.
+# Python 3.12 is required. Fresh cross-platform installation has not been validated.
+probly==0.9.1
+torch
+gymnasium
+stable-baselines3
+numpy
+matplotlib
+pybullet
