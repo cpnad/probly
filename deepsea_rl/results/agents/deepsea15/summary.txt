@@ -5,6 +5,8 @@ deepsea15            Ensemble ε-greedy             30        0.16 ± 0.37      
 deepsea15            Ensemble UCB                  30        0.13 ± 0.34        0.09        73s
 deepsea15            Ensemble ε → UCB              30        0.23 ± 0.42        0.15        75s
 deepsea15            Ensemble ε → UCB + Prior      30        0.73 ± 0.44        0.40       111s
+deepsea15            Ensemble UCB + Prior          30        0.73 ± 0.44        0.41       106s
 deepsea15            Bootstrapped DQN + Prior      30        0.59 ± 0.49        0.32       111s
+deepsea15            Ensemble ε-greedy + Prior     30        0.66 ± 0.47        0.30       105s
 
 Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

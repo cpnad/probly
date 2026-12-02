@@ -1,0 +1,29 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung            deepsea15     mountaincar         acrobot        cartpole     lunarlander  glucose-adoles
+dqn                 0.20 ± 0.40     0.00 ± 0.00     0.40 ± 0.49     0.35 ± 0.04     0.56 ± 0.21     0.49 ± 0.37 
+ens_eps             0.20 ± 0.40     0.00 ± 0.00     0.53 ± 0.39     0.36 ± 0.08     0.50 ± 0.02    -0.27 ± 1.34 
+ens_switch_prior    0.79 ± 0.40     0.13 ± 0.25     0.82 ± 0.41     0.31 ± 0.06     0.50 ± 0.02    -0.02 ± 0.46 
+ens_ucb_prior       0.59 ± 0.49     0.29 ± 0.36     0.89 ± 0.29     0.08 ± 0.11     0.44 ± 0.17    -0.05 ± 0.94 
+boot_prior          0.20 ± 0.40     0.20 ± 0.25     0.89 ± 0.31     0.53 ± 0.21     0.34 ± 0.07    -0.32 ± 1.01 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung       IQM Ende        Intervall  IQM Kurve  Läufe
+dqn                   0.26     [0.16, 0.42]       0.24     30
+ens_eps               0.28     [0.18, 0.39]       0.24     30
+ens_switch_prior      0.41     [0.26, 0.56]       0.34     30
+ens_ucb_prior         0.37     [0.18, 0.58]       0.27     30
+boot_prior            0.34     [0.21, 0.50]       0.23     30
+
+Schadet nirgends? Vergleich mit der Basis dqn: Umgebungen, in denen der normierte Mittelwert um mehr als 0.1 darunter liegt
+ens_eps          nein: glucose-adolescent1 -0.77   (deutlich besser in 1 von 6)
+ens_switch_prior nein: glucose-adolescent1 -0.51   (deutlich besser in 3 von 6)
+ens_ucb_prior    nein: cartpole -0.28, lunarlander -0.12, glucose-adolescent1 -0.54   (deutlich besser in 3 von 6)
+boot_prior       nein: lunarlander -0.22, glucose-adolescent1 -0.82   (deutlich besser in 3 von 6)
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  mountaincar             -200.0 / -110.0  nie oben / Gymnasium-Schwelle „gelöst“
+  acrobot                 -500.0 / -100.0  nie oben / Gymnasium-Schwelle „gelöst“
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  lunarlander             -200.0 / 200.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  glucose-adolescent1      437.6 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko

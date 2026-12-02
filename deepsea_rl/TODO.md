@@ -13,15 +13,21 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   damit alle Teilprojekte es gleich importieren. → I25
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
-  *Stand 02.12.: eingebaut, noch nicht gemessen. Einstellung `train_backbone` (Rumpf lernt mit) und
+  *Gemessen 02.12.: 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt beim
+  Subensemble in der zweiten Hälfte auf ein Viertel. Protokoll: `docs/versuche/2026-12-02_subensemble.md`.
+  Nächste Versuche dort (größere Köpfe, größerer Prior, 30 Seeds).*
+  *Stand 02.12.: eingebaut. Einstellung `train_backbone` (Rumpf lernt mit) und
   Prior je Kopf im Subensemble-Adapter, Variante `sub_switch_prior` (wie `ens_switch_prior`). Messen:*
   ```sh
   python benchmark.py --envs deepsea10 --variants sub_switch_prior --seeds $(seq 0 9) --steps 10000 --out results/agents/deepsea10
   python benchmark.py --envs deepsea10 --variants sub_switch_prior --seeds $(seq 0 9) --steps 10000 --num-members 3 --out results/subensemble/k3
   ```
-- [ ] **T4** `ens_ucb_prior` auf 30 Seeds: Braucht es die ε-Phase mit Prior überhaupt noch? → I3
+- [x] **T4** `ens_ucb_prior` auf 30 Seeds: Braucht es die ε-Phase mit Prior überhaupt noch? → I3
   Dazu `ens_eps_prior` auf 30 Seeds: In der zweiten Runde (02.12.) war ε-greedy + Prior ohne UCB mit
   9/10 und 8/10 fast so gut wie ε → UCB + Prior. Wie viel trägt UCB, wie viel der Prior?
+  *Gemessen 02.12.: 10×10 ε → UCB 30/30, UCB 26/30, ε-greedy 26/30 (p = 0.11); 15×15 22, 22, 20 von 30.
+  Die ε-Phase hilft UCB beim Start, UCB macht das Finden schneller, der Prior trägt den Großteil.
+  Protokoll: `docs/versuche/2026-12-02_ucb_oder_prior.md`.*
   ```sh
   python benchmark.py --envs deepsea10 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 10000 --out results/agents/deepsea10
   python benchmark.py --envs deepsea15 --variants ens_ucb_prior --seeds $(seq 0 29) --steps 30000 --out results/agents/deepsea15
@@ -61,7 +67,7 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Zweite Runde 02.12.: n = 2 löst 9/10 und 4/10; n = 3 nur in der ε-Phase (neue Einstellung
   `n_step_frac`) 6/10 und 8/10. Kein klarer Gewinn, nichts signifikant besser als die Basis.
   **Abgeschlossen als negatives Ergebnis**; die Einstellung bleibt für die Testreihe.*
-- [ ] **T24** Testreihe `suite.py`: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose
+- [x] **T24** Testreihe `suite.py`: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose
   (und JAXtari Freeway, falls Sprites da sind), je 5 Seeds, Ergebnisse je Umgebung normiert, Gesamtwert
   (IQM) und eine Zeile „schadet nirgends“. Zuerst die Ausgangslage mit `dqn`, `ens_eps`,
   `ens_switch_prior`, `ens_ucb_prior`, `boot_prior`. → I39
@@ -71,6 +77,12 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   python suite.py                                    # Ausgangslage, Ergebnisse in results/suite/short/
   python suite.py --setups "ens_switch_prior:beta=1.0" --basis ens_switch_prior   # später: eine Verbesserung prüfen
   ```
+  *Ausgangslage gerechnet 02.12. (47 Minuten): ε → UCB + Prior IQM 0.41 [0.26, 0.56], DQN 0.26 [0.16, 0.42];
+  „schadet“ schlägt bei Glukose für alle an, das ist Seed-Glück von DQN. Protokoll:
+  `docs/versuche/2026-12-02_testreihe_ausgangslage.md`.*
+- [ ] **T28** Testreihe nachschärfen: Glukose und LunarLander mit 10 Seeds; „schadet“ nur melden, wenn
+  ein Test (Mann-Whitney) es stützt oder relativ zur Streuung der Basis; Budget für CartPole und
+  LunarLander prüfen. → I39
   *Offen: Bei Glukose erreicht die feste Grundrate (untere Referenz) schon 437,6, die gelernten Agenten
   lagen bisher bei 435 bis 440. Normiert liegen sie damit um 0, und „schadet nirgends“ reagiert dort
   schon auf etwa 4 Punkte Return. Bezugswerte bei Bedarf in `REFERENCES` anpassen.*
