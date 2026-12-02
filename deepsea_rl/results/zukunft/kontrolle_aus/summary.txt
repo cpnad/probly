@@ -1,0 +1,7 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+acrobot              Ensemble ε → UCB + Prior       3      -87.89 ± 8.57     -263.24        86s
+
+cartpole             Ensemble ε → UCB + Prior       3      167.00 ± 33.49     141.63        60s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte
