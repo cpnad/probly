@@ -71,6 +71,7 @@ unter `results/` stammen von dort.
 | `agents.py` | die 10 Varianten der Experimente (DQN, Ensemble ε/UCB/ε→UCB, mit Prior, Bootstrapped DQN, MC-Dropout), gebaut aus `probly_rl` |
 | `probly_contrib/decider_action/` | Prototyp für einen Beitrag an probly: Aktionswahl aus einer probly-Stichprobe (`action_from_mean`, `_ucb`, `_lcb`, `_thompson`), NumPy und torch. `agents.py` wählt seine Aktionen damit; die Ergebnisse sind bitgleich zu vorher |
 | `benchmark.py` | Vergleich über Umgebungen, Varianten, Seeds und Budgets; JSON pro Lauf, Tabelle, Lernkurven |
+| `suite.py` | Testreihe über 6 Umgebungen (Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose): normierte Returns, Gesamtwert (IQM mit Bootstrap-Intervall), „schadet nirgends“ gegen eine Basis |
 | `plot_deepsea.py` | Anteil gelöster Seeds über die Schritte, für Deep-Sea-Ergebnisse aus `benchmark.py` |
 | `deepsea_agents.py`, `compare.py` | ursprünglicher Versuch (Proof of Concept) mit Heatmaps von Besuchen und σ |
 | `seed_eval.py` | einfacher DQN auf Deep Sea über viele Seeds |

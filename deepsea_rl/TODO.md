@@ -65,6 +65,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   (und JAXtari Freeway, falls Sprites da sind), je 5 Seeds, Ergebnisse je Umgebung normiert, Gesamtwert
   (IQM) und eine Zeile „schadet nirgends“. Zuerst die Ausgangslage mit `dqn`, `ens_eps`,
   `ens_switch_prior`, `ens_ucb_prior`, `boot_prior`. → I39
+  *Stand 02.12.: `suite.py` gebaut und im Smoke-Lauf über alle 6 Umgebungen geprüft; Ausgangslage noch
+  nicht gerechnet (150 Läufe, grob 1 bis 2 Stunden auf 10 Kernen):*
+  ```sh
+  python suite.py                                    # Ausgangslage, Ergebnisse in results/suite/short/
+  python suite.py --setups "ens_switch_prior:beta=1.0" --basis ens_switch_prior   # später: eine Verbesserung prüfen
+  ```
+  *Offen: Bei Glukose erreicht die feste Grundrate (untere Referenz) schon 437,6, die gelernten Agenten
+  lagen bisher bei 435 bis 440. Normiert liegen sie damit um 0, und „schadet nirgends“ reagiert dort
+  schon auf etwa 4 Punkte Return. Bezugswerte bei Bedarf in `REFERENCES` anpassen.*
 - [ ] **T25** β normalisieren (σ durch den laufenden Mittelwert teilen und begrenzen, wie im
   Glukose-Wrapper), damit dieselbe Einstellung in allen Umgebungen passt. → I15
 

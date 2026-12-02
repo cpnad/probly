@@ -1,0 +1,87 @@
+"""Tests für die Testreihe suite.py: Einstellungen lesen, Normierung, IQM, „schadet nirgends“."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import suite
+from suite import Setup, iqm, iqm_interval, normalize, parse_setup, report
+
+
+def test_parse_setup_reads_values_in_the_field_type():
+    st = parse_setup("ens_switch_prior:target_bonus=0.1,n_step=2,train_backbone=0")
+    assert st.variant == "ens_switch_prior"
+    assert dict(st.overrides) == {"target_bonus": 0.1, "n_step": 2, "train_backbone": False}
+    assert st.folder == "ens_switch_prior__target_bonus-0.1_n_step-2_train_backbone-0"
+    assert parse_setup("dqn") == Setup("dqn", "dqn")
+
+
+@pytest.mark.parametrize("text", ["gibtsnicht", "dqn:beta", "dqn:unbekannt=1", "dqn:total_steps=5"])
+def test_parse_setup_rejects_unknown_things(text):
+    with pytest.raises(ValueError):
+        parse_setup(text)
+
+
+def test_every_suite_env_has_references_and_steps():
+    for env in suite.SUITE_ENVS:
+        assert env in suite.REFERENCES and env in suite.SHORT_STEPS
+    assert suite.steps_for("deepsea15", "short") == 30_000
+    assert suite.steps_for("deepsea15", "smoke") == 300
+
+
+def test_normalize_and_iqm():
+    assert normalize(-110.0, (-200.0, -110.0)) == 1.0
+    assert normalize(-200.0, (-200.0, -110.0)) == 0.0
+    assert iqm(np.array([0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 100.0])) == 1.0  # Ausreißer fallen weg
+    lo, hi = iqm_interval([np.array([0.5, 0.5, 0.5]), np.array([1.0, 1.0, 1.0])])
+    assert lo <= hi
+    assert iqm_interval([np.full(4, 0.3)]) == pytest.approx((0.3, 0.3))
+
+
+def test_fixed_policy_reference_is_computed_once(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setitem(suite.REFERENCES, "cartpole", suite.Reference(None, 475.0, "Test", fixed_action=0))
+    monkeypatch.setattr(suite, "fixed_policy_return", lambda env, a: calls.append(env) or 9.0)
+    assert suite.references(["cartpole"], tmp_path) == {"cartpole": (9.0, 475.0)}
+    assert suite.references(["cartpole"], tmp_path) == {"cartpole": (9.0, 475.0)}
+    assert calls == ["cartpole"]
+    assert json.loads((tmp_path / "referenzen.json").read_text()) == {"cartpole": 9.0}
+
+
+def test_fixed_policy_return_on_deepsea():
+    # immer Aktion 0 auf Deep Sea: das Ziel wird mit der festen Karte nie erreicht, Return <= 0
+    assert suite.fixed_policy_return("deepsea10", 0) <= 0.0
+
+
+def test_report_flags_harm_against_basis(monkeypatch):
+    monkeypatch.setitem(suite.REFERENCES, "a", suite.Reference(0.0, 1.0, ""))
+    monkeypatch.setitem(suite.REFERENCES, "b", suite.Reference(0.0, 10.0, ""))
+    refs = {"a": (0.0, 1.0), "b": (0.0, 10.0)}
+    data = {
+        "dqn": {"a": {"end": [0.5, 0.5], "curve": [0.2, 0.2]}, "b": {"end": [5.0, 5.0], "curve": [2.0, 2.0]}},
+        "ens_eps": {"a": {"end": [0.9, 0.9], "curve": [0.5, 0.5]}, "b": {"end": [2.0, 2.0], "curve": [1.0, 1.0]}},
+    }
+    text, numbers = report(data, refs, [parse_setup("dqn"), parse_setup("ens_eps")], parse_setup("dqn"), 0.1)
+    vs = numbers["setups"]["ens_eps"]["vs_basis"]
+    assert vs["harms"] == ["b"]
+    assert vs["diff"]["a"] == pytest.approx(0.4) and vs["diff"]["b"] == pytest.approx(-0.3)
+    assert "nein: b -0.30" in text and "deutlich besser in 1 von 2" in text
+    assert numbers["setups"]["dqn"]["iqm_end"] == pytest.approx(0.5)
+
+
+@pytest.mark.e2e
+def test_suite_smoke_run(tmp_path):
+    root = Path(__file__).resolve().parent.parent
+    cmd = [sys.executable, "suite.py", "--budget", "smoke", "--seeds", "0", "--envs", "deepsea15", "cartpole",
+           "--setups", "dqn", "ens_switch_prior:beta=1.0", "--workers", "2", "--out", str(tmp_path)]
+    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=600, check=False)
+    assert done.returncode == 0, done.stderr
+    numbers = json.loads((tmp_path / "summary.json").read_text())
+    assert numbers["envs"] == ["deepsea15", "cartpole"]
+    assert set(numbers["setups"]) == {"dqn", "ens_switch_prior:beta=1.0"}
+    assert "vs_basis" in numbers["setups"]["ens_switch_prior:beta=1.0"]
+    assert (tmp_path / "ens_switch_prior__beta-1.0" / "cartpole" / "ens_switch_prior_seed0.json").exists()
