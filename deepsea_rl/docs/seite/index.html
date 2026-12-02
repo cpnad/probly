@@ -508,13 +508,62 @@ ol.todo li a.ref:hover { text-decoration: underline; }
     </ul>
   </section>
 
+  <section id="endziel">
+    <span class="eyebrow">Vorschlag · am 21.12. im Team festlegen</span>
+    <h2>Endziel: ein Baukasten für probly in RL</h2>
+    <p>Nicht ein einzelner fertiger Lernalgorithmus, sondern ein kleiner Baukasten: Damit baut man probly-Unsicherheit mit wenig Code in RL-Algorithmen ein, die man ohnehin nutzt, und kann jede probly-Methode verwenden. Im Team gibt es dafür schon zwei verschiedene Wege:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Branch <code>deepsea</code></th><th>Branch <code>simglucose</code></th></tr></thead>
+        <tbody>
+          <tr><td>RL-Algorithmus</td><td>eigener DQN</td><td>PPO und SAC (stable-baselines3)</td></tr>
+          <tr><td>Aktionen</td><td>diskret</td><td>stufenlos</td></tr>
+          <tr><td>probly macht unsicher</td><td>das Q-Netz</td><td>ein Dynamikmodell</td></tr>
+          <tr><td>Unsicherheit wirkt</td><td>in der Aktionswahl (UCB)</td><td>über einen Wrapper: Bonus auf die Belohnung, Sicherheits-Fallback</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Daraus ergeben sich ein gemeinsamer Unterbau und drei Andockstellen:</p>
+    <div class="compare">
+      <div style="grid-column: 1 / -1"><h3>Baustein 0: probly macht das Netz unsicher</h3><p>Q-Netz, Critic oder Dynamikmodell, mit <code>ensemble</code>, <code>dropout</code>, <code>subensemble</code> und weiteren Methoden. Jede Methode ist ein Adapter.</p></div>
+      <div><h3>1 · Aktionswahl</h3><p>UCB, Thompson, LCB. Nur für wertbasierte Verfahren wie DQN, dafür am stärksten. Fertig als <code>UncertaintyDQN</code>.</p></div>
+      <div><h3>2 · Belohnung</h3><p>Explorations-Bonus r + β·σ als Wrapper. Funktioniert mit jedem Algorithmus. Grundlage im Branch <code>simglucose</code>.</p></div>
+      <div><h3>3 · Sicherheit</h3><p>Bei großer Unsicherheit an einen Standardregler abgeben oder vorsichtig handeln. Funktioniert mit jedem Algorithmus.</p></div>
+    </div>
+    <pre class="cmd">model = probly_rl.uncertain(net, method="ensemble")             # Baustein 0
+
+agent = probly_rl.UncertaintyDQN(env, uncertainty="ensemble", explore="ucb")   # Baustein 1
+
+env = probly_rl.ExplorationBonus(env, model, beta=0.1)           # Baustein 2
+env = probly_rl.SafetyFallback(env, model, controller=regler)    # Baustein 3
+agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus bleibt unverändert</pre>
+    <p><b>Wo Deep Sea steht:</b> Baustein 1 ist fertig, Baustein 0 hat drei Adapter, und Deep Sea liefert die Belege, dass gezielte Exploration wirkt. Neu dazu kommt eine Frage, die nur Deep Sea sauber beantworten kann: <b>Wirkt die Unsicherheit besser in der Aktionswahl oder als Bonus auf die Belohnung?</b> Dafür soll der Bonus-Wrapper mit <code>simglucose</code> abgestimmt und auf Deep Sea gegen UCB verglichen werden.</p>
+    <h3>Alle Ideen nach Bausteinen</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Baustein</th><th>Ideen</th><th>mit Todo</th><th>offen</th></tr></thead>
+        <tbody>
+          <tr><td>0 · probly macht unsicher</td><td>6</td><td>3</td><td>3</td></tr>
+          <tr><td>1 · Aktionswahl</td><td>5</td><td>1</td><td>4</td></tr>
+          <tr><td>2 · Belohnung</td><td>2</td><td>2</td><td>0</td></tr>
+          <tr><td>3 · Sicherheit</td><td>2</td><td>0</td><td>2</td></tr>
+          <tr><td>Belege auf Deep Sea</td><td>11</td><td>8</td><td>3</td></tr>
+          <tr><td>Team und Vorstellung</td><td>4</td><td>3</td><td>1</td></tr>
+          <tr><td>Beiträge an probly</td><td>5</td><td>4</td><td>1</td></tr>
+          <tr class="best"><td>gesamt</td><td>35</td><td>21</td><td>14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die ausführliche Fassung mit jeder einzelnen Idee, ihrem Status und ihrem Todo liegt auf dem Branch <code>deepsea</code> im Team-Fork: <code>deepsea_rl/UEBERSICHT.md</code> (wozu trägt etwas bei?), <code>TODO.md</code> (wann ist es dran?) und <code>IDEEN.md</code> (was genau ist die Idee?).</p>
+  </section>
+
   <section id="offen">
     <h2>Alles, was noch offen ist</h2>
     <p>Alle Ideen von dieser Seite, die noch nicht eingebaut oder gelaufen sind, in einer Liste. Sortiert nach Aufwand, innerhalb einer Stufe nach Nutzen. <span class="tag star">zuerst</span> markiert, womit ich anfangen würde. Der Verweis rechts öffnet das passende Thema weiter unten mit der ausführlichen Erklärung.</p>
     <div class="counts">
       <div class="stat"><b>10</b><span>nur Läufe oder Rechnen, kein neuer Code</span></div>
       <div class="stat"><b>19</b><span>wenig Code, je höchstens ein Tag</span></div>
-      <div class="stat"><b>18</b><span>mittlerer Aufwand</span></div>
+      <div class="stat"><b>19</b><span>mittlerer Aufwand</span></div>
       <div class="stat"><b>6</b><span>großer Umbau, eher Ausblick</span></div>
       <div class="stat"><b>7</b><span>Beiträge an probly selbst, drei vorbereitet</span></div>
     </div>
@@ -563,6 +612,7 @@ ol.todo li a.ref:hover { text-decoration: underline; }
     <div class="tier">
       <div class="tier-head"><h3>Stufe 3: Mittlerer Aufwand</h3><span>Ein paar Tage, neue Bausteine</span></div>
       <ol class="todo">
+        <li><span><span class="tag star">zuerst</span><b>Aktionswahl oder Belohnung?</b></span><a class="ref" href="#endziel">Endziel</a><span class="why">Den Explorations-Bonus aus dem Branch <code>simglucose</code> übernehmen und auf Deep Sea gegen UCB vergleichen. Beantwortet, welche Andockstelle des Baukastens mehr bringt.</span></li>
         <li><span><span class="tag star">zuerst</span><b>Aleatorisch und epistemisch trennen, auf Deep Sea mit Rauschen.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied gibt Mittelwert und Varianz aus (<code>het_net</code>), probly zerlegt, UCB nutzt nur den epistemischen Teil. Test auf <code>deep_sea_stochastic</code>. Das ist der Versuch, der probly am deutlichsten rechtfertigt.</span></li>
         <li><span><b>Distributional RL pro Mitglied (QR-DQN).</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied sagt eine Verteilung über den Return vorher. Die liefert den aleatorischen Anteil, das Ensemble den epistemischen (Clements et al., 2019). Ein zweiter Weg zur Trennung neben <code>het_net</code>.</span></li>
         <li><span><b>Mitglieder beim Training vektorisieren.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Gewichte stapeln, ein <code>einsum</code> statt fünf Durchläufe. Der größte Hebel gegen den Faktor 6 bei der Rechenzeit.</span></li>
