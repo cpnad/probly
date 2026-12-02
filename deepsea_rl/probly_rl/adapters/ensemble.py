@@ -32,14 +32,76 @@ if TYPE_CHECKING:
 NetFactory = Callable[[], nn.Module]
 
 
-def mlp(n_in: int, hidden: int, n_out: int, layers: int = 1) -> nn.Sequential:
-    """Default Q-network: ``layers`` hidden ReLU layers of width ``hidden``."""
+class NoisyLinear(nn.Module):
+    """Linear layer with learned, factorized Gaussian noise on the weights (Fortunato et al., 2018).
+
+    In training mode every forward pass draws new noise, in evaluation mode the layer uses the
+    mean weights only.
+    """
+
+    def __init__(self, n_in: int, n_out: int, sigma0: float = 0.5) -> None:
+        """Mean weights as in nn.Linear; noise scales sigma0 / sqrt(n_in)."""
+        super().__init__()
+        self.n_in, self.n_out = n_in, n_out
+        bound = n_in**-0.5
+        self.weight_mu = nn.Parameter(torch.empty(n_out, n_in).uniform_(-bound, bound))
+        self.bias_mu = nn.Parameter(torch.empty(n_out).uniform_(-bound, bound))
+        self.weight_sigma = nn.Parameter(torch.full((n_out, n_in), sigma0 * bound))
+        self.bias_sigma = nn.Parameter(torch.full((n_out,), sigma0 * bound))
+
+    def reset_parameters(self) -> None:
+        """New initial weights (probly's ensemble calls this for every member)."""
+        bound = self.n_in**-0.5
+        with torch.no_grad():
+            self.weight_mu.uniform_(-bound, bound)
+            self.bias_mu.uniform_(-bound, bound)
+
+    @staticmethod
+    def _f(x: torch.Tensor) -> torch.Tensor:
+        return x.sign() * x.abs().sqrt()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """x @ (mu + sigma * eps).T, noise only in training mode."""
+        if not self.training:
+            return F.linear(x, self.weight_mu, self.bias_mu)
+        eps_in = self._f(torch.randn(self.n_in, device=x.device))
+        eps_out = self._f(torch.randn(self.n_out, device=x.device))
+        weight = self.weight_mu + self.weight_sigma * torch.outer(eps_out, eps_in)
+        bias = self.bias_mu + self.bias_sigma * eps_out
+        return F.linear(x, weight, bias)
+
+
+class DuelingHead(nn.Module):
+    """Q(s, a) = V(s) + A(s, a) - mean_a A(s, a) on top of a feature network (Wang et al., 2016)."""
+
+    def __init__(self, features: nn.Module, value: nn.Module, advantage: nn.Module) -> None:
+        """``features`` maps states to features, ``value`` to (B, 1), ``advantage`` to (B, A)."""
+        super().__init__()
+        self.features, self.value, self.advantage = features, value, advantage
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Q-values (B, A)."""
+        h = self.features(x)
+        a = self.advantage(h)
+        return self.value(h) + a - a.mean(dim=-1, keepdim=True)
+
+
+def mlp(n_in: int, hidden: int, n_out: int, layers: int = 1, dueling: bool = False,
+        noisy: bool = False) -> nn.Module:
+    """Default Q-network: ``layers`` hidden ReLU layers of width ``hidden``.
+
+    ``dueling`` splits the output into a value and an advantage stream, ``noisy`` replaces every
+    linear layer by a :class:`NoisyLinear`. Without both it is a plain ``nn.Sequential``.
+    """
+    linear = NoisyLinear if noisy else nn.Linear
     mods: list[nn.Module] = []
     size = n_in
     for _ in range(layers):
-        mods += [nn.Linear(size, hidden), nn.ReLU()]
+        mods += [linear(size, hidden), nn.ReLU()]
         size = hidden
-    mods.append(nn.Linear(size, n_out))
+    if dueling:
+        return DuelingHead(nn.Sequential(*mods), linear(size, 1), linear(size, n_out))
+    mods.append(linear(size, n_out))
     return nn.Sequential(*mods)
 
 
@@ -81,9 +143,11 @@ class QEnsemble:
         prior_scale: float = 0.0,
         layers: int = 1,
         net: NetFactory | None = None,
+        dueling: bool = False,
+        noisy: bool = False,
     ) -> None:
         """Build K members with probly ``ensemble``; ``net`` returns a fresh base network per call."""
-        make = net if net is not None else (lambda: mlp(n_obs, hidden, n_actions, layers))
+        make = net if net is not None else (lambda: mlp(n_obs, hidden, n_actions, layers, dueling, noisy))
         base: nn.Module = make()
         if prior_scale > 0:
             base = WithPrior(base, make(), prior_scale)
@@ -173,7 +237,8 @@ class EnsembleAdapter(UncertaintyAdapter):
         """Builder for the adapter registry; ``None`` means: take the value from ``cfg``."""
         k = cfg.num_members if num_members is None else num_members
         prior = cfg.prior_scale if prior_scale is None else prior_scale
-        q = QEnsemble(obs_dim, n_actions, k, cfg.hidden, prior_scale=prior, layers=cfg.layers, net=net)
+        q = QEnsemble(obs_dim, n_actions, k, cfg.hidden, prior_scale=prior, layers=cfg.layers, net=net,
+                      dueling=cfg.dueling, noisy=cfg.noisy)
         return cls(q, cfg.mask_prob)
 
     @property
@@ -208,13 +273,22 @@ class EnsembleAdapter(UncertaintyAdapter):
         """Argmax of the mean over the members."""
         return int(self.q(x)[:, 0].mean(0).argmax())
 
-    def loss(self, batch: Batch, target: EnsembleAdapter, cfg: AgentConfig, bonus: float = 0.0) -> torch.Tensor:
+    def loss(self, batch: Batch, target: EnsembleAdapter, cfg: AgentConfig, bonus: float = 0.0,
+             weights: torch.Tensor | None = None) -> torch.Tensor:
         """Masked Huber loss, one (double) DQN target per member.
 
         With ``bonus`` > 0 the target becomes optimistic: r + min(bonus * sigma(s, a), clip) + discount * Q(s').
         sigma is the disagreement of the target members on the action taken. Because the bonus is part
         of what is learned, it travels back over the Bellman updates: the agent learns how much unknown
         territory an action opens up in the future, not only in the next step.
+
+        With ``cfg.target_pessimism`` = alpha > 0 the target becomes cautious instead: every member
+        bootstraps from Q(s') - alpha * sigma(s'), where sigma is the disagreement of the members on
+        the next value. This counters the overestimation of max-based targets (as Maxmin Q-learning or
+        REDQ do) while the action choice can stay optimistic.
+
+        ``weights`` (B,) are importance-sampling weights of prioritized replay. Then the new priorities
+        |TD error| + per_sigma * sigma(s, a) are stored in ``last_priority``.
         """
         s, a, r, s2, done, mask, disc = batch
         k = self.q.k
@@ -227,13 +301,23 @@ class EnsembleAdapter(UncertaintyAdapter):
                 q_next = q_next_target.gather(2, best).squeeze(2)
             else:
                 q_next = q_next_target.max(dim=2).values
+            if cfg.target_pessimism > 0:
+                q_next = q_next - cfg.target_pessimism * q_next.std(0, unbiased=False)  # (K, B) - (B,)
             if bonus > 0:
                 sigma = target.q(s).gather(2, idx).squeeze(2).std(0, unbiased=False)  # (B,)
                 r = r + (bonus * sigma).clamp(max=cfg.target_bonus_clip)
             # own target per member; the one-step form keeps earlier results bit-identical
             y = r + cfg.gamma * (1 - done) * q_next if cfg.n_step == 1 else r + disc * (1 - done) * q_next
             weight = backup_weight(q_next, cfg.weighted_backup)  # (B,)
+            if weights is not None:
+                weight = weight * weights
+                td = ((q - y).abs() * mask).sum(0) / mask.sum(0).clamp(min=1)  # (B,)
+                self.last_priority = (td + cfg.per_sigma * q.std(0, unbiased=False)).cpu().numpy()
         return (mask * weight * F.smooth_l1_loss(q, y, reduction="none")).sum() / mask.sum().clamp(min=1)
+
+    def train(self, mode: bool = True) -> None:
+        """Training mode on or off (switches the noise of noisy layers)."""
+        self.q.members.train(mode)
 
     def copy(self) -> EnsembleAdapter:
         """Independent copy, used as target network."""

@@ -23,7 +23,7 @@ Ausgangslage wiederverwendet.
 Beispiele:
     python suite.py                                   # Ausgangslage: 5 Varianten, 6 Umgebungen, 5 Seeds
     python suite.py --budget smoke --seeds 0          # nur prüfen, ob alles durchläuft (Seeds für alle gleich)
-    python suite.py --setups "ens_switch_prior:beta=1.0" --basis ens_switch_prior
+    python suite.py --setups "ens_switch_prior:beta=1.0" --basis ens_switch_prior --name summary_beta
     python suite.py --envs deepsea15 cartpole jaxtari-freeway
     python suite.py --report-only
 """
@@ -328,6 +328,7 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=None, help="Standard: results/suite/<budget>")
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--report-only", action="store_true")
+    p.add_argument("--name", default="summary", help="Dateiname des Berichts ohne Endung (Standard: summary)")
     args = p.parse_args()
 
     setups = [parse_setup(t) for t in args.setups]
@@ -365,9 +366,9 @@ def main() -> None:
     text, numbers = report(data, refs, setups, basis, args.harm, args.alpha)
     print("\n" + text)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "summary.txt").write_text(text + "\n")
-    (out / "summary.json").write_text(json.dumps(numbers, indent=2))
-    print(f"\nGespeichert: {out / 'summary.txt'}\n             {out / 'summary.json'}")
+    (out / f"{args.name}.txt").write_text(text + "\n")
+    (out / f"{args.name}.json").write_text(json.dumps(numbers, indent=2))
+    print(f"\nGespeichert: {out / f'{args.name}.txt'}\n             {out / f'{args.name}.json'}")
 
 
 if __name__ == "__main__":

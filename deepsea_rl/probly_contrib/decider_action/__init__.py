@@ -20,14 +20,23 @@ Example:
 import contextlib
 
 from . import numpy as _numpy  # noqa: F401  (registers the NumPy implementations)
-from ._common import action_from_lcb, action_from_mean, action_from_thompson, action_from_ucb
+from ._common import (
+    action_from_ids,
+    action_from_lcb,
+    action_from_mean,
+    action_from_thompson,
+    action_from_thompson_ucb,
+    action_from_ucb,
+)
 
 with contextlib.suppress(ImportError):
     from . import torch as _torch  # noqa: F401  (registers the torch implementations)
 
 __all__ = [
+    "action_from_ids",
     "action_from_lcb",
     "action_from_mean",
     "action_from_thompson",
+    "action_from_thompson_ucb",
     "action_from_ucb",
 ]

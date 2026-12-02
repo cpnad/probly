@@ -1,0 +1,18 @@
+Return ohne Zufall am Ende (Mittel ± Std.), gelöst, Mittel über die Kurve, Mann-Whitney gegen die Basis
+
+deepsea10
+  ppo              0.2 ± 0.4     gelöst   1/5  Kurve       0.1     20 s    je Seed: [1.0, 0.0, 0.0, 0.0, -0.0]
+  ppo_bonus        1.0 ± 0.0     gelöst   5/5  Kurve       0.8     75 s  p = 0.02  je Seed: [1.0, 1.0, 1.0, 1.0, 1.0]
+
+mountaincar
+  ppo           -200.0 ± 0.0     gelöst   0/5  Kurve    -200.0     47 s    je Seed: [-200.0, -200.0, -200.0, -200.0, -200.0]
+  ppo_bonus     -200.0 ± 0.0     gelöst   0/5  Kurve    -200.0    161 s    je Seed: [-200.0, -200.0, -200.0, -200.0, -200.0]
+
+mountaincar_cont
+  sac             -0.0 ± 0.0     gelöst   0/5  Kurve      -0.0    485 s    je Seed: [-0.0, -0.0, -0.0, -0.0, -0.0]
+  oac             42.6 ± 66.0    gelöst   3/5  Kurve      58.9    524 s  p = 0.69  je Seed: [-67.7, -0.0, 93.9, 92.3, 94.7]
+
+pendulum
+  sac            -85.0 ± 3.7     gelöst     –  Kurve    -239.5    192 s    je Seed: [-82.1, -89.5, -89.1, -80.3, -84.1]
+  oac            -80.6 ± 0.2     gelöst     –  Kurve    -245.9    177 s  p = 0.10  je Seed: [-80.9, -80.3, -80.5, -80.3, -80.7]
+

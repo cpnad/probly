@@ -75,6 +75,9 @@ def build_subensemble(
     ``cfg.train_backbone`` decides whether the shared backbone learns; ``prior_scale`` (default
     ``cfg.prior_scale``) adds a fixed random prior network per member.
     """
+    if cfg.dueling or cfg.noisy:
+        msg = "dueling and noisy networks are only supported by the ensemble adapter."
+        raise ValueError(msg)
     make = net if net is not None else (lambda: mlp(obs_dim, cfg.hidden, n_actions, cfg.layers))
     k = cfg.num_members if num_members is None else num_members
     prior = cfg.prior_scale if prior_scale is None else prior_scale

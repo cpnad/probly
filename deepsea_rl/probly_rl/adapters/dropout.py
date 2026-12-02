@@ -64,6 +64,9 @@ class DropoutAdapter(UncertaintyAdapter):
         if prior_scale:
             msg = "Prior networks are only supported by the ensemble adapter; pass prior_scale=0."
             raise ValueError(msg)
+        if cfg.dueling or cfg.noisy:
+            msg = "dueling and noisy networks are only supported by the ensemble adapter."
+            raise ValueError(msg)
         base = net() if net is not None else mlp(obs_dim, cfg.hidden, n_actions, cfg.layers)
         k = cfg.mc_samples if num_members is None else num_members
         return cls(dropout(base, p=cfg.dropout_p), k)

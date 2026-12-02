@@ -88,6 +88,26 @@ noch nicht eingeplant.
   (15×15: 7/30 ohne, 22/30 mit). Das Glukose-Ensemble hat noch keine. Mit dem Glukose-Teil abstimmen.
   Noch kein Todo.
 
+## Kombinationen mit anderen RL-Verfahren
+
+Eingebaut am 02.12., jeweils als Einstellung (standardmäßig aus) bzw. in `probly_rl/sb3.py`. → T29
+
+- **I41 Optimistisch handeln, pessimistisch lernen.** Lernziel r + γ·(Q̄(s′) − α·σ(s′)) gegen die
+  Überschätzung (wie Maxmin Q-Learning, REDQ), Aktionswahl bleibt UCB. Gegenprobe zu I13.
+  Einstellung `target_pessimism`.
+- **I42 εz-greedy (Dabney et al. 2021).** In der ε-Phase eine Zufallsaktion für n ~ Zipf(μ) Schritte
+  wiederholen, damit die kurze Zufallsphase weiter kommt. Einstellung `eps_repeat_mu`.
+- **I43 Information-Directed Sampling (Nikolov et al. 2019).** Aktion mit dem kleinsten
+  Regret² / Informationsgewinn; unabhängig vom Maßstab der Q-Werte. Neuer Decider `action_from_ids`,
+  Einstellung `directed="ids"`. Später mit Verteilungsköpfen für das aleatorische Rauschen (I21).
+- **I44 Rainbow-Bausteine.** Dueling-Netz (`dueling`), Prioritized Replay mit σ in der Priorität
+  (`per_alpha`, `per_sigma`, erweitert I18), NoisyNets als Vergleich (`noisy`).
+- **I45 PPO und SAC aus stable-baselines3.** Weltmodell-Bonus für jeden Algorithmus
+  (`WorldModelBonus`, allgemeine Fassung des Glukose-Wrappers, gehört zu T7 und I37) und Optimistic
+  Actor-Critic für SAC (`OptimisticSAC`, σ über die Critics mit probly). Erweitert I27.
+- **I46 Thompson + UCB.** Pro Episode einem Mitglied folgen und den UCB-Bonus addieren. Neuer
+  Decider `action_from_thompson_ucb`, Einstellung `directed="thompson_ucb"`.
+
 ## Vergleichsverfahren
 
 - **I24 Weitere Baselines.** Zählbonus mit echten Besuchszählern als Obergrenze, Tabellen-Q-Learning,

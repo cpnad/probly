@@ -116,6 +116,69 @@ def action_from_thompson(
     raise NotImplementedError(msg)
 
 
+@flexdispatch
+def action_from_ids(
+    representation: Representation,
+    lam: float = 0.1,
+    uncertainty: UncertaintyKind = "epistemic",
+) -> object:
+    """Information-directed sampling: minimize squared regret over information gain.
+
+    For every action the expected regret is bounded by the confidence intervals,
+    ``regret_a = max_b (mean_b + lam * sigma_b) - (mean_a - lam * sigma_a)``, and the information
+    gain is ``log(1 + sigma_a**2 / mean_b sigma_b**2)``. The chosen action minimizes
+    ``regret_a**2 / gain_a``. Normalizing sigma by its mean over the actions makes the rule
+    independent of the scale of the values, and an action is only explored if what it teaches is
+    worth what it costs. This is the deterministic, homoscedastic form of Nikolov et al. without a
+    distributional model of the noise.
+
+    References:
+        Russo, Van Roy (2014). Learning to Optimize via Information-Directed Sampling.
+        Nikolov, Kirschner, Berkenkamp, Krause (2019). Information-Directed Exploration for Deep
+        Reinforcement Learning.
+
+    Args:
+        representation: Sample of action values, actions on the last non-sample axis.
+        lam: Width of the confidence intervals in units of sigma.
+        uncertainty: Which variance component to use, "epistemic" or "total".
+
+    Returns:
+        Index of the chosen action for every batch element.
+    """
+    msg = f"action_from_ids decider not supported for {type(representation).__name__}."
+    raise NotImplementedError(msg)
+
+
+@flexdispatch
+def action_from_thompson_ucb(
+    representation: Representation,
+    beta: float = 1.0,
+    member: int | None = None,
+    rng: np.random.Generator | None = None,
+    uncertainty: UncertaintyKind = "epistemic",
+) -> object:
+    """Follow one member, plus a UCB bonus: argmax of ``value_member + beta * sigma``.
+
+    Mixes the consistent exploration of Thompson sampling (the same member for a whole episode)
+    with the directed bonus of UCB. ``beta = 0`` gives :func:`action_from_thompson`.
+
+    Args:
+        representation: Sample of action values, actions on the last non-sample axis.
+        beta: Weight of the uncertainty bonus.
+        member: Index of the member to follow. If None, one is drawn uniformly with ``rng``.
+        rng: Random generator used when ``member`` is None.
+        uncertainty: Which variance component to use, "epistemic" or "total".
+
+    Returns:
+        Index of the chosen action for every batch element.
+    """
+    msg = f"action_from_thompson_ucb decider not supported for {type(representation).__name__}."
+    raise NotImplementedError(msg)
+
+
+IDS_EPS = 1e-12  # keeps the information gain positive where sigma is 0
+
+
 def check_unweighted(sample: object) -> None:
     """Reject weighted samples.
 

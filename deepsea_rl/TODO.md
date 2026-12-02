@@ -93,6 +93,23 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Abgeschlossen 02.12. als negatives Ergebnis: Einstellung `ucb_scale` (`sigma`, `gap`) eingebaut; im
   Vorlauf (Deep Sea 10×10, CartPole, UCB ohne ε-Phase) passt kein β für beide. Die ε-Phase bleibt
   der robuste Weg. Protokoll: `docs/versuche/2026-12-02_beta_normalisieren.md`.*
+- [x] **T29** Kombinationen mit anderen RL-Verfahren messen: pessimistisches Target, εz-greedy, IDS,
+  Thompson + UCB, Dueling, Prioritized Replay, NoisyNets auf der Testreihe (`sh run_kombinationen.sh`);
+  PPO mit Weltmodell-Bonus und SAC mit Optimistic Actor-Critic (`python sb3_vergleich.py`). → I41 bis I46
+  *Testreihe gemessen 03.12.: sechs von acht Kombinationen schaden nirgends; vorn Dueling,
+  εz-greedy, Thompson + UCB nach der ε-Phase und Prioritized Replay mit σ (IQM 0.46 bis 0.52 gegen
+  0.39, Intervalle überlappen). Pessimistisches Target (α = 0.5) und IDS ohne ε-Phase schaden.
+  Protokoll: `docs/versuche/2026-12-03_kombinationen.md`. SB3 gemessen 03.12.: PPO + Weltmodell-Bonus
+  löst Deep Sea 10×10 in 5/5 statt 1/5, OAC findet auf MountainCarContinuous in 4/5 statt 0/5 das Ziel.
+  Protokoll: `docs/versuche/2026-12-03_sb3.md`. Weiter in T30 bis T33.*
+- [ ] **T30** Bestätigung mit 10 Seeds überall: Dueling, εz-greedy, Thompson + UCB, Prioritized Replay,
+  10 % ε-Phase, DQN (`sh run_nacht.sh`, Teil A). → T29, T15
+- [ ] **T31** Bausteine zusammen: Dueling + Prioritized Replay + Thompson + UCB, dazu εz-greedy und
+  10 % ε-Phase (`run_nacht.sh`, Teil B). → I44, I46
+- [ ] **T32** Feineinstellung: pessimistisches Target α = 0.1, 0.2; εz-greedy μ = 1.5; IDS λ = 0.03, 0.3
+  (`run_nacht.sh`, Teil C). → I41 bis I43
+- [ ] **T33** SB3 nachschärfen: Deep Sea und MountainCarContinuous mit 10 Seeds, OAC mit 5 Critics,
+  Weltmodell-Bonus mit β 0.5 und 1 ohne Abfall auf MountainCar. → I45
 
 ## Bis Anfang Januar
 
@@ -120,6 +137,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 
 - [ ] **T15** Ablationen: β, `switch_frac`, K, `mask_prob`, `prior_scale`, gemeinsames Target statt
   eines pro Mitglied. → I6
+  *`switch_frac` gemessen 02.12. (mit `eps_decay_frac` gemeinsam): 10, 20, 30, 50 % schaden nirgends,
+  10 % liegt vorn (IQM 0.47 gegen 0.39), nicht gesichert. Nächstes: 10 % gegen 30 % mit 10 Seeds,
+  dann adaptiv umschalten (I15). Protokoll: `docs/versuche/2026-12-02_laenge_epsilon_phase.md`.*
 - [ ] **T16** Gleiches Tuning für alle Varianten, z. B. 20 Optuna-Versuche je Variante. → I7
 - [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8

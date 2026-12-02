@@ -415,3 +415,92 @@ def test_default_ucb_keeps_no_running_means():
     agent = UncertaintyDQN(**deepsea(), explore="ucb", config=TINY)
     agent.learn()
     assert agent.sigma_running is None and agent.gap_running is None
+
+
+# ---------------------------------------------------------------- Kombinationen mit anderen RL-Verfahren
+def _cfg(**kw):
+    return AgentConfig(total_steps=200, eval_points=1, eval_episodes=1, hidden=16, **kw)
+
+
+@pytest.mark.parametrize("directed", ["ids", "thompson_ucb"])
+@pytest.mark.parametrize("explore", ["ucb", "switch"])
+def test_directed_rules_train(directed, explore):
+    r = UncertaintyDQN(**deepsea(), explore=explore, config=_cfg(directed=directed)).learn()
+    assert len(r.episode_returns) == 20 and np.isfinite(r.eval_returns[-1])
+
+
+def test_directed_rule_checks():
+    with pytest.raises(ValueError, match="directed"):
+        UncertaintyDQN(**deepsea(), config=_cfg(directed="quatsch"))
+    with pytest.raises(ValueError, match="thompson_ucb"):
+        UncertaintyDQN(**deepsea(), uncertainty="dropout", prior_scale=0.0, config=_cfg(directed="thompson_ucb", mc_samples=4))
+
+
+def test_eps_z_greedy_repeats_random_actions():
+    cfg = _cfg(eps_repeat_mu=1.5, eps_start=1.0, eps_end=1.0)  # immer zufällig, lange Wiederholungen
+    agent = UncertaintyDQN(gym.make("CartPole-v1"), explore="eps", config=cfg, num_members=1)
+    obs = agent.env.reset(0)
+    actions = [agent._act(obs, step=1, member=0)[0] for _ in range(300)]
+    runs = 1 + sum(a != b for a, b in zip(actions, actions[1:]))
+    assert runs < 100  # ohne Wiederholung wären es etwa 150 Wechsel
+    with pytest.raises(ValueError, match="eps_repeat_mu"):
+        UncertaintyDQN(**deepsea(), config=_cfg(eps_repeat_mu=0.5))
+
+
+def test_target_pessimism_lowers_the_target():
+    torch.manual_seed(0)
+    agent = UncertaintyDQN(**deepsea(), config=_cfg())
+    agent.learn()
+    batch = tuple(t for t in agent.buffer.sample(32, np.random.default_rng(0)))
+    plain = agent.model.loss(batch, agent.target, agent.cfg)
+    cautious = agent.model.loss(batch, agent.target, _cfg(target_pessimism=5.0))
+    assert not torch.isclose(plain, cautious)
+    with pytest.raises(ValueError, match="target_pessimism"):
+        UncertaintyDQN(**deepsea(), uncertainty="dropout", prior_scale=0.0, config=_cfg(target_pessimism=1.0, mc_samples=4))
+
+
+def test_dueling_network_and_its_ensemble():
+    from probly_rl.adapters.ensemble import DuelingHead, mlp
+
+    net = mlp(4, 8, 3, dueling=True)
+    assert isinstance(net, DuelingHead) and net(torch.rand(5, 4)).shape == (5, 3)
+    agent = UncertaintyDQN(**deepsea(), config=_cfg(dueling=True))
+    members = agent.model.q.members
+    assert isinstance(members[0].net, DuelingHead)
+    assert not torch.equal(members[0].net.value.weight, members[1].net.value.weight)  # eigene Gewichte
+    assert len(agent.learn().episode_returns) == 20
+    with pytest.raises(ValueError, match="dueling"):
+        UncertaintyDQN(**deepsea(), uncertainty="subensemble", config=_cfg(dueling=True), prior_scale=0.0)
+
+
+def test_noisy_layers_are_random_in_training_and_fixed_in_evaluation():
+    from probly_rl.adapters.ensemble import NoisyLinear
+
+    layer = NoisyLinear(4, 3)
+    x = torch.rand(2, 4)
+    assert not torch.equal(layer(x), layer(x))
+    layer.eval()
+    assert torch.equal(layer(x), layer(x))
+    cfg = _cfg(noisy=True, eps_start=0.0, eps_end=0.0)
+    agent = UncertaintyDQN(**deepsea(), explore="eps", config=cfg, num_members=1)
+    r = agent.learn()
+    assert len(r.episode_returns) == 20 and agent.model.q.members.training  # nach der Bewertung wieder an
+
+
+def test_prioritized_replay_samples_by_priority_and_trains():
+    from probly_rl.replay import PrioritizedReplayBuffer
+
+    buf = PrioritizedReplayBuffer(10, 2, 1, alpha=1.0)
+    for i in range(10):
+        buf.add(np.zeros(2), 0, float(i), np.zeros(2), 0.0, np.ones(1))
+    buf.update_priorities(np.arange(10), np.array([0.0] * 9 + [100.0]))
+    batch, idx, w = buf.sample_prioritized(200, np.random.default_rng(0), beta=1.0)
+    assert (idx == 9).mean() > 0.95 and w.max() == 1.0
+    buf.update_priorities(np.arange(10), np.array([1.0] * 9 + [9.0]))  # Hälfte der Masse auf Index 9
+    _, idx, w = buf.sample_prioritized(400, np.random.default_rng(0), beta=1.0)
+    assert 0.4 < (idx == 9).mean() < 0.6
+    assert w[idx == 9].max() < w[idx != 9].min()  # oft gezogene Übergänge zählen weniger
+    agent = UncertaintyDQN(**deepsea(), config=_cfg(per_alpha=0.6))
+    assert isinstance(agent.buffer, PrioritizedReplayBuffer)
+    agent.learn()
+    assert agent.buffer.max_priority > 1.0 or agent.buffer.priority[: agent.buffer.size].min() < 1.0

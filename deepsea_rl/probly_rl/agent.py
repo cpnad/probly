@@ -36,20 +36,33 @@ from probly.representation.sample.torch import TorchSample
 from probly_rl.adapters import ADAPTERS, UncertaintyAdapter, sigma_of
 from probly_rl.config import AgentConfig, RunResult
 from probly_rl.env import Env, as_env
-from probly_rl.replay import ReplayBuffer
+from probly_rl.replay import PrioritizedReplayBuffer, ReplayBuffer
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 try:  # once the action deciders are part of probly, use them from there
-    from probly.decider import action_from_mean, action_from_thompson, action_from_ucb  # ty: ignore
+    from probly.decider import (  # ty: ignore
+        action_from_ids,
+        action_from_mean,
+        action_from_thompson,
+        action_from_thompson_ucb,
+        action_from_ucb,
+    )
 except ImportError:
-    from probly_contrib.decider_action import action_from_mean, action_from_thompson, action_from_ucb
+    from probly_contrib.decider_action import (
+        action_from_ids,
+        action_from_mean,
+        action_from_thompson,
+        action_from_thompson_ucb,
+        action_from_ucb,
+    )
 
 ExploreRule = Callable[[TorchSample], Any]
 NetSpec = nn.Module | Callable[[int, int], nn.Module]
 EXPLORE_MODES = ("eps", "ucb", "switch", "thompson")
 UCB_SCALES = ("none", "sigma", "gap")
+DIRECTED_RULES = ("ucb", "ids", "thompson_ucb")
 CHECKPOINT_FORMAT = 1
 
 
@@ -162,15 +175,30 @@ class UncertaintyDQN:
         if self.cfg.ucb_scale not in UCB_SCALES:
             msg = f"ucb_scale must be one of {UCB_SCALES}, got {self.cfg.ucb_scale!r}."
             raise ValueError(msg)
+        if self.cfg.directed not in DIRECTED_RULES:
+            msg = f"directed must be one of {DIRECTED_RULES}, got {self.cfg.directed!r}."
+            raise ValueError(msg)
+        if self.cfg.directed == "thompson_ucb" and not self.model.consistent_members:
+            msg = f"directed='thompson_ucb' follows one member per episode; {type(self.model).__name__} cannot."
+            raise ValueError(msg)
+        if self.cfg.eps_repeat_mu != 0 and self.cfg.eps_repeat_mu <= 1:
+            msg = f"eps_repeat_mu must be 0 (off) or larger than 1, got {self.cfg.eps_repeat_mu}."
+            raise ValueError(msg)
+        if (self.cfg.target_pessimism > 0 or self.cfg.per_alpha > 0) and not self.model.supports_target_bonus:
+            msg = (f"target_pessimism and per_alpha need an ensemble; {type(self.model).__name__} does not "
+                   "support them. Use the ensemble or subensemble adapter.")
+            raise ValueError(msg)
         if not 0.0 <= self.cfg.n_step_frac <= 1.0:
             msg = f"n_step_frac must lie in [0, 1], got {self.cfg.n_step_frac}."
             raise ValueError(msg)
         self.model.to(self.device)
         self.target = self.model.copy()
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.cfg.lr)
-        self.buffer = ReplayBuffer(
-            min(self.cfg.buffer_size, self.cfg.total_steps), self.env.obs_dim, self.model.mask_dim
-        )
+        capacity = min(self.cfg.buffer_size, self.cfg.total_steps)
+        if self.cfg.per_alpha > 0:
+            self.buffer = PrioritizedReplayBuffer(capacity, self.env.obs_dim, self.model.mask_dim, self.cfg.per_alpha)
+        else:
+            self.buffer = ReplayBuffer(capacity, self.env.obs_dim, self.model.mask_dim)
         self.switch_step = int(self.cfg.switch_frac * self.cfg.total_steps)
         self.n_step_end = int(self.cfg.n_step_frac * self.cfg.total_steps)  # one-step returns after this step
         self.steps_done = 0
@@ -178,6 +206,7 @@ class UncertaintyDQN:
         self._episode: dict[str, Any] | None = None  # state of the running episode between learn() calls
         self.sigma_running: float | None = None  # ucb_scale: running mean of sigma over visited states
         self.gap_running: float | None = None  # ucb_scale="gap": running mean of the gap best - second best
+        self._repeat_left, self._repeat_action = 0, 0  # eps_repeat_mu: random action still to be repeated
 
     # ------------------------------------------------------------------ acting
     def _tensor(self, obs: np.ndarray) -> torch.Tensor:
@@ -215,6 +244,10 @@ class UncertaintyDQN:
                     self._update_running(sample)
                     if mode == "ucb":
                         return self._scaled_ucb(sample), sig
+                if mode == "ucb" and self.cfg.directed == "ids":
+                    return int(action_from_ids(sample, lam=self.cfg.ids_lambda)[0]), sig
+                if mode == "ucb" and self.cfg.directed == "thompson_ucb":
+                    return int(action_from_thompson_ucb(sample, beta=self.cfg.beta, member=member)[0]), sig
                 if mode == "ucb":
                     return int(action_from_ucb(sample, beta=self.cfg.beta)[0]), sig
                 if mode == "thompson":
@@ -222,8 +255,15 @@ class UncertaintyDQN:
                 greedy = int(action_from_mean(sample)[0])
             else:  # a single network has no sigma: always epsilon-greedy
                 greedy, sig = self.model.greedy_action(x), float("nan")
+            if self._repeat_left > 0:  # epsilon-z-greedy: keep repeating the random action
+                self._repeat_left -= 1
+                return self._repeat_action, sig
             if self.rng.random() < self.epsilon(step):
-                return int(self.rng.integers(self.env.n_actions)), sig
+                action = int(self.rng.integers(self.env.n_actions))
+                if self.cfg.eps_repeat_mu > 0:  # Dabney et al. (2021): duration n ~ Zipf(mu)
+                    self._repeat_left = int(min(self.rng.zipf(self.cfg.eps_repeat_mu), 100_000)) - 1
+                    self._repeat_action = action
+                return action, sig
             return greedy, sig
 
     def _update_running(self, sample: TorchSample) -> None:
@@ -266,8 +306,17 @@ class UncertaintyDQN:
         return cfg.target_bonus * (1.0 - frac)
 
     def _train_step(self) -> None:
-        batch = tuple(t.to(self.device) for t in self.buffer.sample(self.cfg.batch_size, self.rng))
-        loss = self.model.loss(batch, self.target, self.cfg, bonus=self.bonus_now())
+        cfg = self.cfg
+        if isinstance(self.buffer, PrioritizedReplayBuffer):
+            frac = min(1.0, self.steps_done / max(1, cfg.total_steps))
+            beta = cfg.per_beta + frac * (1.0 - cfg.per_beta)  # importance sampling: rises to 1
+            raw, idx, w = self.buffer.sample_prioritized(cfg.batch_size, self.rng, beta)
+            batch = tuple(t.to(self.device) for t in raw)
+            loss = self.model.loss(batch, self.target, cfg, bonus=self.bonus_now(), weights=w.to(self.device))
+            self.buffer.update_priorities(idx, self.model.last_priority)
+        else:
+            batch = tuple(t.to(self.device) for t in self.buffer.sample(cfg.batch_size, self.rng))
+            loss = self.model.loss(batch, self.target, cfg, bonus=self.bonus_now())
         self.optimizer.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.grad_clip)
@@ -276,6 +325,7 @@ class UncertaintyDQN:
     def evaluate(self) -> float:
         """Mean greedy return over ``eval_episodes`` episodes of the evaluation environment."""
         returns = []
+        self.model.train(False)  # noisy layers: evaluate with the mean weights
         for i in range(self.cfg.eval_episodes):
             obs, total = self.eval_env.reset(10_000 + i), 0.0
             for _ in range(self.eval_env.max_episode_steps):
@@ -286,6 +336,7 @@ class UncertaintyDQN:
                 if term or trunc:
                     break
             returns.append(total)
+        self.model.train(True)
         return float(np.mean(returns))
 
     def _start_episodes(self) -> dict[str, Any]:
@@ -360,6 +411,7 @@ class UncertaintyDQN:
                 ep["episode"] += 1
                 ep["obs"] = env.reset(ep["base"] + ep["episode"])
                 ep["member"] = int(rng.integers(k))  # Thompson: new member per episode
+                self._repeat_left = 0  # epsilon-z-greedy: a repeat ends with the episode
                 ep["return"] = 0.0
 
             if step % eval_every == 0 or step == last:

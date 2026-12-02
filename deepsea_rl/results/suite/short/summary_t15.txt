@@ -1,0 +1,26 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                               deepsea15     mountaincar         acrobot        cartpole     lunarlander  glucose-adoles
+ens_switch_prior                                       0.79 ± 0.40     0.13 ± 0.25     0.82 ± 0.41     0.31 ± 0.06     0.49 ± 0.02     0.05 ± 0.40 
+ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1    0.79 ± 0.40     0.28 ± 0.22     1.00 ± 0.04     0.33 ± 0.10     0.48 ± 0.05     0.13 ± 0.54 
+ens_switch_prior:switch_frac=0.2,eps_decay_frac=0.2    0.79 ± 0.40     0.00 ± 0.00     0.80 ± 0.40     0.37 ± 0.10     0.47 ± 0.07     0.13 ± 0.58 
+ens_switch_prior:switch_frac=0.5,eps_decay_frac=0.5    0.79 ± 0.40     0.10 ± 0.18     0.82 ± 0.25     0.37 ± 0.09     0.50 ± 0.03    -0.03 ± 0.41 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                          IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior                                         0.39     [0.30, 0.46]       0.34     40
+ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1      0.47     [0.38, 0.55]       0.34     40
+ens_switch_prior:switch_frac=0.2,eps_decay_frac=0.2      0.40     [0.32, 0.46]       0.34     40
+ens_switch_prior:switch_frac=0.5,eps_decay_frac=0.5      0.41     [0.33, 0.46]       0.33     40
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
+ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1 ja   (gesichert besser in 0 von 6)
+ens_switch_prior:switch_frac=0.2,eps_decay_frac=0.2 ja; Verdacht: mountaincar -0.13 (p = 0.21)   (gesichert besser in 0 von 6)
+ens_switch_prior:switch_frac=0.5,eps_decay_frac=0.5 ja   (gesichert besser in 0 von 6)
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  mountaincar             -200.0 / -110.0  nie oben / Gymnasium-Schwelle „gelöst“
+  acrobot                 -500.0 / -100.0  nie oben / Gymnasium-Schwelle „gelöst“
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  lunarlander             -200.0 / 200.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  glucose-adolescent1      437.6 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko

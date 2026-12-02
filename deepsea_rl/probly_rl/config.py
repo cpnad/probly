@@ -20,6 +20,15 @@ class AgentConfig:
     ucb_scale: str = "none"  # UCB bonus: "none" beta*sigma, "sigma" beta*s, "gap" beta*gap*s, s = min(sigma/mean, clip)
     ucb_scale_clip: float = 3.0  # upper bound of sigma relative to its running mean
     ucb_scale_momentum: float = 0.001  # weight of the newest state in the running means (about 1/steps)
+    directed: str = "ucb"  # rule of explore="ucb" and after the switch: "ucb", "ids" or "thompson_ucb"
+    ids_lambda: float = 0.1  # directed="ids": width of the confidence intervals in units of sigma
+    eps_repeat_mu: float = 0.0  # epsilon-z-greedy: repeat a random action for n ~ Zipf(mu) steps, 0 = off
+    target_pessimism: float = 0.0  # alpha: learning target r + gamma * (Q(s') - alpha * sigma(s')), 0 = off
+    dueling: bool = False  # default network: separate value and advantage streams
+    noisy: bool = False  # default network: noisy linear layers (NoisyNets), noise is off during evaluation
+    per_alpha: float = 0.0  # prioritized replay: priority**alpha, 0 = uniform replay
+    per_sigma: float = 1.0  # prioritized replay: priority = |TD error| + per_sigma * sigma(s, a)
+    per_beta: float = 0.4  # prioritized replay: importance-sampling exponent, rises linearly to 1
     prior_scale: float = 3.0  # ensemble: weight of the fixed random prior network, 0 = off
     switch_frac: float = 0.3  # explore="switch": fraction of the budget with epsilon-greedy
     eps_start: float = 1.0

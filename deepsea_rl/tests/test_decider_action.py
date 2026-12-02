@@ -9,7 +9,14 @@ except ImportError:  # probly 0.9.1
     from probly.representation.sample.array import ArraySample
 from probly.representation.sample.torch import TorchSample
 
-from probly_contrib.decider_action import action_from_lcb, action_from_mean, action_from_thompson, action_from_ucb
+from probly_contrib.decider_action import (
+    action_from_ids,
+    action_from_lcb,
+    action_from_mean,
+    action_from_thompson,
+    action_from_thompson_ucb,
+    action_from_ucb,
+)
 
 # (batch=2, actions=3, K=4). Zeile 0: Aktion 0 sicher gut, Aktion 2 unsicher mit kleinerem Mittel.
 # Zeile 1: alle Mitglieder einig, Aktion 1 ist die beste.
@@ -94,3 +101,27 @@ def test_weighted_samples_are_refused():
 def test_unsupported_representation_raises():
     with pytest.raises(NotImplementedError):
         action_from_ucb(object())
+
+
+# ---------------------------------------------------------------- IDS und Thompson + UCB
+@pytest.mark.parametrize("sample", samples(), ids=["numpy", "torch"])
+def test_ids_explores_only_when_the_information_is_worth_the_regret(sample):
+    # Zeile 0: Aktion 0 sicher (Mittel 1, sigma 0), Aktion 2 unsicher (Mittel 0.7, sigma 1.11).
+    # lam = 0.1: Aktion 0 hat Regret 0, also gierig. lam = 1: Aktion 2 lohnt sich (4.92 / log 4 = 3.5,
+    # Aktion 0 hat Regret 0.81 ohne Informationsgewinn). Zeile 1: alle einig, Aktion 1.
+    assert as_list(action_from_ids(sample, lam=0.1)) == [0, 1]
+    assert as_list(action_from_ids(sample, lam=1.0)) == [2, 1]
+
+
+def test_ids_does_not_depend_on_the_scale_of_the_values():
+    for factor in (0.01, 1.0, 100.0):
+        scaled = TorchSample(torch.from_numpy(Q * factor), sample_dim=-1)
+        assert action_from_ids(scaled, lam=1.0).tolist() == [2, 1]
+
+
+@pytest.mark.parametrize("sample", samples(), ids=["numpy", "torch"])
+def test_thompson_ucb_adds_the_bonus_to_one_member(sample):
+    # Mitglied 1, Zeile 0: Werte 1, 0, -0.4; mit beta = 2 bekommt Aktion 2 den Bonus 2.2
+    assert as_list(action_from_thompson_ucb(sample, beta=0.0, member=1)) == [0, 1]
+    assert as_list(action_from_thompson_ucb(sample, beta=2.0, member=1)) == [2, 1]
+    assert as_list(action_from_thompson_ucb(sample, beta=0.0, member=0)) == as_list(action_from_thompson(sample, member=0))

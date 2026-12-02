@@ -78,6 +78,9 @@ class UncertaintyAdapter(ABC):
     def to(self, device: torch.device | str) -> Self:
         """Move the model to ``device`` and return self."""
 
+    def train(self, mode: bool = True) -> None:  # noqa: B027  (optional hook, default: nothing to switch)
+        """Training mode on or off; the agent turns it off for greedy evaluation."""
+
     def load_from(self, other: Self) -> None:
         """Copy the weights of ``other`` into this adapter (target update)."""
         self.load_state_dict(other.state_dict())
