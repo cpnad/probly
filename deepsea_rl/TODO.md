@@ -9,8 +9,13 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   Andockstellen (Aktionswahl, Belohnung, Sicherheit), je Teilprojekt ein Beispiel (JaxAtari, Glukose,
   Roboter, Curling, LunarLander). Vorher bei allen fragen: Aktionen diskret oder stufenlos? Welcher
   RL-Algorithmus? Umgebung Gymnasium-kompatibel? Am 21.12. das Endziel gemeinsam festlegen. → I26
+  *Stand 03.12.: Entwurf mit sechs Folien (https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3, privat, zum Teilen freigeben): Titel, Endziel mit
+  echtem `probly_rl`-Code, Belege, Testreihe, Aussagekraft (T5), Fragen an die Teilprojekte. Die Fragen
+  sind noch nicht gestellt; die Zeilen für LunarLander, JaxAtari, Roboter und Curling sind Annahmen.*
 - [ ] **T2** Mit dem Team klären, ob `probly_rl` einen eigenen Ordner auf oberster Ebene bekommt,
   damit alle Teilprojekte es gleich importieren. → I25
+  *Stand 03.12.: Vorschlag in [`docs/ablage_probly_rl.md`](docs/ablage_probly_rl.md): eigenes Paket
+  `probly_rl/` oben im Fork. Geprüft: `probly_rl` läuft ohne den Rest von `deepsea_rl`. Entscheidung im Team.*
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
   *Gemessen 02.12.: 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt beim
@@ -36,6 +41,7 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   ```
 - [ ] **T5** Den Satz zur Aussagekraft auf eine Folie: 30 Seeds reichen auf 15×15 nicht für einen
   signifikanten Unterschied, etwa 200 bis 250 wären nötig. → I1
+  *Stand 03.12.: im Folien-Entwurf (T1), Folie „Wie belastbar?“.*
 - [ ] **T6** Issue-Entwurf `docs/probly_beitrag/issue_weighted_variance.md` mit den Betreuenden
   besprechen, auf dem aktuellen upstream-`main` nachprüfen, dann einreichen. → I30
 - [ ] **T7** Explorations-Bonus auf die Belohnung nicht neu bauen, sondern mit dem Wrapper aus dem
@@ -170,6 +176,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 
 - [ ] **T8** Deciders als PR an probly: nach `probly/decider/action/` verschieben, Backends über
   `delayed_register` laden, Tests nach Backend aufteilen, Eintrag in `CHANGELOG.md`, vorher Issue. → I31
+  *Stand 03.12.: umgesetzt im lokalen Branch `decider-action` (auf `main`, nicht gepusht): `probly.decider.action`,
+  NumPy direkt, torch über `delayed_register`, Tests in `tests/probly/decider/action/`, Literatur, CHANGELOG.
+  Pre-commit grün, ganze Testsuite besteht. Issue- und PR-Text: [`docs/probly_beitrag/pr_decider_action.md`](docs/probly_beitrag/pr_decider_action.md).
+  Offen: mit den Betreuenden klären, an welches Repo; dann Issue, dann PR.*
 - [ ] **T9** `mapping_seed` von Deep Sea als Einstellung herausführen und 5 Karten × 30 Seeds rechnen. → I4
 - [ ] **T10** 15×15 mit größerem Budget: Holt Bootstrapped DQN + Prior auf? → I2
   ```sh

@@ -28,16 +28,19 @@ flowchart LR
     B --> E["Baustein 3: Sicherheit<br/>Fallback, vorsichtig handeln<br/>(jeder Algorithmus)"]
 ```
 
-So könnte das für Nutzerinnen und Nutzer aussehen (Pseudocode):
+So sieht das für Nutzerinnen und Nutzer aus (Stand 03.12. mit den echten Namen aus `probly_rl`, so auf
+der Folie für den 21.12.):
 
 ```python
-model = probly_rl.uncertain(net, method="ensemble")             # Baustein 0
+from probly_rl import UncertaintyDQN
+from probly_rl.sb3 import WorldModelBonus
 
-agent = probly_rl.UncertaintyDQN(env, uncertainty="ensemble", explore="ucb")   # Baustein 1
+# Baustein 0: UncertaintyDQN nimmt "ensemble", "dropout" oder "subensemble";
+# WorldModelBonus nutzt ein probly-Ensemble als Weltmodell
+agent = UncertaintyDQN(env, uncertainty="ensemble", explore="switch")   # Baustein 1
 
-env = probly_rl.ExplorationBonus(env, model, beta=0.1)           # Baustein 2
-env = probly_rl.SafetyFallback(env, model, controller=regler)    # Baustein 3
-agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus bleibt unverändert
+env = WorldModelBonus(env, beta=0.05, fallback=regler)   # Baustein 2 (Bonus) und 3 (Fallback)
+agent = PPO("MlpPolicy", env).learn(500_000)              # Algorithmus bleibt unverändert
 ```
 
 **Wo der Branch `deepsea` steht (03.12.):** Baustein 1 ist als Blueprint `probly_rl` fertig, Baustein 0

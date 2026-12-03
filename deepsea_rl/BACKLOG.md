@@ -1,7 +1,7 @@
 # Backlog
 
 Was sich geändert hat, was getestet wurde, was herauskam und was daraus als Nächstes folgt.
-Stand: **03.12., 15:30** (letzter Test T7).
+Stand: **03.12., 19:00** (letzter Test T7).
 
 Die anderen Listen bleiben, wofür sie da sind: [`TODO.md`](TODO.md) hat alle Aufgaben nach Termin,
 [`IDEEN.md`](IDEEN.md) alle Ideen nach Thema, [`UEBERSICHT.md`](UEBERSICHT.md) ordnet die Ideen den
@@ -59,10 +59,10 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.14 gesichert über 40 Seeds, auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). | T1, T5 |
+| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.14 gesichert über 40 Seeds, auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). **Entwurf steht** ([6 Folien](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)); Fragen an die Teilprojekte noch stellen. | T1, T5 |
 | 2 | Mit dem Team `simglucose` abstimmen | `WorldModelBonus` deckt jetzt Bonus und Fallback ihres Wrappers ab (T7). Zu klären: Ihr Regler liefert eine Insulinrate, der Fallback erwartet eine Aktion; behalten sie die Gauß-Ausgabe mit aleatorisch und epistemisch getrennt? | T7, I37 |
-| 3 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. | T8, I31 |
-| 4 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. | T2 |
+| 3 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. **Branch `decider-action` fertig, nicht gepusht** ([Issue und PR](docs/probly_beitrag/pr_decider_action.md)); Ziel-Repo klären. | T8, I31 |
+| 4 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. **Vorschlag steht** ([Ablage](docs/ablage_probly_rl.md)): eigenes Paket oben im Fork; Team entscheidet. | T2 |
 
 ### Bis zur Abgabe im Februar
 
@@ -93,6 +93,16 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 ## Verlauf
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
+
+### 03.12., Abend (16:00 bis 19:00)
+
+**Änderungen**
+
+| Zeit | Änderung | Beleg |
+|---|---|---|
+| 18:30 | Aktions-Decider für probly: Branch `decider-action` auf `main` mit `probly.decider.action` (NumPy, torch über `delayed_register`), Tests nach Backend, Literatur, CHANGELOG; Pre-commit grün, ganze Testsuite besteht (5472). Nicht gepusht. Issue- und PR-Text in `docs/probly_beitrag/pr_decider_action.md` (T8) | `2300f11` (Branch `decider-action`) |
+| 18:40 | Vorschlag zur Ablage von `probly_rl` (`docs/ablage_probly_rl.md`); geprüft, dass `probly_rl` ohne den Rest von `deepsea_rl` läuft (T2) | dieser Commit |
+| 19:00 | Folien-Entwurf für den 21.12.: Endziel, Belege, Testreihe, Aussagekraft, Fragen an die Teilprojekte ([Artefakt](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)) (T1, T5) | – |
 
 ### 03.12., Nachmittag (14:00 bis 15:30)
 
