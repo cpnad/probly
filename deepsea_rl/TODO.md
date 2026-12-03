@@ -102,14 +102,22 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   Protokoll: `docs/versuche/2026-12-03_kombinationen.md`. SB3 gemessen 03.12.: PPO + Weltmodell-Bonus
   löst Deep Sea 10×10 in 5/5 statt 1/5, OAC findet auf MountainCarContinuous in 4/5 statt 0/5 das Ziel.
   Protokoll: `docs/versuche/2026-12-03_sb3.md`. Weiter in T30 bis T33.*
-- [ ] **T30** Bestätigung mit 10 Seeds überall: Dueling, εz-greedy, Thompson + UCB, Prioritized Replay,
+- [x] **T30** Bestätigung mit 10 Seeds überall: Dueling, εz-greedy, Thompson + UCB, Prioritized Replay,
   10 % ε-Phase, DQN (`sh run_nacht.sh`, Teil A). → T29, T15
-- [ ] **T31** Bausteine zusammen: Dueling + Prioritized Replay + Thompson + UCB, dazu εz-greedy und
+  *Gemessen 03.12.: alle fünf schaden nirgends, IQM 0.52 bis 0.56 gegen 0.43 (Intervalle überlappen);
+  gesichert εz-greedy und 10 % ε-Phase auf MountainCar. Protokoll: `docs/versuche/2026-12-03_bestaetigung.md`.*
+- [x] **T31** Bausteine zusammen: Dueling + Prioritized Replay + Thompson + UCB, dazu εz-greedy und
   10 % ε-Phase (`run_nacht.sh`, Teil B). → I44, I46
+  *Gemessen 03.12.: ohne εz-greedy kein Gewinn; D + P + T + εz-greedy ist die beste Einstellung bisher
+  (IQM 0.60 gegen 0.43, schadet nirgends). Protokoll: `docs/versuche/2026-12-03_bausteine_zusammen.md`.*
 - [ ] **T32** Feineinstellung: pessimistisches Target α = 0.1, 0.2; εz-greedy μ = 1.5; IDS λ = 0.03, 0.3
   (`run_nacht.sh`, Teil C). → I41 bis I43
 - [ ] **T33** SB3 nachschärfen: Deep Sea und MountainCarContinuous mit 10 Seeds, OAC mit 5 Critics,
   Weltmodell-Bonus mit β 0.5 und 1 ohne Abfall auf MountainCar. → I45
+- [ ] **T34** Ablation der besten Einstellung (ohne Prioritized Replay) und dieselben Bausteine auf DQN
+  ohne probly (`sh run_morgen.sh`). → T31
+- [ ] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
+- [ ] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
 
 ## Bis Anfang Januar
 

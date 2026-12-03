@@ -11,6 +11,10 @@ Beispiele:
     python sb3_vergleich.py                         # alles, Seeds 0 bis 4
     python sb3_vergleich.py --runs ppo ppo_bonus --envs deepsea10 --seeds 0 1
     python sb3_vergleich.py --report-only
+    python sb3_vergleich.py --envs mountaincar_cont --runs sac oac oac5 --seeds $(seq 0 9)
+
+Weitere Varianten (nur mit --runs): ppo_bonus_b05 und ppo_bonus_b1 (β 0.5 bzw. 1, ohne Abfall),
+sac5 und oac5 (5 statt 2 Critics).
 """
 
 from __future__ import annotations
@@ -30,6 +34,17 @@ ENVS = {
     "mountaincar": (("ppo", "ppo_bonus"), 100_000, -110.0),
     "mountaincar_cont": (("sac", "oac"), 50_000, 90.0),
     "pendulum": (("sac", "oac"), 20_000, None),
+}
+#: Variante -> (Familie, Einstellungen); die Familie muss zur Umgebung passen
+ALGOS = {
+    "ppo": ("ppo", {}),
+    "ppo_bonus": ("ppo", {"beta": 0.05, "decay": True}),
+    "ppo_bonus_b05": ("ppo", {"beta": 0.5, "decay": False}),
+    "ppo_bonus_b1": ("ppo", {"beta": 1.0, "decay": False}),
+    "sac": ("sac", {}),
+    "oac": ("sac", {"oac": True}),
+    "sac5": ("sac", {"n_critics": 5}),
+    "oac5": ("sac", {"oac": True, "n_critics": 5}),
 }
 EVAL_POINTS, EVAL_EPISODES = 10, 3
 
@@ -61,22 +76,25 @@ def evaluate(model, env_name: str) -> float:  # noqa: ANN001
     return float(np.mean(returns))
 
 
-def run(env_name: str, algo: str, seed: int, path: str) -> str:
+def run(env_name: str, algo: str, seed: int, path: str, steps: int | None = None) -> str:
     import torch
     from stable_baselines3 import PPO, SAC
 
     from probly_rl.sb3 import OptimisticSAC, WorldModelBonus
 
     torch.set_num_threads(1)
-    steps = ENVS[env_name][1]
+    steps = steps or ENVS[env_name][1]
+    family, opts = ALGOS[algo]
     env = make(env_name)
-    if algo == "ppo_bonus":
-        env = WorldModelBonus(env, beta=0.05, warmup=1_000, decay_steps=steps // 2, seed=seed)
-    if algo.startswith("ppo"):
+    if "beta" in opts:
+        decay = steps // 2 if opts["decay"] else 0
+        env = WorldModelBonus(env, beta=opts["beta"], warmup=1_000, decay_steps=decay, seed=seed)
+    if family == "ppo":
         model = PPO("MlpPolicy", env, seed=seed, verbose=0)
     else:
-        cls = OptimisticSAC if algo == "oac" else SAC
-        model = cls("MlpPolicy", env, seed=seed, verbose=0, learning_starts=1_000)
+        cls = OptimisticSAC if opts.get("oac") else SAC
+        kwargs = {"policy_kwargs": {"n_critics": opts["n_critics"]}} if "n_critics" in opts else {}
+        model = cls("MlpPolicy", env, seed=seed, verbose=0, learning_starts=1_000, **kwargs)
     result = {"env": env_name, "variant": algo, "seed": seed, "total_steps": steps,
               "eval_steps": [], "eval_returns": [], "seconds": 0.0}
     start = time.perf_counter()
@@ -91,10 +109,12 @@ def run(env_name: str, algo: str, seed: int, path: str) -> str:
 
 
 def report(out: Path, envs: list[str], seeds: list[int]) -> str:
-    lines = ["Return ohne Zufall am Ende (Mittel ± Std.), gelöst, Mittel über die Kurve, Mann-Whitney gegen die Basis",
+    lines = ["Return ohne Zufall am Ende (Mittel ± Std.), gelöst am Ende (je in einer Auswertung), Mittel über die Kurve, Mann-Whitney gegen die Basis",
              ""]
     for env in envs:
-        algos, _, solved_at = ENVS[env]
+        defaults, _, solved_at = ENVS[env]
+        family = ALGOS[defaults[0]][0]
+        algos = [a for a in ALGOS if ALGOS[a][0] == family]  # Standard zuerst, dann die weiteren
         lines.append(env)
         base = None
         for algo in algos:
@@ -103,14 +123,15 @@ def report(out: Path, envs: list[str], seeds: list[int]) -> str:
                 continue
             end = np.array([r["eval_returns"][-1] for r in rs])
             curve = np.mean([np.mean(r["eval_returns"]) for r in rs])
-            solved = f"{(end > solved_at).sum()}/{len(rs)}" if solved_at is not None else "–"
+            ever = np.array([max(r["eval_returns"]) for r in rs])
+            solved = f"{(end > solved_at).sum()}/{len(rs)} (je {(ever > solved_at).sum()})" if solved_at is not None else "–"
             p = ""
             if base is None:
                 base = end
             elif np.ptp(np.concatenate([end, base])) > 0:
                 p = f"p = {mannwhitneyu(end, base, alternative='two-sided').pvalue:.2f}"
             secs = np.mean([r["seconds"] for r in rs])
-            lines.append(f"  {algo:10} {end.mean():9.1f} ± {end.std():<7.1f} gelöst {solved:>5}  Kurve {curve:9.1f}"
+            lines.append(f"  {algo:10} {end.mean():9.1f} ± {end.std():<7.1f} gelöst {solved:>11}  Kurve {curve:9.1f}"
                          f"  {secs:5.0f} s  {p}  je Seed: {np.round(end, 1).tolist()}")
         lines.append("")
     return "\n".join(lines)
@@ -119,23 +140,24 @@ def report(out: Path, envs: list[str], seeds: list[int]) -> str:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--envs", nargs="+", default=list(ENVS), choices=list(ENVS))
-    p.add_argument("--runs", nargs="+", default=None, help="nur diese Algorithmen")
+    p.add_argument("--runs", nargs="+", default=None, choices=list(ALGOS), help="nur diese Varianten")
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     p.add_argument("--out", type=Path, default=Path("results/sb3"))
     p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--steps", type=int, default=None, help="Schritte je Lauf statt des Standards (zum Ausprobieren)")
     p.add_argument("--report-only", action="store_true")
     args = p.parse_args()
     if not args.report_only:
         jobs = []
         for env in args.envs:
             (args.out / env).mkdir(parents=True, exist_ok=True)
-            for algo in ENVS[env][0]:
-                if args.runs and algo not in args.runs:
-                    continue
+            family = ALGOS[ENVS[env][0][0]][0]
+            algos = [a for a in args.runs if ALGOS[a][0] == family] if args.runs else ENVS[env][0]
+            for algo in algos:
                 for s in args.seeds:
                     path = args.out / env / f"{algo}_seed{s}.json"
                     if not path.exists():
-                        jobs.append((env, algo, s, str(path)))
+                        jobs.append((env, algo, s, str(path), args.steps))
         jobs.sort(key=lambda j: -ENVS[j[0]][1])
         print(f"{len(jobs)} Läufe offen -> {args.out}")
         start = time.perf_counter()
