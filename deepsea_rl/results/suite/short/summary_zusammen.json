@@ -398,7 +398,12 @@
           "deepsea15",
           "glucose-adolescent1"
         ],
-        "better": []
+        "better": [],
+        "iqm_diff": -0.009918963239581302,
+        "iqm_diff_interval": [
+          -0.13852978163663413,
+          0.11440771476163321
+        ]
       }
     },
     "ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0": {
@@ -598,6 +603,11 @@
         "suspect": [],
         "better": [
           "mountaincar"
+        ],
+        "iqm_diff": 0.1649634373216019,
+        "iqm_diff_interval": [
+          0.04295510349837074,
+          0.29190880870434044
         ]
       }
     },
@@ -796,7 +806,12 @@
         },
         "harms": [],
         "suspect": [],
-        "better": []
+        "better": [],
+        "iqm_diff": 0.14982471866160707,
+        "iqm_diff_interval": [
+          0.022188301683337325,
+          0.27696675087111244
+        ]
       }
     }
   }

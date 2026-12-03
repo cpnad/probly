@@ -73,6 +73,13 @@ Alle drei Einstellungen kosten etwa gleich viel Rechenzeit wie die Basis (260 s 
   Intervalle (0.52 gegen 0.52). Mit 10 Seeds ist das der deutlichste Abstand bisher, aber noch kein
   gesicherter.
 
+## Nachtrag: IQM-Differenz zur Basis
+
+Mit der IQM-Differenz zur Basis (95-%-Bootstrap-Intervall, siehe [Bestätigung](2026-12-03_bestaetigung.md)):
+D + P + T −0.01 [−0.14, +0.11]; **D + P + T + εz +0.16 [+0.04, +0.29]**; D + P + T + εz + 10 % ε-Phase
++0.15 [+0.02, +0.28]. Die beiden Einstellungen mit εz-greedy sind damit über alle Umgebungen zusammen
+gesichert besser als die Basis. Mit 20 Seeds bestätigt in [20 Seeds](2026-12-03_20seeds.md).
+
 ## Nächste Schritte
 
 | Frage | Versuch |

@@ -14,11 +14,11 @@ ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0              
 dqn                                                                                   0.24     [0.17, 0.33]       0.21     60
 dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                         0.31     [0.24, 0.40]       0.25     60
 
-Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
-ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0 ja   (gesichert besser in 1 von 6)
-ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0               ja   (gesichert besser in 1 von 6)
-dqn                                                                              nein: deepsea15 -0.69 (p = 0.017), mountaincar -0.11 (p = 0.039); Verdacht: acrobot -0.21 (p = 0.07), glucose-adolescent1 -0.11 (p = 0.85)   (gesichert besser in 0 von 6)
-dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                    nein: deepsea15 -0.79 (p = 0.007); Verdacht: acrobot -0.12 (p = 0.15)   (gesichert besser in 0 von 6)
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0 ja   (gesichert besser in 1 von 6; IQM +0.16 [+0.04, +0.29])
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0               ja   (gesichert besser in 1 von 6; IQM +0.17 [+0.06, +0.28])
+dqn                                                                              nein: deepsea15 -0.69 (p = 0.017), mountaincar -0.11 (p = 0.039); Verdacht: acrobot -0.21 (p = 0.07), glucose-adolescent1 -0.11 (p = 0.85)   (gesichert besser in 0 von 6; IQM -0.19 [-0.31, -0.06])
+dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                    nein: deepsea15 -0.79 (p = 0.007); Verdacht: acrobot -0.12 (p = 0.15)   (gesichert besser in 0 von 6; IQM -0.12 [-0.24, +0.01])
 
 Referenzen (unten / oben):
   deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel

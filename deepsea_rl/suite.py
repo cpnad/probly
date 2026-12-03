@@ -199,6 +199,16 @@ def iqm_interval(per_env: list[np.ndarray], reps: int = 2000, seed: int = 0) -> 
     return float(lo), float(hi)
 
 
+def iqm_diff_interval(a: list[np.ndarray], b: list[np.ndarray], reps: int = 2000,
+                      seed: int = 0) -> tuple[float, float, float]:
+    """IQM(a) - IQM(b) mit 95-%-Intervall; Seeds je Umgebung und Einstellung mit Zurücklegen gezogen."""
+    rng = np.random.default_rng(seed)
+    draws = [iqm(np.concatenate([rng.choice(s, len(s)) for s in a]))
+             - iqm(np.concatenate([rng.choice(s, len(s)) for s in b])) for _ in range(reps)]
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return iqm(np.concatenate(a)) - iqm(np.concatenate(b)), float(lo), float(hi)
+
+
 def collect(out: Path, setups: list[Setup], envs: list[str], seeds: list[int] | None) -> dict:
     """Rohwerte je Einstellung und Umgebung: Return am Ende und Mittel der Kurve, je Seed."""
     data: dict[str, dict[str, dict[str, list[float]]]] = {}
@@ -273,7 +283,8 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
     if basis.name in data:
         lines += ["", f"Schadet nirgends? Vergleich mit der Basis {basis.name}: schadet = normierter Mittelwert "
                       f"mehr als {harm} darunter und Mann-Whitney (einseitig) p < {alpha}; "
-                      f"Verdacht = nur der Abstand"]
+                      f"Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall"]
+        basis_ends = [normalize(np.array(data[basis.name][e]["end"]), refs[e]) for e in envs]
         for n in names:
             if n == basis.name:
                 continue
@@ -285,13 +296,17 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
                 f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.3f})" for e in harms)
             if suspect:
                 verdict += "; Verdacht: " + ", ".join(f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.2f})" for e in suspect)
-            lines.append(f"{n:<{width}} {verdict}   (gesichert besser in {len(better)} von {len(envs)})")
+            ends = [normalize(np.array(data[n][e]["end"]), refs[e]) for e in envs]
+            d, dlo, dhi = iqm_diff_interval(ends, basis_ends) if envs else (float("nan"),) * 3
+            lines.append(f"{n:<{width}} {verdict}   (gesichert besser in {len(better)} von {len(envs)}; "
+                         f"IQM {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}])")
             numbers["setups"][n]["vs_basis"] = {
                 "basis": basis.name, "harm": harm, "alpha": alpha,
                 "diff": {e: res[e][0] for e in envs},
                 "p_less": {e: res[e][1] for e in envs},
                 "p_greater": {e: res[e][2] for e in envs},
                 "harms": harms, "suspect": suspect, "better": better,
+                "iqm_diff": d, "iqm_diff_interval": [dlo, dhi],
             }
 
     lines += ["", "Referenzen (unten / oben):"]

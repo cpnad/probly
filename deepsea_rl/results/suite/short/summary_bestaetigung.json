@@ -397,6 +397,11 @@
         "suspect": [],
         "better": [
           "glucose-adolescent1"
+        ],
+        "iqm_diff": 0.12964196880591983,
+        "iqm_diff_interval": [
+          0.011937285780468295,
+          0.2509739056822415
         ]
       }
     },
@@ -598,6 +603,11 @@
         "better": [
           "mountaincar",
           "glucose-adolescent1"
+        ],
+        "iqm_diff": 0.10165601313201622,
+        "iqm_diff_interval": [
+          -0.021549339268745683,
+          0.21572375848549818
         ]
       }
     },
@@ -798,6 +808,11 @@
         "suspect": [],
         "better": [
           "glucose-adolescent1"
+        ],
+        "iqm_diff": 0.10212067475522701,
+        "iqm_diff_interval": [
+          -0.009218381902749855,
+          0.22590587670869455
         ]
       }
     },
@@ -996,7 +1011,12 @@
         },
         "harms": [],
         "suspect": [],
-        "better": []
+        "better": [],
+        "iqm_diff": 0.08906928343031628,
+        "iqm_diff_interval": [
+          -0.03226446003017084,
+          0.2147195083077948
+        ]
       }
     },
     "ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1": {
@@ -1196,6 +1216,11 @@
         "suspect": [],
         "better": [
           "mountaincar"
+        ],
+        "iqm_diff": 0.09353122216896737,
+        "iqm_diff_interval": [
+          -0.0407696172234673,
+          0.23277224937648028
         ]
       }
     },
@@ -1400,7 +1425,12 @@
           "acrobot",
           "glucose-adolescent1"
         ],
-        "better": []
+        "better": [],
+        "iqm_diff": -0.18964653988791627,
+        "iqm_diff_interval": [
+          -0.3076833649394521,
+          -0.05576380395641447
+        ]
       }
     }
   }

@@ -397,6 +397,11 @@
         "suspect": [],
         "better": [
           "mountaincar"
+        ],
+        "iqm_diff": 0.1649634373216019,
+        "iqm_diff_interval": [
+          0.04295510349837074,
+          0.29190880870434044
         ]
       }
     },
@@ -597,6 +602,11 @@
         "suspect": [],
         "better": [
           "glucose-adolescent1"
+        ],
+        "iqm_diff": 0.16747953034090113,
+        "iqm_diff_interval": [
+          0.05758367482491055,
+          0.28006844407120174
         ]
       }
     },
@@ -801,7 +811,12 @@
           "acrobot",
           "glucose-adolescent1"
         ],
-        "better": []
+        "better": [],
+        "iqm_diff": -0.18964653988791627,
+        "iqm_diff_interval": [
+          -0.3076833649394521,
+          -0.05576380395641447
+        ]
       }
     },
     "dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0": {
@@ -1003,7 +1018,12 @@
         "suspect": [
           "acrobot"
         ],
-        "better": []
+        "better": [],
+        "iqm_diff": -0.11883394856014684,
+        "iqm_diff_interval": [
+          -0.2422778624042089,
+          0.01055708415357427
+        ]
       }
     }
   }

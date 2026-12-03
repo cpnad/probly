@@ -71,6 +71,24 @@ Gehört zu: Todo T30 in [`TODO.md`](../../TODO.md).
 - **Deep Sea 10/10 gegen 8/10** ist für sich nicht gesichert (Fisher p = 0.47). Die Prüfung mit 30 Seeds
   steht noch aus.
 
+## Nachtrag: IQM-Differenz zur Basis
+
+`suite.py` gibt seit dem Morgen des 03.12. die IQM-Differenz zur Basis mit 95-%-Bootstrap-Intervall
+aus (Seeds je Umgebung und Einstellung neu gezogen). Das ist schärfer als der Vergleich zweier
+Intervalle, die sich überlappen:
+
+| Einstellung | IQM-Differenz | 95-%-Intervall |
+|---|---|---|
+| + Dueling | +0.13 | **[+0.01, +0.25]** |
+| + εz-greedy | +0.10 | [−0.02, +0.22] |
+| Thompson + UCB nach ε | +0.10 | [−0.01, +0.23] |
+| + Prioritized Replay | +0.09 | [−0.03, +0.21] |
+| 10 % ε-Phase | +0.09 | [−0.04, +0.23] |
+| *DQN* | −0.19 | [−0.31, −0.06] |
+
+Nur Dueling ist damit über alle Umgebungen zusammen knapp gesichert besser. Achtung: Der Test wurde
+nachträglich eingeführt, und es gibt mehrere Vergleiche.
+
 ## Nächste Schritte
 
 | Frage | Versuch |

@@ -6,6 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-03 | [Beste Einstellung mit 20 Seeds](2026-12-03_20seeds.md): D + P + T + εz gegen Basis und DQN | IQM 0.59 gegen 0.47, Differenz +0.11 [+0.03, +0.21] gesichert, schadet nirgends; Gewinn vor allem MountainCar (17/20 statt 4/20) und Deep Sea; Glukose-Vorsprung war Zufall. | `results/suite/short/summary_20seeds.txt` |
 | 2026-12-03 | [Deep Sea mit 30 Seeds](2026-12-03_deepsea30.md): Basis, Dueling, Thompson + UCB, beste Einstellung | Dueling 29/30 gegen 22/30 (Fisher p = 0.026), beste Einstellung mit 10 % ε-Phase ebenso und am schnellsten. | `results/suite/short/summary_deepsea30.txt` |
 | 2026-12-03 | [Ablation](2026-12-03_ablation.md): beste Einstellung ohne Prioritized Replay, dieselben Bausteine auf DQN | Ohne probly bringen die Bausteine DQN nur auf IQM 0.31 (mit probly 0.60), Deep Sea 0/10; ohne Prioritized Replay gleicher Gesamtwert, Gewinn verschiebt sich von MountainCar zu Deep Sea. | `results/suite/short/summary_ablation.txt` |
 | 2026-12-03 | [Feineinstellung](2026-12-03_feineinstellung.md): Pessimismus α = 0.1, 0.2; εz-greedy μ = 1.5; IDS λ = 0.03, 0.3 | Pessimismus schadet auch schwach (Acrobot), als negatives Ergebnis abgeschlossen; μ = 1.5 schadet auf LunarLander, μ = 2 bleibt; IDS robust gegen λ, auf Deep Sea schwächer als UCB. | `results/suite/short/summary_fein.txt` |

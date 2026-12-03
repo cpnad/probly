@@ -124,8 +124,13 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   gleicher Gesamtwert. Protokoll: `docs/versuche/2026-12-03_ablation.md`.*
 - [x] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
   *Gemessen 03.12.: Dueling 29/30 gegen 22/30 (p = 0.026). Protokoll: `docs/versuche/2026-12-03_deepsea30.md`.*
-- [ ] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
+- [x] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
+  *Gemessen 03.12.: IQM-Differenz +0.11 [+0.03, +0.21] gesichert, schadet nirgends; Glukose-Vorsprung
+  war Zufall. Protokoll: `docs/versuche/2026-12-03_20seeds.md`. `suite.py` gibt jetzt die IQM-Differenz aus.*
 - [ ] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
+- [ ] **T38** σ in der Priorität weglassen (`per_sigma=0`); D + T + εz mit 10 % ε-Phase (`sh run_morgen2.sh`). → T34
+- [ ] **T39** Zweiter Glukose-Patient (`glucose-adult1`, nicht abgestimmt): Basis, beste Einstellungen, DQN
+  (`run_morgen2.sh`).
 
 ## Bis Anfang Januar
 

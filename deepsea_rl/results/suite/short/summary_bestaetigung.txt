@@ -18,13 +18,13 @@ ens_switch_prior:per_alpha=0.6                           0.52     [0.43, 0.59]  
 ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1      0.53     [0.42, 0.62]       0.33     60
 dqn                                                      0.24     [0.17, 0.33]       0.21     60
 
-Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
-ens_switch_prior:dueling=1                          ja   (gesichert besser in 1 von 6)
-ens_switch_prior:eps_repeat_mu=2.0                  ja   (gesichert besser in 2 von 6)
-ens_switch_prior:directed=thompson_ucb              ja   (gesichert besser in 1 von 6)
-ens_switch_prior:per_alpha=0.6                      ja   (gesichert besser in 0 von 6)
-ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1 ja   (gesichert besser in 1 von 6)
-dqn                                                 nein: deepsea15 -0.69 (p = 0.017), mountaincar -0.11 (p = 0.039); Verdacht: acrobot -0.21 (p = 0.07), glucose-adolescent1 -0.11 (p = 0.85)   (gesichert besser in 0 von 6)
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+ens_switch_prior:dueling=1                          ja   (gesichert besser in 1 von 6; IQM +0.13 [+0.01, +0.25])
+ens_switch_prior:eps_repeat_mu=2.0                  ja   (gesichert besser in 2 von 6; IQM +0.10 [-0.02, +0.22])
+ens_switch_prior:directed=thompson_ucb              ja   (gesichert besser in 1 von 6; IQM +0.10 [-0.01, +0.23])
+ens_switch_prior:per_alpha=0.6                      ja   (gesichert besser in 0 von 6; IQM +0.09 [-0.03, +0.21])
+ens_switch_prior:switch_frac=0.1,eps_decay_frac=0.1 ja   (gesichert besser in 1 von 6; IQM +0.09 [-0.04, +0.23])
+dqn                                                 nein: deepsea15 -0.69 (p = 0.017), mountaincar -0.11 (p = 0.039); Verdacht: acrobot -0.21 (p = 0.07), glucose-adolescent1 -0.11 (p = 0.85)   (gesichert besser in 0 von 6; IQM -0.19 [-0.31, -0.06])
 
 Referenzen (unten / oben):
   deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel

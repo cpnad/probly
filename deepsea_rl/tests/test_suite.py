@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 import suite
-from suite import Setup, iqm, iqm_interval, normalize, parse_setup, report
+from suite import Setup, iqm, iqm_diff_interval, iqm_interval, normalize, parse_setup, report
 
 
 def test_parse_setup_reads_values_in_the_field_type():
@@ -40,6 +40,15 @@ def test_normalize_and_iqm():
     lo, hi = iqm_interval([np.array([0.5, 0.5, 0.5]), np.array([1.0, 1.0, 1.0])])
     assert lo <= hi
     assert iqm_interval([np.full(4, 0.3)]) == pytest.approx((0.3, 0.3))
+
+
+def test_iqm_diff_interval():
+    a, b = [np.full(5, 0.8), np.full(5, 0.6)], [np.full(5, 0.5), np.full(5, 0.3)]
+    assert iqm_diff_interval(a, b) == pytest.approx((0.3, 0.3, 0.3))
+    rng = np.random.default_rng(0)
+    noisy = [rng.normal(0.5, 0.2, 10), rng.normal(0.5, 0.2, 10)]
+    d, lo, hi = iqm_diff_interval(noisy, noisy)
+    assert d == 0.0 and lo < 0.0 < hi
 
 
 def test_fixed_policy_reference_is_computed_once(tmp_path, monkeypatch):
@@ -76,6 +85,7 @@ def test_report_flags_harm_only_with_test_support(monkeypatch):
     assert vs["diff"]["a"] == pytest.approx(0.4) and vs["diff"]["b"] == pytest.approx(-0.3)
     assert vs["p_less"]["b"] < 0.05 < vs["p_less"]["c"]
     assert "nein: b -0.30 (p = 0.004)" in text and "Verdacht: c" in text and "gesichert besser in 1 von 3" in text
+    assert vs["iqm_diff_interval"][0] <= vs["iqm_diff"] <= vs["iqm_diff_interval"][1] and "IQM " in text
     assert numbers["setups"]["dqn"]["iqm_end"] == pytest.approx(0.5)
 
 
