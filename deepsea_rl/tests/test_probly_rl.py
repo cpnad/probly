@@ -138,6 +138,19 @@ def test_subensemble_variant_runs_through_agents():
     assert len(r.episode_returns) == 20 and r.sigma_mean[-1] > 0
 
 
+def test_rainbow_variant_equals_its_settings():
+    from dataclasses import replace
+
+    from agents import make_config, run
+
+    cfg = make_config("deepsea10", total_steps=300, eval_points=1, eval_episodes=1, hidden=16)
+    r = run("deepsea10", "ens_rainbow", 0, cfg)
+    manual = replace(cfg, dueling=True, per_alpha=0.6, directed="thompson_ucb", eps_repeat_mu=2.0)
+    s = run("deepsea10", "ens_switch_prior", 0, manual)
+    assert r.config["dueling"] is True and r.config["directed"] == "thompson_ucb"
+    assert r.episode_returns == s.episode_returns and r.sigma_mean == s.sigma_mean
+
+
 def test_custom_network_module_and_function():
     net = nn.Sequential(nn.Linear(100, 8), nn.Tanh(), nn.Linear(8, 2))
     agent = UncertaintyDQN(**deepsea(), net=net, config=TINY)

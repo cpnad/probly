@@ -107,6 +107,16 @@ Eingebaut am 02.12., jeweils als Einstellung (standardmäßig aus) bzw. in `prob
   Actor-Critic für SAC (`OptimisticSAC`, σ über die Critics mit probly). Erweitert I27.
 - **I46 Thompson + UCB.** Pro Episode einem Mitglied folgen und den UCB-Bonus addieren. Neuer
   Decider `action_from_thompson_ucb`, Einstellung `directed="thompson_ucb"`.
+- **I47 OAC mit vielen Critics, Minimum nur über zwei (REDQ).** Aus T33: Mit 5 Critics wird SACs
+  Lernziel zu pessimistisch, OAC findet seltener aus dem Stillstand. σ aus allen K Critics, das
+  Lernziel aus dem Minimum über zwei zufällig gewählte. Noch kein Todo.
+- **I48 Weltmodell-Bonus für MountainCar.** Aus T33: PPO scheitert dort auch mit β = 1. Bonus auf
+  Zuständen statt Übergängen oder deutlich mehr Schritte. Noch kein Todo.
+- **I49 εz-greedy mit μ je nach Umgebung.** Aus T32 und T37: allein μ = 3, in der Kombination μ = 2.
+  Vielleicht μ an σ koppeln: lange Folgen, solange σ hoch ist. Noch kein Todo.
+- **I50 Neuer Standard.** D + P + T + εz (Dueling, Prioritized Replay mit σ, Thompson + UCB, εz-greedy
+  μ = 2) als Variante in `agents.py` aufnehmen, gesichert besser über 20 Seeds (T36). Umgesetzt als
+  Variante `ens_rainbow` (03.12.).
 
 ## Vergleichsverfahren
 
