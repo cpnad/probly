@@ -145,9 +145,9 @@ def test_rainbow_variant_equals_its_settings():
 
     cfg = make_config("deepsea10", total_steps=300, eval_points=1, eval_episodes=1, hidden=16)
     r = run("deepsea10", "ens_rainbow", 0, cfg)
-    manual = replace(cfg, dueling=True, per_alpha=0.6, directed="thompson_ucb", eps_repeat_mu=2.0)
+    manual = replace(cfg, dueling=True, per_alpha=0.6, per_sigma=0.0, directed="thompson_ucb", eps_repeat_mu=2.0)
     s = run("deepsea10", "ens_switch_prior", 0, manual)
-    assert r.config["dueling"] is True and r.config["directed"] == "thompson_ucb"
+    assert r.config["dueling"] is True and r.config["directed"] == "thompson_ucb" and r.config["per_sigma"] == 0.0
     assert r.episode_returns == s.episode_returns and r.sigma_mean == s.sigma_mean
 
 

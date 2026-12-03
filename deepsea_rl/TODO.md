@@ -143,16 +143,14 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Gemessen 03.12.: nein, mit minus ohne σ +0.00 [−0.07, +0.08]; ohne σ +0.11 [+0.02, +0.20] zur Basis,
   kaum Preis auf LunarLander. Protokoll: `docs/versuche/2026-12-03_t41.md`.*
   (`run_morgen2.sh`).
-- [ ] **T42** Neuen Standard auf frischen Seeds 20 bis 39 prüfen: Basis, D + P + T + εz, D + P + T + εz
-  ohne σ in der Priorität. Die Bausteine wurden auf den Seeds 0 bis 9 ausgewählt. → I50, T36, T41
-  ```sh
-  python suite.py --name summary_t42 --basis ens_switch_prior --seeds $(seq 20 39) --setups ens_switch_prior "$BEST" "$BEST,per_sigma=0.0"
-  ```
-- [ ] **T43** D + T + εz (ohne Prioritized Replay) mit 20 Seeds; mit 10 Seeds gleich gut (T34). → I44, I50
-  ```sh
-  python suite.py --name summary_t43 --basis ens_switch_prior --seeds $(seq 0 19) --setups ens_switch_prior "$DTE"
-  ```
-  (`BEST` und `DTE` wie in `run_morgen2.sh`.) Danach `ens_rainbow` auf die einfachste gesicherte Einstellung setzen.
+- [x] **T42** Neuen Standard auf frischen Seeds 20 bis 39 prüfen: Basis, D + P + T + εz, D + P + T + εz
+  ohne σ in der Priorität (`sh run_t42.sh`). Die Bausteine wurden auf den Seeds 0 bis 9 ausgewählt. → I50, T36, T41
+  *Gemessen 03.12.: Gewinn hält, +0.17 [+0.10, +0.25] mit σ, +0.19 [+0.12, +0.27] ohne σ, schadet nirgends;
+  über 40 Seeds ohne σ +0.15 [+0.09, +0.21]. `ens_rainbow` jetzt ohne σ (`per_sigma=0`).
+  Protokoll: `docs/versuche/2026-12-03_t42.md`.*
+- [x] **T43** D + T + εz (ohne Prioritized Replay) mit 20 Seeds (`sh run_t42.sh`); mit 10 Seeds gleich gut (T34). → I44, I50
+  *Gemessen 03.12.: gegen die Basis +0.09 [+0.01, +0.19], gegen den Standard schadet es auf MountainCar
+  (10/20 statt 17/20 oben, p = 0.004). Prioritized Replay bleibt. Protokoll: `docs/versuche/2026-12-03_t43.md`.*
 - [ ] **T44** Glukose in der Testreihe klären: Bezugswerte in `REFERENCES` anpassen oder Glukose nur für
   „schadet“ nutzen, nicht im Gesamtwert. Grund: T28, T36, T39 zeigen dort keine Unterschiede. → I39
 - [ ] **T45** Ergebnisseite `docs/seite/index.html` auf Stand bringen (zuletzt 02.12.): Testreihe,

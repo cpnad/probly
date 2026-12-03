@@ -1,0 +1,23 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                            deepsea15     mountaincar         acrobot        cartpole     lunarlander  glucose-adoles
+ens_switch_prior                                                                    0.74 ± 0.43     0.06 ± 0.16     0.92 ± 0.27     0.41 ± 0.12     0.49 ± 0.05     0.17 ± 0.55 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0    0.89 ± 0.30     0.49 ± 0.24     0.90 ± 0.31     0.44 ± 0.14     0.44 ± 0.09     0.16 ± 0.60 
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                  0.89 ± 0.30     0.24 ± 0.26     1.00 ± 0.09     0.40 ± 0.11     0.45 ± 0.07     0.32 ± 0.47 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                                                       IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior                                                                      0.47     [0.39, 0.54]       0.35    120
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0      0.59     [0.53, 0.64]       0.38    120
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                    0.57     [0.52, 0.61]       0.34    120
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0 ja   (gesichert besser in 1 von 6; IQM +0.11 [+0.03, +0.21])
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0               ja   (gesichert besser in 1 von 6; IQM +0.09 [+0.01, +0.19])
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  mountaincar             -200.0 / -110.0  nie oben / Gymnasium-Schwelle „gelöst“
+  acrobot                 -500.0 / -100.0  nie oben / Gymnasium-Schwelle „gelöst“
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  lunarlander             -200.0 / 200.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  glucose-adolescent1      437.6 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko

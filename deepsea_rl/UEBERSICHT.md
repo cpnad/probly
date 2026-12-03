@@ -44,8 +44,9 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
 hat drei Adapter. Deep Sea liefert die Belege, dass gezielte Exploration wirkt (30/30 gegen 6/30 auf
 10×10). Seit 02.12. wird jede Änderung auf einer Testreihe aus sechs Umgebungen gemessen (`suite.py`).
 Dort ist der neue Standard `ens_rainbow` (ε → UCB + Prior mit Dueling, Prioritized Replay,
-Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.59 gegen 0.47,
-Differenz +0.11 [+0.03, +0.21] über 20 Seeds, und er schadet in keiner Umgebung (T36). **Den Gewinn
+Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.61 gegen 0.46,
+Differenz +0.15 [+0.09, +0.21] über 40 Seeds, und er schadet in keiner Umgebung (T36, T42). Der Gewinn
+hält auch auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine nicht beteiligt waren. **Den Gewinn
 trägt die probly-Unsicherheit:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf
 IQM 0.31 und lösen Deep Sea nicht (T34). Für die Bausteine 2 und 3 gibt es erste Fassungen für
 stable-baselines3 (`probly_rl/sb3.py`, T33). Die Bausteine 2 und 3 aus dem Branch `simglucose`
@@ -125,7 +126,7 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 
 | Idee | Status | Todo |
 |---|---|---|
-| I50 Neuer Standard `ens_rainbow` (D + P + T + εz) | **erledigt: +0.11 [+0.03, +0.21] gegen die Basis über 20 Seeds, schadet nirgends** | T31, T36 |
+| I50 Neuer Standard `ens_rainbow` (D + P + T + εz) | **erledigt: +0.15 [+0.09, +0.21] gegen die Basis über 40 Seeds, schadet nirgends; ohne σ in der Priorität, Prioritized Replay bleibt nötig** | T31, T36, T42, T43 |
 | I3 Braucht es den Wechsel ε → UCB mit Prior noch? | erledigt: der Prior trägt den Großteil, die ε-Phase hilft UCB beim Start (10×10: 30/30 gegen 26/30) | T4 |
 | I13 Unsicherheit ins Target, damit der Agent in die Zukunft schaut | erledigt, negativ: großer Bonus schadet, kleiner ist neutral | T22 |
 | I14 n-Schritt-Returns | erledigt, negativ: kein klarer Gewinn | T23 |
@@ -134,7 +135,7 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 | I41 Optimistisch handeln, pessimistisch lernen | erledigt, negativ: schadet auch schwach | T29, T32 |
 | I42 εz-greedy | erledigt: Teil des neuen Standards, μ = 2 in der Kombination | T30, T37 |
 | I43 Information-Directed Sampling | erledigt: robust gegen λ, auf Deep Sea schwächer als UCB, ohne ε-Phase schädlich | T29, T32 |
-| I44 Rainbow-Bausteine | erledigt: Dueling auf Deep Sea 15×15 gesichert (29/30 gegen 22/30), Prioritized Replay verzichtbar, NoisyNets helfen DQN nicht | T29 bis T35 |
+| I44 Rainbow-Bausteine | erledigt: Dueling auf Deep Sea 15×15 gesichert (29/30 gegen 22/30), Prioritized Replay trägt MountainCar (ohne: 10/20 statt 17/20 oben), NoisyNets helfen DQN nicht | T29 bis T35, T43 |
 | I46 Thompson + UCB | erledigt: Teil des neuen Standards | T29, T30 |
 | I49 εz-greedy mit μ je nach Umgebung | offen | – |
 | I38 Weltmodell mit probly: Zukunft vorhersagen, vorausschauen | teilweise: als Bonus für PPO gebaut (`WorldModelBonus`); für den DQN und zum Vorausschauen geplant | T26, T27 |

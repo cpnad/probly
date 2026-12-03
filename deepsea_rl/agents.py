@@ -14,8 +14,8 @@ Varianten (alle mit gleichem Budget an Umgebungsschritten):
     drop_switch       MC-Dropout, epsilon-greedy, dann UCB
     ens_eps_prior     Ensemble + Prior, epsilon-greedy auf Q̄ (ohne UCB, z. B. für den Bonus im Target)
     sub_switch_prior  wie ens_switch_prior, aber Subensemble: ein mitlernender Rumpf, K Köpfe, Prior je Kopf
-    ens_rainbow       ens_switch_prior + Dueling, Prioritized Replay (σ in der Priorität), Thompson + UCB nach der
-                      ε-Phase und εz-greedy (μ = 2); beste Einstellung der Testreihe (03.12., T31 bis T36)
+    ens_rainbow       ens_switch_prior + Dueling, Prioritized Replay (nur TD-Fehler, ohne σ), Thompson + UCB
+                      nach der ε-Phase und εz-greedy (μ = 2); Standard der Testreihe (03.12., T36, T41 bis T43)
 
 Der Agent selbst steckt in `probly_rl.UncertaintyDQN`. Hier wird nur festgelegt, welche
 Unsicherheitsquelle, welche Explorationsregel und ob Prior-Netze.
@@ -48,7 +48,8 @@ VARIANTS: dict[str, dict] = {
     "ens_eps_prior": {"explore": "eps", "prior": True},
     "sub_switch_prior": {"uncertainty": "subensemble", "explore": "switch", "prior": True, "cfg": {"train_backbone": True}},
     "ens_rainbow": {"explore": "switch", "prior": True,
-                    "cfg": {"dueling": True, "per_alpha": 0.6, "directed": "thompson_ucb", "eps_repeat_mu": 2.0}},
+                    "cfg": {"dueling": True, "per_alpha": 0.6, "per_sigma": 0.0, "directed": "thompson_ucb",
+                            "eps_repeat_mu": 2.0}},
 }
 
 

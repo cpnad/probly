@@ -114,9 +114,10 @@ Eingebaut am 02.12., jeweils als Einstellung (standardmäßig aus) bzw. in `prob
   Zuständen statt Übergängen oder deutlich mehr Schritte. Noch kein Todo.
 - **I49 εz-greedy mit μ je nach Umgebung.** Aus T32 und T37: allein μ = 3, in der Kombination μ = 2.
   Vielleicht μ an σ koppeln: lange Folgen, solange σ hoch ist. Noch kein Todo.
-- **I50 Neuer Standard.** D + P + T + εz (Dueling, Prioritized Replay mit σ, Thompson + UCB, εz-greedy
+- **I50 Neuer Standard.** D + P + T + εz (Dueling, Prioritized Replay, Thompson + UCB, εz-greedy
   μ = 2) als Variante in `agents.py` aufnehmen, gesichert besser über 20 Seeds (T36). Umgesetzt als
-  Variante `ens_rainbow` (03.12.).
+  Variante `ens_rainbow` (03.12.). Seit T42 ohne σ in der Priorität: über 40 Seeds +0.15 [+0.09, +0.21],
+  auch auf den bei der Auswahl unbeteiligten Seeds 20 bis 39. Prioritized Replay bleibt nötig (T43).
 
 ## Vergleichsverfahren
 

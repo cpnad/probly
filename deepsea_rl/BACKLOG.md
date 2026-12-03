@@ -1,7 +1,7 @@
 # Backlog
 
 Was sich geändert hat, was getestet wurde, was herauskam und was daraus als Nächstes folgt.
-Stand: **03.12., 09:37** (letzter Test T41).
+Stand: **03.12., 14:00** (letzter Test T43).
 
 Die anderen Listen bleiben, wofür sie da sind: [`TODO.md`](TODO.md) hat alle Aufgaben nach Termin,
 [`IDEEN.md`](IDEEN.md) alle Ideen nach Thema, [`UEBERSICHT.md`](UEBERSICHT.md) ordnet die Ideen den
@@ -11,7 +11,8 @@ Diese Datei verbindet sie in einer Zeitleiste.
 **Abkürzungen:**
 - **Basis:** ε → UCB + Prior (`ens_switch_prior`)
 - **D:** Dueling
-- **P:** Prioritized Replay, σ in der Priorität (`per_sigma`) ist an, wenn nicht anders gesagt
+- **P:** Prioritized Replay; bis T42 mit σ in der Priorität (`per_sigma`), wenn nicht anders gesagt,
+  im Standard seit T42 nur nach TD-Fehler
 - **T:** Thompson + UCB nach der ε-Phase
 - **εz:** εz-greedy mit μ = 2
 - **IQM:** normierter Return am Ende, zusammengefasst über die sechs Umgebungen der Testreihe
@@ -21,61 +22,59 @@ Diese Datei verbindet sie in einer Zeitleiste.
 
 ## Stand in Kürze
 
-- **Bester Agent:** D + P + T + εz, als Variante `ens_rainbow`. Gegen die Basis IQM 0.59 zu 0.47,
-  Differenz +0.11 [+0.03, +0.21] über 20 Seeds, schadet in keiner Umgebung (T36).
+- **Standard:** D + P + T + εz ohne σ in der Priorität, als Variante `ens_rainbow`. Gegen die Basis
+  IQM 0.61 zu 0.46, Differenz +0.15 [+0.09, +0.21] über 40 Seeds, schadet in keiner Umgebung (T36, T41,
+  T42). Gesichert besser auf Deep Sea (38/40 gegen 30/40) und MountainCar (34/40 gegen 8/40 oben).
+- **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
+  nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).
 - **probly trägt den Gewinn:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf IQM 0.31
   und lösen Deep Sea nicht (T34).
-- **Überflüssig:** σ in der Priorität (T41), vermutlich Prioritized Replay ganz (T34, nur 10 Seeds).
-- **Schwachstellen:** Die Kombination wurde auf den Seeds 0 bis 9 ausgewählt, die Bestätigung mit
-  20 Seeds enthält diese Seeds. Auf LunarLander kostet `ens_rainbow` etwas (−24.6 gegen −3.6). Glukose
-  unterscheidet die Einstellungen nicht.
+- **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35), Prioritized Replay für MountainCar
+  (ohne: 10/20 statt 17/20 oben, T43), εz-greedy für den Gesamtgewinn (T31). Überflüssig ist nur σ in
+  der Priorität; mit σ kostet LunarLander gesichert etwas (T41, T42).
+- **Schwachstellen:** Glukose unterscheidet die Einstellungen kaum (T36, T39). CartPole liegt etwa
+  gleichauf mit der Basis, der Standard gewinnt dort nichts.
 - **stable-baselines3:** Weltmodell-Bonus für PPO und Optimistic Actor-Critic für SAC wirken, beide
   mit 10 Seeds gesichert (T33).
 
 ## Nächste Schritte
 
-Abgeleitet aus den Ergebnissen unten. Neue Todos (T42 bis T45) stehen auch in [`TODO.md`](TODO.md).
+Abgeleitet aus den Ergebnissen unten. Offene Todos (T44, T45) stehen auch in [`TODO.md`](TODO.md).
 
-### Jetzt: den neuen Standard absichern und vereinfachen
+### Jetzt: Testreihe nachschärfen
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 1 | **T42** Basis, D + P + T + εz und D + P + T + εz ohne σ auf **frischen Seeds 20 bis 39** | Die Bausteine wurden auf den Seeds 0 bis 9 ausgewählt (T29 bis T31), die Bestätigung T36 enthält sie. Erst frische Seeds zeigen, ob +0.11 hält. Zugleich zweiter Blick auf den LunarLander-Preis, der ohne σ fast verschwindet (T41). | T36, T41, I50 |
-| 2 | **T43** D + T + εz (ohne Prioritized Replay) mit 20 Seeds | Mit 10 Seeds gleich gut wie mit Prioritized Replay (IQM 0.60, Deep Sea 10/10, T34). Hält das, fällt ein ganzer Baustein weg. | T34, I44 |
-| 3 | Standard festlegen und `ens_rainbow` anpassen | Nach T42 und T43: die einfachste Einstellung, die gesichert besser ist. Kandidaten: ohne σ in der Priorität oder ganz ohne Prioritized Replay. | I50 |
-| 4 | **T44** Glukose in der Testreihe klären | Der frühere Vorsprung war Zufall (T36), beim zweiten Patienten liegen alle gleichauf (T39), normiert liegen alle nahe 0 (T28). Entweder Bezugswerte in `REFERENCES` anpassen oder Glukose nur noch für „schadet“ nutzen und nicht im Gesamtwert. | T28, T39, I39 |
+| 1 | **T44** Glukose in der Testreihe klären | Der frühere Vorsprung war Zufall (T36), beim zweiten Patienten liegen alle gleichauf (T39), normiert liegen alle nahe 0 (T28). In T42 ist der Standard dort zwar gesichert besser, hat aber den schlechtesten Einzel-Seed (364). Entweder Bezugswerte in `REFERENCES` anpassen oder Glukose nur noch für „schadet“ nutzen und nicht im Gesamtwert. | T28, T39, T42, I39 |
 
 Befehle (im Ordner `deepsea_rl` mit aktiver `.venv`, Setup im [`README.md`](README.md)):
 
 ```sh
-BEST="ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0"
-DTE="ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0"
-# T42: 360 Läufe, grob 3 Stunden (geschätzt aus T41: 60 Läufe in knapp 30 Minuten)
-python suite.py --name summary_t42 --basis ens_switch_prior --seeds $(seq 20 39) --setups ens_switch_prior "$BEST" "$BEST,per_sigma=0.0"
-# T43: Seeds 0 bis 9 liegen aus T34 vor, neu sind 10 bis 19
-python suite.py --name summary_t43 --basis ens_switch_prior --seeds $(seq 0 19) --setups ens_switch_prior "$DTE"
+# Standard als Einstellung (rechnet wie ens_rainbow); so werden die vorhandenen 40 Seeds je Umgebung wiederverwendet
+STD="ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0"
+python suite.py --report-only --name summary_t42_40seeds --basis ens_switch_prior --seeds $(seq 0 39) --setups ens_switch_prior "$STD"
 ```
 
 ### Bis zur Vorstellung am 21.12.
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 5 | Folie mit dem Endziel und den Belegen | Jetzt mit klarer Botschaft: probly trägt den Gewinn (T34), +0.11 gesichert (T36), Dueling löst Deep Sea 15×15 in 29/30 statt 22/30 (T35), probly wirkt auch in PPO und SAC (T33). | T1, T5 |
-| 6 | **T45** Ergebnisseite `docs/seite/index.html` nachziehen | Zuletzt am 02.12. geändert; Testreihe, Kombinationen und SB3 fehlen. | T1 |
-| 7 | Mit dem Team `simglucose` abstimmen | Der Weltmodell-Bonus (`WorldModelBonus`) ist eine allgemeine Fassung ihres Wrappers und wirkt mit PPO (T33). Gute Grundlage, um eine gemeinsame Version zu bauen, danach Aktionswahl gegen Belohnung auf Deep Sea (I35). | T7, I37 |
-| 8 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des neuen Standards. | T8, I31 |
-| 9 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. | T2 |
+| 2 | Folie mit dem Endziel und den Belegen | Jetzt mit klarer Botschaft: probly trägt den Gewinn (T34), +0.15 gesichert über 40 Seeds, auch auf frischen Seeds (T42), Dueling löst Deep Sea 15×15 in 29/30 statt 22/30 (T35), probly wirkt auch in PPO und SAC (T33). | T1, T5 |
+| 3 | **T45** Ergebnisseite `docs/seite/index.html` nachziehen | Zuletzt am 02.12. geändert; Testreihe, Kombinationen und SB3 fehlen. | T1 |
+| 4 | Mit dem Team `simglucose` abstimmen | Der Weltmodell-Bonus (`WorldModelBonus`) ist eine allgemeine Fassung ihres Wrappers und wirkt mit PPO (T33). Gute Grundlage, um eine gemeinsame Version zu bauen, danach Aktionswahl gegen Belohnung auf Deep Sea (I35). | T7, I37 |
+| 5 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. | T8, I31 |
+| 6 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. | T2 |
 
 ### Bis zur Abgabe im Februar
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 10 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
-| 11 | Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow` | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
-| 12 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
-| 13 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
-| 14 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
-| 15 | μ von εz-greedy an σ koppeln | Allein ist μ = 3 besser, in der Kombination μ = 2 (T37). | I49 |
+| 7 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
+| 8 | Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow` | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
+| 9 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
+| 10 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
+| 11 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
+| 12 | μ von εz-greedy an σ koppeln | Allein ist μ = 3 besser, in der Kombination μ = 2 (T37). | I49 |
 
 ### Abgeschlossen, nicht weiter verfolgen
 
@@ -86,14 +85,30 @@ python suite.py --name summary_t43 --basis ens_switch_prior --seeds $(seq 0 19) 
 | β normalisieren (`ucb_scale`) | kein β passt für Deep Sea und CartPole zugleich | T25 |
 | Pessimistisches Lernziel (`target_pessimism`) | schadet auch mit α = 0.1 | T29, T32 |
 | NoisyNets statt ε | bringen DQN nichts | T29 |
-| σ in der Priorität (`per_sigma`) | kein Beitrag, +0.00 [−0.07, +0.08] | T38, T41 |
+| σ in der Priorität (`per_sigma`) | kein Beitrag (+0.01 [−0.04, +0.05] über 40 Seeds), kostet auf LunarLander | T38, T41, T42 |
+| Prioritized Replay weglassen (D + T + εz) | schadet gegen den Standard auf MountainCar (p = 0.004) | T34, T43 |
 | εz-greedy mit μ = 1.5 | schlechter als μ = 2 | T32 |
 
 ## Verlauf
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
-### 03.12., nach den Tests
+### 03.12., Nachmittag (Lauf 11:16 bis 14:00)
+
+**Änderungen am Code**
+
+| Zeit | Änderung | Beleg |
+|---|---|---|
+| 14:00 | `ens_rainbow` ohne σ in der Priorität (`per_sigma=0`), Test angepasst | dieser Commit |
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T43 | Geht es ohne Prioritized Replay? (D + T + εz, 20 Seeds) | Nein: gegen die Basis +0.09 [+0.01, +0.19], gegen den Standard schadet es auf MountainCar (10/20 statt 17/20 oben, p = 0.004), Gesamtwert gleich (−0.02 [−0.10, +0.06]). | P bleibt | [t43](docs/versuche/2026-12-03_t43.md) |
+| T42 | Hält der neue Standard auf frischen Seeds 20 bis 39? Mit oder ohne σ? | **Ja: +0.17 [+0.10, +0.25] mit σ, +0.19 [+0.12, +0.27] ohne σ**, schadet nirgends, gesichert besser auf Deep Sea, MountainCar, Glukose. Über 40 Seeds ohne σ +0.15 [+0.09, +0.21]; mit σ kostet LunarLander gesichert (−24.3 gegen −9.2, p = 0.004). | `ens_rainbow` ohne σ | [t42](docs/versuche/2026-12-03_t42.md) |
+
+### 03.12., vormittags nach den Nachttests
 
 **Änderungen**
 
@@ -101,7 +116,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 |---|---|---|
 | nach 09:49 | `deepsea_rl/` von den Pre-commit-Checks des Hauptrepos ausgenommen (`pyproject.toml`: ty, `.pre-commit-config.yaml`: alle Hooks). Der Ordner hat eigene Abhängigkeiten (gymnasium, bsuite, stable-baselines3), die im probly-venv fehlen. | `6c9dcc6` |
 | nach 09:49 | `UEBERSICHT.md` auf Stand 03.12. gebracht, dieses Backlog angelegt | `261b857` |
-| nach 09:49 | Eigene Umgebung `deepsea_rl/.venv` (Python 3.12, `requirements.txt`). `../.venv` war beim Pre-commit-Lauf um 09:49 mit Python 3.13 neu angelegt worden, ohne gymnasium, bsuite und simglucose. Geprüft: zwei CartPole-Läufe aus T36 rechnen bitgleich nach, 135 Tests bestehen. Lauf `run_t42.sh` (T42, T43) gestartet. | dieser Commit |
+| nach 09:49 | Eigene Umgebung `deepsea_rl/.venv` (Python 3.12, `requirements.txt`). `../.venv` war beim Pre-commit-Lauf um 09:49 mit Python 3.13 neu angelegt worden, ohne gymnasium, bsuite und simglucose. Geprüft: zwei CartPole-Läufe aus T36 rechnen bitgleich nach, 135 Tests bestehen. Lauf `run_t42.sh` (T42, T43) um 11:16 gestartet. | `8786a49` |
 
 ### 03.12., Nacht (00:19 bis 09:37)
 
