@@ -40,9 +40,16 @@ env = probly_rl.SafetyFallback(env, model, controller=regler)    # Baustein 3
 agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus bleibt unverändert
 ```
 
-**Wo der Branch `deepsea` steht:** Baustein 1 ist als Blueprint `probly_rl` fertig, Baustein 0 hat drei
-Adapter. Deep Sea liefert die Belege, dass gezielte Exploration wirkt (30/30 gegen 6/30 auf 10×10).
-Die Bausteine 2 und 3 kommen aus dem Branch `simglucose` und sollten zusammengeführt werden.
+**Wo der Branch `deepsea` steht (03.12.):** Baustein 1 ist als Blueprint `probly_rl` fertig, Baustein 0
+hat drei Adapter. Deep Sea liefert die Belege, dass gezielte Exploration wirkt (30/30 gegen 6/30 auf
+10×10). Seit 02.12. wird jede Änderung auf einer Testreihe aus sechs Umgebungen gemessen (`suite.py`).
+Dort ist der neue Standard `ens_rainbow` (ε → UCB + Prior mit Dueling, Prioritized Replay,
+Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.59 gegen 0.47,
+Differenz +0.11 [+0.03, +0.21] über 20 Seeds, und er schadet in keiner Umgebung (T36). **Den Gewinn
+trägt die probly-Unsicherheit:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf
+IQM 0.31 und lösen Deep Sea nicht (T34). Für die Bausteine 2 und 3 gibt es erste Fassungen für
+stable-baselines3 (`probly_rl/sb3.py`, T33). Die Bausteine 2 und 3 aus dem Branch `simglucose`
+sollten damit zusammengeführt werden (T7). Verlauf und nächste Schritte: [`BACKLOG.md`](BACKLOG.md).
 
 ## Vergleich: Deep Sea und Glukose im Detail
 
@@ -89,15 +96,24 @@ gezielt zu erkunden, machen aber ein anderes Netz unsicher und setzen σ an eine
    - Deep Sea von Glukose: den Bonus normieren und begrenzen (I15), die Aufwärmphase, und vor allem
      aleatorisch und epistemisch über Gauß-Ausgaben trennen (I21). Das ist dort schon umgesetzt.
 
+*Stand 03.12.:* Zu Punkt 1: Den Bonus ins Lernziel des DQN zu legen hat geschadet (T22). Ein
+Weltmodell-Bonus auf die Belohnung wirkt dagegen mit PPO (Deep Sea 10×10 in 9/10 statt 2/10, T33).
+Den direkten Vergleich auf Deep Sea gibt es noch nicht (T7). Zu Punkt 3: β normalisieren hat für den DQN
+nicht geholfen (T25), die ε-Phase bleibt der robuste Weg. Auf der Glukose-Simulation unterscheiden sich
+die Einstellungen kaum (T36, T39).
+
 ## Ideen nach Bausteinen
 
-Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (noch kein Todo).
+Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant** (hat ein Todo) oder
+**offen** (noch kein Todo). Stand 03.12.; Ergebnisse ausführlich in [`BACKLOG.md`](BACKLOG.md) und
+[`docs/versuche/`](docs/versuche/README.md).
 
 ### Baustein 0: probly macht das Netz unsicher
 
 | Idee | Status | Todo |
 |---|---|---|
-| I19 Subensemble mit mitlernendem Rumpf („3 Köpfe, ein Backbone“) | teilweise: eingefrorener Rumpf eingebaut | T3 |
+| I19 Subensemble mit mitlernendem Rumpf („3 Köpfe, ein Backbone“) | teilweise: eingebaut (`train_backbone`), auf Deep Sea 10×10 7/10 und 8/10 statt 10/10, nicht besser als das Ensemble | T3 |
+| I40 Q und Q⁺ in getrennten Köpfen | offen | – |
 | I20 Weitere Methoden: BatchEnsemble, Masksembles, Laplace, SNGP, DDU | teilweise: Ensemble, Dropout, Subensemble eingebaut | T17 |
 | I21 Aleatorisch und epistemisch trennen (`het_net`, QR-DQN) | geplant | T13 |
 | I22 Andere Dropout-Raten | offen | – |
@@ -109,44 +125,54 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 
 | Idee | Status | Todo |
 |---|---|---|
-| I3 Braucht es den Wechsel ε → UCB mit Prior noch? | geplant | T4 |
-| I13 Unsicherheit ins Target, damit der Agent in die Zukunft schaut | geplant | T22 |
-| I14 n-Schritt-Returns | geplant | T23 |
-| I15 Adaptiv umschalten, β normalisieren | geplant | T25 |
-| I18 Replay nach Unsicherheit gewichten | offen | – |
-| I38 Weltmodell mit probly: Zukunft vorhersagen, vorausschauen | geplant | T26, T27 |
+| I50 Neuer Standard `ens_rainbow` (D + P + T + εz) | **erledigt: +0.11 [+0.03, +0.21] gegen die Basis über 20 Seeds, schadet nirgends** | T31, T36 |
+| I3 Braucht es den Wechsel ε → UCB mit Prior noch? | erledigt: der Prior trägt den Großteil, die ε-Phase hilft UCB beim Start (10×10: 30/30 gegen 26/30) | T4 |
+| I13 Unsicherheit ins Target, damit der Agent in die Zukunft schaut | erledigt, negativ: großer Bonus schadet, kleiner ist neutral | T22 |
+| I14 n-Schritt-Returns | erledigt, negativ: kein klarer Gewinn | T23 |
+| I15 Adaptiv umschalten, β normalisieren | teilweise: β normalisieren negativ; kurze ε-Phase (10 %) schadet nirgends, knapp nicht gesichert besser; adaptiv umschalten offen | T15, T25 |
+| I18 Replay nach Unsicherheit | erledigt: σ in der Priorität trägt nichts bei (+0.00 [−0.07, +0.08]) | T38, T41 |
+| I41 Optimistisch handeln, pessimistisch lernen | erledigt, negativ: schadet auch schwach | T29, T32 |
+| I42 εz-greedy | erledigt: Teil des neuen Standards, μ = 2 in der Kombination | T30, T37 |
+| I43 Information-Directed Sampling | erledigt: robust gegen λ, auf Deep Sea schwächer als UCB, ohne ε-Phase schädlich | T29, T32 |
+| I44 Rainbow-Bausteine | erledigt: Dueling auf Deep Sea 15×15 gesichert (29/30 gegen 22/30), Prioritized Replay verzichtbar, NoisyNets helfen DQN nicht | T29 bis T35 |
+| I46 Thompson + UCB | erledigt: Teil des neuen Standards | T29, T30 |
+| I49 εz-greedy mit μ je nach Umgebung | offen | – |
+| I38 Weltmodell mit probly: Zukunft vorhersagen, vorausschauen | teilweise: als Bonus für PPO gebaut (`WorldModelBonus`); für den DQN und zum Vorausschauen geplant | T26, T27 |
 
 ### Baustein 2: Unsicherheit in der Belohnung
 
 | Idee | Status | Todo |
 |---|---|---|
-| I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | geplant | T7 |
+| I45 PPO und SAC aus stable-baselines3 | erledigt: PPO + Weltmodell-Bonus löst Deep Sea 10×10 in 9/10 statt 2/10 (p < 0.01) | T29, T33 |
+| I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | teilweise: Bonus wirkt mit PPO; Abstimmung mit `simglucose` offen | T7 |
 | I35 Wo wirkt Unsicherheit besser: Aktionswahl oder Belohnung? | geplant | T7 |
-| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | geplant | T7, T26 |
+| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | teilweise: `WorldModelBonus` ist eine allgemeine Fassung des Bonus, Fallback fehlt | T7, T26 |
+| I48 Weltmodell-Bonus für MountainCar | offen | – |
 
-### Baustein 3: Sicherheit
+### Baustein 3: Sicherheit und stufenlose Aktionen
 
 | Idee | Status | Todo |
 |---|---|---|
+| I27 Stufenlose Aktionen mit Ensemble-Critic | teilweise: Optimistic Actor-Critic (`OptimisticSAC`) erreicht auf MountainCarContinuous in 8/10 statt 0/10 das Ziel | T33 |
+| I47 OAC mit vielen Critics, Minimum nur über zwei (REDQ) | offen | – |
 | I28 Sicher erkunden, offline lernen (vor allem Glukose) | offen, Teile im Branch `simglucose` | – |
-| I27 Stufenlose Aktionen mit Ensemble-Critic (REDQ) | offen | – |
 
 ### Belege: Deep Sea und Testreihe
 
 | Idee | Status | Todo |
 |---|---|---|
+| I39 Testreihe über mehrere Umgebungen statt nur Deep Sea | erledigt: `suite.py`, 6 Umgebungen, „schadet“ nur mit Mann-Whitney-Test | T24, T28 |
 | I1 Aussagekraft auf 15×15 (Power) | teilweise: ausgerechnet | T5 |
+| I6 Ablationen | teilweise: Länge der ε-Phase, Ablation des neuen Standards; β, K, Prior-Stärke offen | T15, T34 |
+| I8 Regret und IQM | teilweise: IQM und IQM-Differenz mit Bootstrap-Intervall in `suite.py`; Regret offen | T18 |
 | I2 Größeres Budget auf 15×15 | geplant | T10 |
 | I4 Mehrere Karten | geplant | T9 |
 | I5 Skalierung bis 20×20 | geplant | T12 |
-| I6 Ablationen | geplant | T15 |
 | I7 Gleiches Tuning für alle | geplant | T16 |
-| I8 Regret und IQM | geplant | T18 |
 | I9 σ mit dem echten Fehler vergleichen | geplant | T11 |
 | I10 Andere Kodierung der Eingabe | offen | – |
 | I11 Bandit-Test vorab | offen | – |
 | I24 Weitere Baselines (Zählbonus, Tabelle, RND, …) | offen | – |
-| I39 Testreihe über mehrere Umgebungen statt nur Deep Sea | geplant | T24 |
 
 ### Team und Vorstellung
 
@@ -154,28 +180,28 @@ Status: **erledigt**, **teilweise**, **geplant** (hat ein Todo) oder **offen** (
 |---|---|---|
 | I25 Blueprint für alle Teilprojekte ablegen | geplant | T2 |
 | I26 Pseudocode und Endziel für den 21.12. | geplant | T1 |
-| I29 LunarLander mit und ohne probly | geplant | T14 |
+| I29 LunarLander mit und ohne probly | teilweise: LunarLander ist Teil der Testreihe | T14 |
 | I12 Agent zeigen (abspielen, interaktive Lernkurve) | offen | – |
 
 ### Beiträge an probly
 
 | Idee | Status | Todo |
 |---|---|---|
-| I30 Issue: Varianzzerlegung ignoriert Gewichte | Entwurf fertig | T6 |
-| I31 Aktionswahl als probly-Decider | Prototyp fertig | T8 |
+| I30 Issue: Varianzzerlegung ignoriert Gewichte | teilweise: Entwurf fertig | T6 |
+| I31 Aktionswahl als probly-Decider | teilweise: Prototyp fertig, um IDS und Thompson + UCB erweitert | T8 |
 | I32 Subensemble mit `freeze_backbone=False` | geplant | T20 |
 | I33 Galerie-Beispiel | geplant | T19 |
 | I34 Issue: `representer` ist langsam | offen | – |
 
 ## Auf einen Blick
 
-| Baustein | Ideen | davon geplant | offen |
-|---|---|---|---|
-| 0 probly macht unsicher | 7 | 3 | 4 |
-| 1 Aktionswahl und Zukunft | 6 | 5 | 1 |
-| 2 Belohnung | 3 | 3 | 0 |
-| 3 Sicherheit | 2 | 0 | 2 |
-| Belege: Deep Sea und Testreihe | 12 | 9 | 3 |
-| Team und Vorstellung | 4 | 3 | 1 |
-| Beiträge an probly | 5 | 4 | 1 |
-| **gesamt** | **39** | **27** | **12** |
+| Baustein | Ideen | erledigt | teilweise | geplant | offen |
+|---|---|---|---|---|---|
+| 0 probly macht unsicher | 8 | 0 | 2 | 1 | 5 |
+| 1 Aktionswahl und Zukunft | 13 | 10 | 2 | 0 | 1 |
+| 2 Belohnung | 5 | 1 | 2 | 1 | 1 |
+| 3 Sicherheit und stufenlose Aktionen | 3 | 0 | 1 | 0 | 2 |
+| Belege: Deep Sea und Testreihe | 12 | 1 | 3 | 5 | 3 |
+| Team und Vorstellung | 4 | 0 | 1 | 2 | 1 |
+| Beiträge an probly | 5 | 0 | 2 | 2 | 1 |
+| **gesamt** | **50** | **12** | **13** | **11** | **14** |
