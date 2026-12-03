@@ -1,0 +1,19 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+deepsea10            DQN ε-greedy                  20        0.45 ± 0.49        0.38        16s
+deepsea10            Ensemble ε → UCB + Prior      20        0.99 ± 0.00        0.84        89s
+deepsea10            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.94 ± 0.22        0.66       129s
+
+deepsea15            DQN ε-greedy                  20        0.05 ± 0.22        0.05        40s
+deepsea15            Ensemble ε → UCB + Prior      20        0.79 ± 0.40        0.55       225s
+deepsea15            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.89 ± 0.30        0.58       323s
+
+deepsea20            DQN ε-greedy                  20        0.00 ± 0.00       -0.00        78s
+deepsea20            Ensemble ε → UCB + Prior      20        0.89 ± 0.30        0.53       446s
+deepsea20            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.84 ± 0.35        0.51       697s
+
+deepsea25            DQN ε-greedy                  20       -0.00 ± 0.00       -0.00       181s
+deepsea25            Ensemble ε → UCB + Prior      20        0.59 ± 0.49        0.33       922s
+deepsea25            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.74 ± 0.43        0.43      1305s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

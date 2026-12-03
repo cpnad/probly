@@ -188,9 +188,11 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   ```
 - [ ] **T11** σ entlang des optimalen Wegs loggen und mit dem Fehler |Q̄ − Q*| vergleichen, mit und
   ohne Prior. Das wird die Abbildung, die erklärt, warum der Prior hilft. → I9
-- [ ] **T12** Deep Sea 20×20 rechnen und die Skalierungskurve zeichnen (Schritte bis gelöst gegen N). → I5
-  *Stand 03.12.: läuft (`sh run_t12.sh`): Standard, Basis und DQN auf N = 10, 15, 20, 25 (neu: `deepsea25`),
-  langes Budget, 20 Seeds, 20 Bewertungspunkte, nach `results/skalierung`. Auswertung und Kurve folgen.*
+- [x] **T12** Deep Sea 20×20 rechnen und die Skalierungskurve zeichnen (Schritte bis gelöst gegen N). → I5
+  *Erledigt 03.12.: N = 10 bis 25, langes Budget, 20 Seeds. DQN 9, 1, 0, 0 von 20; Standard 19, 18, 17, 15;
+  Basis 20, 16, 18, 12. Standard gegen Basis mit langem Budget nicht gesichert (69/80 gegen 66/80, p = 0.66).
+  Schritte bis zur Lösung hängen am Wechselzeitpunkt (30 % des Budgets). Offen: ε-Phase in festen Schritten
+  für eine saubere Kurve, mehr Seeds auf 25×25. Protokoll: `docs/versuche/2026-12-03_t12.md`.*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

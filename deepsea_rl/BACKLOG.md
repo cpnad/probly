@@ -1,7 +1,7 @@
 # Backlog
 
 Was sich geändert hat, was getestet wurde, was herauskam und was daraus als Nächstes folgt.
-Stand: **03.12., 19:45** (letzter Test T7, T12 läuft).
+Stand: **03.12., 22:15** (letzter Test T12).
 
 Die anderen Listen bleiben, wofür sie da sind: [`TODO.md`](TODO.md) hat alle Aufgaben nach Termin,
 [`IDEEN.md`](IDEEN.md) alle Ideen nach Thema, [`UEBERSICHT.md`](UEBERSICHT.md) ordnet die Ideen den
@@ -32,6 +32,9 @@ Diese Datei verbindet sie in einer Zeitleiste.
 - **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35), Prioritized Replay für MountainCar
   (ohne: 10/20 statt 17/20 oben, T43), εz-greedy für den Gesamtgewinn (T31). Überflüssig ist nur σ in
   der Priorität; mit σ kostet LunarLander gesichert etwas (T41, T42).
+- **probly skaliert, DQN nicht:** Auf Deep Sea 20×20 und 25×25 löst DQN 0/40, Standard 32/40, Basis
+  30/40 (T12). Mit langem Budget ist der Standard nicht häufiger erfolgreich als die Basis (69/80 gegen
+  66/80): Sein Vorsprung auf der Testreihe ist Tempo.
 - **Aktionswahl schlägt Bonus:** Im selben DQN löst UCB Deep Sea 10×10 in 30/30 und 15×15 in 21/30,
   der Weltmodell-Bonus auf die Belohnung nur 11/30 und 5/30 (T7). Der Bonus ist der Weg für PPO und
   SAC, nicht für DQN.
@@ -69,7 +72,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
 | 5 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
-| 6 | Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow` (**läuft**, `run_t12.sh`) | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
+| 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12)**; offen: ε-Phase in festen Schritten für eine saubere Kurve, mehr Seeds auf 25×25 | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
 | 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
 | 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
 | 9 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
@@ -94,17 +97,24 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
-### 03.12., Abend (16:00 bis 19:00)
+### 03.12., Abend (16:00 bis 22:15)
 
 **Änderungen**
 
 | Zeit | Änderung | Beleg |
 |---|---|---|
 | 18:30 | Aktions-Decider für probly: Branch `decider-action` auf `main` mit `probly.decider.action` (NumPy, torch über `delayed_register`), Tests nach Backend, Literatur, CHANGELOG; Pre-commit grün, ganze Testsuite besteht (5472). Nicht gepusht. Issue- und PR-Text in `docs/probly_beitrag/pr_decider_action.md` (T8) | `2300f11` (Branch `decider-action`) |
-| 18:40 | Vorschlag zur Ablage von `probly_rl` (`docs/ablage_probly_rl.md`); geprüft, dass `probly_rl` ohne den Rest von `deepsea_rl` läuft (T2) | dieser Commit |
-| 19:30 | `AgentConfig.standard()` und `STANDARD_SETTINGS` in `probly_rl`; `ens_rainbow` nutzt sie (bitgleich, CartPole und Deep Sea geprüft); `tests/test_probly_rl_standalone.py`: `probly_rl` ohne den Rest von `deepsea_rl` (T2) | dieser Commit |
-| 19:40 | `deepsea25` in `envs.py`, `run_t12.sh` gestartet: Skalierung Deep Sea 10 bis 25 (T12) | dieser Commit |
+| 18:40 | Vorschlag zur Ablage von `probly_rl` (`docs/ablage_probly_rl.md`); geprüft, dass `probly_rl` ohne den Rest von `deepsea_rl` läuft (T2) | `ae0e92e` |
 | 19:00 | Folien-Entwurf für den 21.12.: Endziel, Belege, Testreihe, Aussagekraft, Fragen an die Teilprojekte ([Artefakt](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)) (T1, T5) | – |
+| 19:30 | `AgentConfig.standard()` und `STANDARD_SETTINGS` in `probly_rl`; `ens_rainbow` nutzt sie (bitgleich, CartPole und Deep Sea geprüft); `tests/test_probly_rl_standalone.py`: `probly_rl` ohne den Rest von `deepsea_rl` (T2) | `d7368b8` |
+| 19:40 | `deepsea25` in `envs.py`, `run_t12.sh` gestartet: Skalierung Deep Sea 10 bis 25 (T12) | `d7368b8` |
+| 20:00 | `plot_skalierung.py`: Bericht und Abbildung für T12 | `cffc647` |
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T12 | Wie skalieren Standard, Basis und DQN mit der Größe von Deep Sea? (N = 10 bis 25, langes Budget, 20 Seeds) | **probly skaliert, DQN nicht:** DQN 9, 1, 0, 0 von 20; Standard 19, 18, 17, 15; Basis 20, 16, 18, 12. Standard gegen Basis nirgends gesichert (gesamt 69/80 gegen 66/80, p = 0.66). Gefunden wird nach dem Wechsel zu UCB; der Standard kostet 40 bis 55 % mehr Rechenzeit. | Abbildung für die Abgabe; Vorsprung des Standards als Tempo formulieren | [t12](docs/versuche/2026-12-03_t12.md) |
 
 ### 03.12., Nachmittag (14:00 bis 15:30)
 
