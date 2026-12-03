@@ -130,8 +130,13 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [x] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
   *Gemessen 03.12.: allein μ = 3 besser (LunarLander −9 statt −32), in der Kombination μ = 2.
   Protokoll: `docs/versuche/2026-12-03_mu3.md`.*
-- [ ] **T38** σ in der Priorität weglassen (`per_sigma=0`); D + T + εz mit 10 % ε-Phase (`sh run_morgen2.sh`). → T34
-- [ ] **T39** Zweiter Glukose-Patient (`glucose-adult1`, nicht abgestimmt): Basis, beste Einstellungen, DQN
+- [x] **T38** σ in der Priorität weglassen (`per_sigma=0`); D + T + εz mit 10 % ε-Phase (`sh run_morgen2.sh`). → T34
+  *Gemessen 03.12.: ohne σ +0.13 statt +0.16, kein Beitrag von σ belegt; D + T + εz mit 10 % ε-Phase
+  +0.16 [+0.04, +0.29] ohne Preis auf LunarLander. Protokoll: `docs/versuche/2026-12-03_runde3.md`.*
+- [x] **T39** Zweiter Glukose-Patient (`glucose-adult1`, nicht abgestimmt): Basis, beste Einstellungen, DQN
+  *Gemessen 03.12.: alle gleichauf, nichts gesichert; Basis mit bestem schlechtesten Seed (414).
+  Protokoll: `docs/versuche/2026-12-03_glucose_adult1.md`.*
+- [ ] **T40** D + T + εz mit 10 % ε-Phase mit 20 Seeds bestätigen (Basis aus T36). → T38
   (`run_morgen2.sh`).
 
 ## Bis Anfang Januar

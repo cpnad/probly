@@ -6,6 +6,8 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-03 | [Zweiter Glukose-Patient](2026-12-03_glucose_adult1.md): `glucose-adult1`, nicht abgestimmt | Alle vier gleichauf (Basis 434, beste Einstellung 432, DQN 436), nichts gesichert, nichts schadet; die Basis hat den besten schlechtesten Seed. | `results/suite/short/summary_adult1.txt` |
+| 2026-12-03 | [σ in der Priorität, kurze ε-Phase](2026-12-03_runde3.md): `per_sigma=0`, D + T + εz mit 10 % ε-Phase | Ohne σ in der Priorität +0.13 statt +0.16, kein Beitrag belegt; D + T + εz mit 10 % ε-Phase +0.16 [+0.04, +0.29] ohne Preis auf LunarLander. | `results/suite/short/summary_runde3.txt` |
 | 2026-12-03 | [εz-greedy mit μ = 3](2026-12-03_mu3.md): allein und in der besten Einstellung | Allein ist μ = 3 besser als μ = 2 (MountainCar gleich, LunarLander −9 statt −32); in der Kombination bleibt μ = 2 vorn (+0.16 gegen +0.07). | `results/suite/short/summary_mu3.txt` |
 | 2026-12-03 | [Beste Einstellung mit 20 Seeds](2026-12-03_20seeds.md): D + P + T + εz gegen Basis und DQN | IQM 0.59 gegen 0.47, Differenz +0.11 [+0.03, +0.21] gesichert, schadet nirgends; Gewinn vor allem MountainCar (17/20 statt 4/20) und Deep Sea; Glukose-Vorsprung war Zufall. | `results/suite/short/summary_20seeds.txt` |
 | 2026-12-03 | [Deep Sea mit 30 Seeds](2026-12-03_deepsea30.md): Basis, Dueling, Thompson + UCB, beste Einstellung | Dueling 29/30 gegen 22/30 (Fisher p = 0.026), beste Einstellung mit 10 % ε-Phase ebenso und am schnellsten. | `results/suite/short/summary_deepsea30.txt` |

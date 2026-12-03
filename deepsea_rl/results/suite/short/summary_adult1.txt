@@ -1,0 +1,21 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                       glucose-adult1
+ens_switch_prior                                                                    0.36 ± 0.17 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0    0.34 ± 0.17 
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                  0.24 ± 0.32 
+dqn                                                                                 0.39 ± 0.26 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                                                       IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior                                                                      0.38     [0.23, 0.51]       0.27     10
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0      0.33     [0.23, 0.45]       0.40     10
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                    0.24     [0.01, 0.48]       0.34     10
+dqn                                                                                   0.48     [0.23, 0.55]       0.29     10
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0 ja   (gesichert besser in 0 von 1; IQM -0.04 [-0.21, +0.15])
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0               ja; Verdacht: glucose-adult1 -0.12 (p = 0.17)   (gesichert besser in 0 von 1; IQM -0.14 [-0.39, +0.13])
+dqn                                                                              ja   (gesichert besser in 0 von 1; IQM +0.10 [-0.17, +0.27])
+
+Referenzen (unten / oben):
+  glucose-adult1           408.0 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko
