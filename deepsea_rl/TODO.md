@@ -193,6 +193,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   Basis 20, 16, 18, 12. Standard gegen Basis mit langem Budget nicht gesichert (69/80 gegen 66/80, p = 0.66).
   Schritte bis zur Lösung hängen am Wechselzeitpunkt (30 % des Budgets). Offen: ε-Phase in festen Schritten
   für eine saubere Kurve, mehr Seeds auf 25×25. Protokoll: `docs/versuche/2026-12-03_t12.md`.*
+- [x] **T46** Budget-Kurve auf Deep Sea 15×15: Verschwindet der Vorsprung des Standards mit mehr Schritten? → T12
+  *Erledigt 03.12.: 15.000 bis 60.000 Schritte, 20 Seeds. Standard 17, 19, 18, 18 von 20; Basis 13, 15, 17, 16.
+  Der Abstand schrumpft von 4 auf 1 bis 2 Seeds: Der Standard hilft vor allem bei knappem Budget.
+  `sh run_budget15.sh`, Protokoll: `docs/versuche/2026-12-03_t46.md`.*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

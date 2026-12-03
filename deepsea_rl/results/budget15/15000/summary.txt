@@ -1,0 +1,6 @@
+Umgebung             Variante                   Seeds   Ende (ohne Zufall)   Ø Kurve  Zeit/Lauf
+------------------------------------------------------------------------------------------------
+deepsea15            Ensemble ε → UCB + Prior      20        0.64 ± 0.47        0.23        71s
+deepsea15            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.84 ± 0.35        0.23        77s
+
+Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte

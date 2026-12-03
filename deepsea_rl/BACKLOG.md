@@ -1,7 +1,7 @@
 # Backlog
 
 Was sich geändert hat, was getestet wurde, was herauskam und was daraus als Nächstes folgt.
-Stand: **03.12., 22:15** (letzter Test T12).
+Stand: **03.12., 23:00** (letzter Test T46).
 
 Die anderen Listen bleiben, wofür sie da sind: [`TODO.md`](TODO.md) hat alle Aufgaben nach Termin,
 [`IDEEN.md`](IDEEN.md) alle Ideen nach Thema, [`UEBERSICHT.md`](UEBERSICHT.md) ordnet die Ideen den
@@ -33,8 +33,8 @@ Diese Datei verbindet sie in einer Zeitleiste.
   (ohne: 10/20 statt 17/20 oben, T43), εz-greedy für den Gesamtgewinn (T31). Überflüssig ist nur σ in
   der Priorität; mit σ kostet LunarLander gesichert etwas (T41, T42).
 - **probly skaliert, DQN nicht:** Auf Deep Sea 20×20 und 25×25 löst DQN 0/40, Standard 32/40, Basis
-  30/40 (T12). Mit langem Budget ist der Standard nicht häufiger erfolgreich als die Basis (69/80 gegen
-  66/80): Sein Vorsprung auf der Testreihe ist Tempo.
+  30/40 (T12). Der Standard hilft vor allem bei knappem Budget: Auf 15×15 löst er schon mit 15.000
+  Schritten 17/20, die Basis erst mit 45.000 (T46). Mit reichlich Budget holt die Basis fast auf.
 - **Aktionswahl schlägt Bonus:** Im selben DQN löst UCB Deep Sea 10×10 in 30/30 und 15×15 in 21/30,
   der Weltmodell-Bonus auf die Belohnung nur 11/30 und 5/30 (T7). Der Bonus ist der Weg für PPO und
   SAC, nicht für DQN.
@@ -97,7 +97,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
-### 03.12., Abend (16:00 bis 22:15)
+### 03.12., Abend (16:00 bis 23:00)
 
 **Änderungen**
 
@@ -109,12 +109,14 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 | 19:30 | `AgentConfig.standard()` und `STANDARD_SETTINGS` in `probly_rl`; `ens_rainbow` nutzt sie (bitgleich, CartPole und Deep Sea geprüft); `tests/test_probly_rl_standalone.py`: `probly_rl` ohne den Rest von `deepsea_rl` (T2) | `d7368b8` |
 | 19:40 | `deepsea25` in `envs.py`, `run_t12.sh` gestartet: Skalierung Deep Sea 10 bis 25 (T12) | `d7368b8` |
 | 20:00 | `plot_skalierung.py`: Bericht und Abbildung für T12 | `cffc647` |
+| 22:25 | `run_budget15.sh`: Budget-Kurve auf 15×15 (T46); T7-Protokoll korrigiert (Testreihe nutzt auf 15×15 30.000 Schritte, nicht 15.000) | dieser Commit |
 
 **Tests und Ergebnisse**
 
 | Test | Frage | Ergebnis | Folge | Protokoll |
 |---|---|---|---|---|
-| T12 | Wie skalieren Standard, Basis und DQN mit der Größe von Deep Sea? (N = 10 bis 25, langes Budget, 20 Seeds) | **probly skaliert, DQN nicht:** DQN 9, 1, 0, 0 von 20; Standard 19, 18, 17, 15; Basis 20, 16, 18, 12. Standard gegen Basis nirgends gesichert (gesamt 69/80 gegen 66/80, p = 0.66). Gefunden wird nach dem Wechsel zu UCB; der Standard kostet 40 bis 55 % mehr Rechenzeit. | Abbildung für die Abgabe; Vorsprung des Standards als Tempo formulieren | [t12](docs/versuche/2026-12-03_t12.md) |
+| T12 | Wie skalieren Standard, Basis und DQN mit der Größe von Deep Sea? (N = 10 bis 25, langes Budget, 20 Seeds) | **probly skaliert, DQN nicht:** DQN 9, 1, 0, 0 von 20; Standard 19, 18, 17, 15; Basis 20, 16, 18, 12. Standard gegen Basis nirgends gesichert (gesamt 69/80 gegen 66/80, p = 0.66). Gefunden wird nach dem Wechsel zu UCB; der Standard kostet 40 bis 55 % mehr Rechenzeit. | Abbildung für die Abgabe; T46 | [t12](docs/versuche/2026-12-03_t12.md) |
+| T46 | Verschwindet der Vorsprung des Standards mit mehr Schritten? (15×15, 15.000 bis 60.000 Schritte, 20 Seeds) | Er schrumpft: Standard 17, 19, 18, 18 von 20; Basis 13, 15, 17, 16. Einzeln nicht gesichert. | Standard als stichprobeneffizienter formulieren, nicht als häufiger erfolgreich | [t46](docs/versuche/2026-12-03_t46.md) |
 
 ### 03.12., Nachmittag (14:00 bis 15:30)
 
