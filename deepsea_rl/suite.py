@@ -5,7 +5,9 @@ Rechnet jede Einstellung auf allen Umgebungen der Testreihe, normiert die Return
 
 - je Umgebung: normierter Return ohne Zufall am Ende (Mittel ± Std. über Seeds)
 - Gesamtwert: IQM (Mittel der mittleren 50 %) über alle Läufe aller Umgebungen, mit 95-%-Intervall
-  aus einem nach Umgebungen geschichteten Bootstrap (wie in rliable)
+  aus einem nach Umgebungen geschichteten Bootstrap (wie in rliable). Umgebungen mit
+  ``Reference.in_total=False`` (Glukose, T44) zählen nur für „schadet nirgends“, nicht im Gesamtwert;
+  --alle-im-gesamtwert nimmt sie wieder auf (so wurden die Berichte bis T43 gerechnet).
 - „schadet nirgends“: in welchen Umgebungen eine Einstellung um mehr als --harm (normiert) unter der
   Basis liegt und ein einseitiger Mann-Whitney-Test das mit p < --alpha stützt. Liegt sie nur im
   Mittel darunter, ohne dass der Test es stützt, steht die Umgebung unter „Verdacht“.
@@ -71,12 +73,14 @@ class Reference:
 
     Ist ``fixed_action`` gesetzt, ist ``low`` der Return einer Strategie, die immer diese Aktion
     wählt (berechnet auf denselben Startzuständen wie die Bewertung der Agenten).
+    Mit ``in_total=False`` zählt die Umgebung nur für „schadet nirgends“, nicht im Gesamtwert.
     """
 
     low: float | None
     high: float
     note: str
     fixed_action: int | None = None
+    in_total: bool = True
 
 
 REFERENCES = {
@@ -86,9 +90,11 @@ REFERENCES = {
     "acrobot": Reference(-500.0, -100.0, "nie oben / Gymnasium-Schwelle „gelöst“"),
     "cartpole": Reference(20.0, 475.0, "etwa Zufall / Gymnasium-Schwelle „gelöst“"),
     "lunarlander": Reference(-200.0, 200.0, "etwa Zufall / Gymnasium-Schwelle „gelöst“"),
+    # Glukose nur für „schadet“ (T44): der Endwert aus 3 Bewertungsepisoden ist vor allem Rauschen
     "glucose-adolescent1": Reference(None, 480.0, "feste Grundrate (1.0×) / jeder Schritt ohne Risiko",
-                                     fixed_action=2),
-    "glucose-adult1": Reference(None, 480.0, "feste Grundrate (1.0×) / jeder Schritt ohne Risiko", fixed_action=2),
+                                     fixed_action=2, in_total=False),
+    "glucose-adult1": Reference(None, 480.0, "feste Grundrate (1.0×) / jeder Schritt ohne Risiko", fixed_action=2,
+                                in_total=False),
     "jaxtari-freeway": Reference(0.0, 20.0, "grob: nie drüben / 20 Überquerungen, noch nachprüfen"),
 }
 
@@ -246,13 +252,15 @@ def compare(values: list[float], basis: list[float], ref: tuple[float, float], h
 
 
 def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup], basis: Setup,
-           harm: float, alpha: float = 0.05) -> tuple[str, dict]:
+           harm: float, alpha: float = 0.05, all_in_total: bool = False) -> tuple[str, dict]:
     """Text für die Konsole und dieselben Zahlen als dict (für summary.json)."""
     names = [st.name for st in setups if st.name in data]
     envs = [e for e in refs if all(e in data.get(n, {}) for n in names)]
+    total_envs = [e for e in envs if all_in_total or REFERENCES[e].in_total]
     missing = sorted({e for n in names for e in data[n]} - set(envs))
     width = max([len(n) for n in names] + [12])
-    lines, numbers = [], {"envs": envs, "references": {e: refs[e] for e in envs}, "setups": {}}
+    lines, numbers = [], {"envs": envs, "total_envs": total_envs, "references": {e: refs[e] for e in envs},
+                          "setups": {}}
 
     lines.append("Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds")
     lines.append(f"{'Einstellung':<{width}} " + " ".join(f"{e[:14]:>15}" for e in envs))
@@ -263,12 +271,14 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
             cells.append(f"{v.mean():>7.2f} ± {v.std():<5.2f}")
         lines.append(f"{n:<{width}} " + " ".join(cells))
 
-    lines += ["", "Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)",
+    only_harm = [e for e in envs if e not in total_envs]
+    lines += ["", "Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)"
+                  + (f"; ohne {', '.join(only_harm)} (nur für „schadet“)" if only_harm else ""),
               f"{'Einstellung':<{width}} {'IQM Ende':>9} {'Intervall':>16} {'IQM Kurve':>10} {'Läufe':>6}"]
     for n in names:
-        ends = [normalize(np.array(data[n][e]["end"]), refs[e]) for e in envs]
-        curves = [normalize(np.array(data[n][e]["curve"]), refs[e]) for e in envs]
-        if envs:
+        ends = [normalize(np.array(data[n][e]["end"]), refs[e]) for e in total_envs]
+        curves = [normalize(np.array(data[n][e]["curve"]), refs[e]) for e in total_envs]
+        if total_envs:
             lo, hi = iqm_interval(ends)
             total_end, total_curve = iqm(np.concatenate(ends)), iqm(np.concatenate(curves))
         else:
@@ -284,7 +294,7 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
         lines += ["", f"Schadet nirgends? Vergleich mit der Basis {basis.name}: schadet = normierter Mittelwert "
                       f"mehr als {harm} darunter und Mann-Whitney (einseitig) p < {alpha}; "
                       f"Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall"]
-        basis_ends = [normalize(np.array(data[basis.name][e]["end"]), refs[e]) for e in envs]
+        basis_ends = [normalize(np.array(data[basis.name][e]["end"]), refs[e]) for e in total_envs]
         for n in names:
             if n == basis.name:
                 continue
@@ -296,8 +306,8 @@ def report(data: dict, refs: dict[str, tuple[float, float]], setups: list[Setup]
                 f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.3f})" for e in harms)
             if suspect:
                 verdict += "; Verdacht: " + ", ".join(f"{e} {res[e][0]:+.2f} (p = {res[e][1]:.2f})" for e in suspect)
-            ends = [normalize(np.array(data[n][e]["end"]), refs[e]) for e in envs]
-            d, dlo, dhi = iqm_diff_interval(ends, basis_ends) if envs else (float("nan"),) * 3
+            ends = [normalize(np.array(data[n][e]["end"]), refs[e]) for e in total_envs]
+            d, dlo, dhi = iqm_diff_interval(ends, basis_ends) if total_envs else (float("nan"),) * 3
             lines.append(f"{n:<{width}} {verdict}   (gesichert besser in {len(better)} von {len(envs)}; "
                          f"IQM {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}])")
             numbers["setups"][n]["vs_basis"] = {
@@ -344,6 +354,8 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--report-only", action="store_true")
     p.add_argument("--name", default="summary", help="Dateiname des Berichts ohne Endung (Standard: summary)")
+    p.add_argument("--alle-im-gesamtwert", action="store_true",
+                   help="auch Umgebungen mit in_total=False (Glukose) in den Gesamtwert nehmen, wie bis T43")
     args = p.parse_args()
 
     setups = [parse_setup(t) for t in args.setups]
@@ -378,7 +390,7 @@ def main() -> None:
         print("Keine Ergebnisse gefunden.")
         return
     refs = references([e for e in envs if any(e in d for d in data.values())], out)
-    text, numbers = report(data, refs, setups, basis, args.harm, args.alpha)
+    text, numbers = report(data, refs, setups, basis, args.harm, args.alpha, args.alle_im_gesamtwert)
     print("\n" + text)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{args.name}.txt").write_text(text + "\n")

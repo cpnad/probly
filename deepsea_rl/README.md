@@ -77,11 +77,13 @@ unter `results/` stammen von dort.
 | `agents.py` | die 10 Varianten der Experimente (DQN, Ensemble ε/UCB/ε→UCB, mit Prior, Bootstrapped DQN, MC-Dropout), gebaut aus `probly_rl` |
 | `probly_contrib/decider_action/` | Prototyp für einen Beitrag an probly: Aktionswahl aus einer probly-Stichprobe (`action_from_mean`, `_ucb`, `_lcb`, `_thompson`), NumPy und torch. `agents.py` wählt seine Aktionen damit; die Ergebnisse sind bitgleich zu vorher |
 | `benchmark.py` | Vergleich über Umgebungen, Varianten, Seeds und Budgets; JSON pro Lauf, Tabelle, Lernkurven |
-| `probly_rl/sb3.py` | probly mit stable-baselines3: Weltmodell-Bonus für jeden Algorithmus (`WorldModelBonus`), SAC mit Optimistic Actor-Critic (`OptimisticSAC`), unsere Umgebungen als gymnasium (`to_gym`) |
+| `probly_rl/sb3.py` | probly mit stable-baselines3: Weltmodell-Bonus mit optionalem Sicherheits-Fallback für jeden Algorithmus (`WorldModelBonus`), SAC mit Optimistic Actor-Critic (`OptimisticSAC`), unsere Umgebungen als gymnasium (`to_gym`) |
 | `sb3_vergleich.py` | PPO gegen PPO mit Weltmodell-Bonus, SAC gegen Optimistic SAC; JSON pro Lauf, Tabelle |
+| `bonus_oder_ucb.py` | T7: derselbe DQN mit UCB, mit Weltmodell-Bonus auf die Belohnung oder beidem, auf Deep Sea |
 | `run_kombinationen.sh` | Kombinationen mit anderen RL-Verfahren auf der Testreihe (T29) |
-| `suite.py` | Testreihe über 6 Umgebungen (Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose): normierte Returns, Gesamtwert (IQM mit Bootstrap-Intervall), „schadet nirgends“ gegen eine Basis |
+| `suite.py` | Testreihe über 6 Umgebungen (Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose): normierte Returns, Gesamtwert (IQM mit Bootstrap-Intervall, ohne Glukose seit T44), „schadet nirgends“ gegen eine Basis |
 | `plot_deepsea.py` | Anteil gelöster Seeds über die Schritte, für Deep-Sea-Ergebnisse aus `benchmark.py` |
+| `plot_testreihe.py` | normierter Return je Umgebung der Testreihe, Basis gegen Standard (Abbildung der Ergebnisseite) |
 | `deepsea_agents.py`, `compare.py` | ursprünglicher Versuch (Proof of Concept) mit Heatmaps von Besuchen und σ |
 | `seed_eval.py` | einfacher DQN auf Deep Sea über viele Seeds |
 

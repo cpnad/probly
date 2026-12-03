@@ -1,0 +1,19 @@
+Gelöst am Ende (letzte Bewertung ohne Zufall), Fisher-Test gegen ens_switch_prior (zweiseitig),
+Median der Schritte bis zur ersten gelösten Bewertung, Mittel der Kurve
+
+deepsea10
+  dqn                       6/30  erste Lösung      inf  Kurve  0.13     4 s  p = 0.000
+  dqn_bonus                11/30  erste Lösung      inf  Kurve  0.21    13 s  p = 0.000
+  ens_eps_prior            26/30  erste Lösung     4000  Kurve  0.53    25 s  p = 0.112
+  ens_eps_prior_bonus      23/30  erste Lösung     4000  Kurve  0.52    38 s  p = 0.011
+  ens_switch_prior         30/30  erste Lösung     4000  Kurve  0.63    28 s  
+  ens_switch_prior_bonus   30/30  erste Lösung     4000  Kurve  0.63    38 s  p = 1.000
+
+deepsea15
+  dqn                       2/30  erste Lösung      inf  Kurve  0.03     9 s  p = 0.000
+  dqn_bonus                 5/30  erste Lösung      inf  Kurve  0.09    29 s  p = 0.000
+  ens_eps_prior             6/30  erste Lösung      inf  Kurve  0.06    52 s  p = 0.000
+  ens_eps_prior_bonus       9/30  erste Lösung      inf  Kurve  0.09    76 s  p = 0.004
+  ens_switch_prior         21/30  erste Lösung    12000  Kurve  0.23    62 s  
+  ens_switch_prior_bonus   19/30  erste Lösung    14250  Kurve  0.21    88 s  p = 0.785
+

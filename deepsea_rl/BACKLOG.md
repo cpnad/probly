@@ -1,7 +1,7 @@
 # Backlog
 
 Was sich geändert hat, was getestet wurde, was herauskam und was daraus als Nächstes folgt.
-Stand: **03.12., 14:00** (letzter Test T43).
+Stand: **03.12., 15:30** (letzter Test T7).
 
 Die anderen Listen bleiben, wofür sie da sind: [`TODO.md`](TODO.md) hat alle Aufgaben nach Termin,
 [`IDEEN.md`](IDEEN.md) alle Ideen nach Thema, [`UEBERSICHT.md`](UEBERSICHT.md) ordnet die Ideen den
@@ -23,8 +23,8 @@ Diese Datei verbindet sie in einer Zeitleiste.
 ## Stand in Kürze
 
 - **Standard:** D + P + T + εz ohne σ in der Priorität, als Variante `ens_rainbow`. Gegen die Basis
-  IQM 0.61 zu 0.46, Differenz +0.15 [+0.09, +0.21] über 40 Seeds, schadet in keiner Umgebung (T36, T41,
-  T42). Gesichert besser auf Deep Sea (38/40 gegen 30/40) und MountainCar (34/40 gegen 8/40 oben).
+  IQM 0.67 zu 0.53, Differenz +0.14 [+0.08, +0.21] über 40 Seeds, schadet in keiner Umgebung (T36, T41,
+  T42; Gesamtwert ohne Glukose seit T44). Gesichert besser auf Deep Sea (38/40 gegen 30/40) und MountainCar (34/40 gegen 8/40 oben).
 - **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
   nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).
 - **probly trägt den Gewinn:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf IQM 0.31
@@ -32,49 +32,48 @@ Diese Datei verbindet sie in einer Zeitleiste.
 - **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35), Prioritized Replay für MountainCar
   (ohne: 10/20 statt 17/20 oben, T43), εz-greedy für den Gesamtgewinn (T31). Überflüssig ist nur σ in
   der Priorität; mit σ kostet LunarLander gesichert etwas (T41, T42).
-- **Schwachstellen:** Glukose unterscheidet die Einstellungen kaum (T36, T39). CartPole liegt etwa
-  gleichauf mit der Basis, der Standard gewinnt dort nichts.
+- **Aktionswahl schlägt Bonus:** Im selben DQN löst UCB Deep Sea 10×10 in 30/30 und 15×15 in 21/30,
+  der Weltmodell-Bonus auf die Belohnung nur 11/30 und 5/30 (T7). Der Bonus ist der Weg für PPO und
+  SAC, nicht für DQN.
+- **Schwachstellen:** Glukose unterscheidet die Einstellungen nicht, der Endwert ist dort vor allem
+  Rauschen; sie zählt nur noch für „schadet“ (T44). CartPole und LunarLander liegen gleichauf mit der
+  Basis.
 - **stable-baselines3:** Weltmodell-Bonus für PPO und Optimistic Actor-Critic für SAC wirken, beide
-  mit 10 Seeds gesichert (T33).
+  mit 10 Seeds gesichert (T33). `WorldModelBonus` hat jetzt auch den Sicherheits-Fallback aus
+  `simglucose`, mit dem Regler als Parameter (T7).
 
 ## Nächste Schritte
 
-Abgeleitet aus den Ergebnissen unten. Offene Todos (T44, T45) stehen auch in [`TODO.md`](TODO.md).
-
-### Jetzt: Testreihe nachschärfen
-
-| # | Schritt | Warum (Ergebnis) | Bezug |
-|---|---|---|---|
-| 1 | **T44** Glukose in der Testreihe klären | Der frühere Vorsprung war Zufall (T36), beim zweiten Patienten liegen alle gleichauf (T39), normiert liegen alle nahe 0 (T28). In T42 ist der Standard dort zwar gesichert besser, hat aber den schlechtesten Einzel-Seed (364). Entweder Bezugswerte in `REFERENCES` anpassen oder Glukose nur noch für „schadet“ nutzen und nicht im Gesamtwert. | T28, T39, T42, I39 |
+Abgeleitet aus den Ergebnissen unten. Alle Todos stehen auch in [`TODO.md`](TODO.md).
 
 Befehle (im Ordner `deepsea_rl` mit aktiver `.venv`, Setup im [`README.md`](README.md)):
 
 ```sh
 # Standard als Einstellung (rechnet wie ens_rainbow); so werden die vorhandenen 40 Seeds je Umgebung wiederverwendet
 STD="ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0"
-python suite.py --report-only --name summary_t42_40seeds --basis ens_switch_prior --seeds $(seq 0 39) --setups ens_switch_prior "$STD"
+python suite.py --report-only --name summary_t44 --basis ens_switch_prior --seeds $(seq 0 39) --setups ens_switch_prior "$STD"
+python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 ```
 
 ### Bis zur Vorstellung am 21.12.
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 2 | Folie mit dem Endziel und den Belegen | Jetzt mit klarer Botschaft: probly trägt den Gewinn (T34), +0.15 gesichert über 40 Seeds, auch auf frischen Seeds (T42), Dueling löst Deep Sea 15×15 in 29/30 statt 22/30 (T35), probly wirkt auch in PPO und SAC (T33). | T1, T5 |
-| 3 | **T45** Ergebnisseite `docs/seite/index.html` nachziehen | Zuletzt am 02.12. geändert; Testreihe, Kombinationen und SB3 fehlen. | T1 |
-| 4 | Mit dem Team `simglucose` abstimmen | Der Weltmodell-Bonus (`WorldModelBonus`) ist eine allgemeine Fassung ihres Wrappers und wirkt mit PPO (T33). Gute Grundlage, um eine gemeinsame Version zu bauen, danach Aktionswahl gegen Belohnung auf Deep Sea (I35). | T7, I37 |
-| 5 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. | T8, I31 |
-| 6 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. | T2 |
+| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.14 gesichert über 40 Seeds, auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). | T1, T5 |
+| 2 | Mit dem Team `simglucose` abstimmen | `WorldModelBonus` deckt jetzt Bonus und Fallback ihres Wrappers ab (T7). Zu klären: Ihr Regler liefert eine Insulinrate, der Fallback erwartet eine Aktion; behalten sie die Gauß-Ausgabe mit aleatorisch und epistemisch getrennt? | T7, I37 |
+| 3 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. | T8, I31 |
+| 4 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. | T2 |
 
 ### Bis zur Abgabe im Februar
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 7 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
-| 8 | Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow` | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
-| 9 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
-| 10 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
-| 11 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
-| 12 | μ von εz-greedy an σ koppeln | Allein ist μ = 3 besser, in der Kombination μ = 2 (T37). | I49 |
+| 5 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
+| 6 | Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow` | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
+| 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
+| 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
+| 9 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
+| 10 | μ von εz-greedy an σ koppeln | Allein ist μ = 3 besser, in der Kombination μ = 2 (T37). | I49 |
 
 ### Abgeschlossen, nicht weiter verfolgen
 
@@ -87,11 +86,31 @@ python suite.py --report-only --name summary_t42_40seeds --basis ens_switch_prio
 | NoisyNets statt ε | bringen DQN nichts | T29 |
 | σ in der Priorität (`per_sigma`) | kein Beitrag (+0.01 [−0.04, +0.05] über 40 Seeds), kostet auf LunarLander | T38, T41, T42 |
 | Prioritized Replay weglassen (D + T + εz) | schadet gegen den Standard auf MountainCar (p = 0.004) | T34, T43 |
+| Weltmodell-Bonus für DQN | hilft kaum (6/30 → 11/30, nicht gesichert), mit UCB zusammen nichts | T7 |
+| Glukose im Gesamtwert | Endwert vor allem Rauschen; zählt nur noch für „schadet“ | T44 |
 | εz-greedy mit μ = 1.5 | schlechter als μ = 2 | T32 |
 
 ## Verlauf
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
+
+### 03.12., Nachmittag (14:00 bis 15:30)
+
+**Änderungen am Code**
+
+| Zeit | Änderung | Beleg |
+|---|---|---|
+| 14:30 | `suite.py`: `Reference.in_total`, Glukose nur noch für „schadet“, nicht im Gesamtwert; `--alle-im-gesamtwert` rechnet wie bisher (alter Bericht bitgleich), Test dazu | dieser Commit |
+| 14:45 | `WorldModelBonus`: Sicherheits-Fallback aus `simglucose` (`fallback`, `fallback_quantile`, `fallback_threshold`, `fallback_penalty`) und Bewertungsmodus (`training`); ohne Fallback bitgleich (T33-Lauf nachgerechnet), Test dazu | dieser Commit |
+| 14:50 | `bonus_oder_ucb.py` und `run_t7.sh` für T7; `plot_testreihe.py` für die Ergebnisseite | dieser Commit |
+| 15:30 | Ergebnisseite `docs/seite/index.html` auf Stand 03.12. (T45) | dieser Commit |
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T7 | Wirkt die Unsicherheit besser in der Aktionswahl oder als Bonus auf die Belohnung? (Deep Sea, 30 Seeds) | **Aktionswahl:** UCB 30/30 (10×10) und 21/30 (15×15), DQN + Bonus 11/30 und 5/30 (p < 0.001). Der Bonus hilft DQN etwas (nicht gesichert), mit UCB zusammen nichts. | Bonus für PPO und SAC, UCB für DQN; Abstimmung mit `simglucose` | [t7](docs/versuche/2026-12-03_t7.md) |
+| T44 | Wie verrauscht ist Glukose in der Testreihe? (keine neuen Läufe) | Vor allem Rauschen: Rangkorrelation zweier Bewertungen desselben Laufs 0.02; mit weniger Rauschen Basis und Standard gleichauf. Standard ohne Glukose im Gesamtwert +0.14 [+0.08, +0.21]. | Glukose nur für „schadet“ | [t44](docs/versuche/2026-12-03_t44.md) |
 
 ### 03.12., Nachmittag (Lauf 11:16 bis 14:00)
 
@@ -99,7 +118,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Zeit | Änderung | Beleg |
 |---|---|---|
-| 14:00 | `ens_rainbow` ohne σ in der Priorität (`per_sigma=0`), Test angepasst | dieser Commit |
+| 14:00 | `ens_rainbow` ohne σ in der Priorität (`per_sigma=0`), Test angepasst | `c52cdba` |
 
 **Tests und Ergebnisse**
 

@@ -43,6 +43,11 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   Der Wrapper ruft glukose-eigene Funktionen auf und muss dafür verallgemeinert werden (Schätzer für
   jede Umgebung, Fallback-Regler als Parameter). Dann auf Deep Sea vergleichen: Unsicherheit in der
   Aktionswahl (UCB) gegen Unsicherheit als Bonus auf die Belohnung. → I16, I35, I37
+  *Stand 03.12.: Verallgemeinert und verglichen. `WorldModelBonus` hat jetzt den Fallback mit dem Regler
+  als Parameter und einen Bewertungsmodus. Auf Deep Sea wirkt UCB viel stärker als der Bonus (30/30 und
+  21/30 gegen DQN + Bonus 11/30 und 5/30, `sh run_t7.sh`). Offen: mit dem Glukose-Team abstimmen
+  (Regler liefert eine Rate statt einer Aktion; Gauß-Ausgabe übernehmen?). Protokoll:
+  `docs/versuche/2026-12-03_t7.md`.*
 
 ## Baustein 1 verbessern (jetzt dran: T24)
 
@@ -151,10 +156,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [x] **T43** D + T + εz (ohne Prioritized Replay) mit 20 Seeds (`sh run_t42.sh`); mit 10 Seeds gleich gut (T34). → I44, I50
   *Gemessen 03.12.: gegen die Basis +0.09 [+0.01, +0.19], gegen den Standard schadet es auf MountainCar
   (10/20 statt 17/20 oben, p = 0.004). Prioritized Replay bleibt. Protokoll: `docs/versuche/2026-12-03_t43.md`.*
-- [ ] **T44** Glukose in der Testreihe klären: Bezugswerte in `REFERENCES` anpassen oder Glukose nur für
+- [x] **T44** Glukose in der Testreihe klären: Bezugswerte in `REFERENCES` anpassen oder Glukose nur für
   „schadet“ nutzen, nicht im Gesamtwert. Grund: T28, T36, T39 zeigen dort keine Unterschiede. → I39
-- [ ] **T45** Ergebnisseite `docs/seite/index.html` auf Stand bringen (zuletzt 02.12.): Testreihe,
+  *Erledigt 03.12.: Der Endwert ist auf Glukose vor allem Rauschen (Rangkorrelation zweier Bewertungen 0.02).
+  Glukose zählt jetzt nur für „schadet“ (`Reference.in_total`), `--alle-im-gesamtwert` rechnet wie bisher.
+  Standard über 40 Seeds damit +0.14 [+0.08, +0.21]. Protokoll: `docs/versuche/2026-12-03_t44.md`.*
+- [x] **T45** Ergebnisseite `docs/seite/index.html` auf Stand bringen (zuletzt 02.12.): Testreihe,
   Kombinationen, SB3, neuer Standard. → T1
+  *Erledigt 03.12.: neue Abschnitte Testreihe, Bausteine, neuer Standard (Abbildung `img/testreihe.png`
+  aus `plot_testreihe.py`), PPO und SAC, Aktionswahl oder Belohnung (T7); Fazit und offene Punkte nachgezogen.*
 
 ## Bis Anfang Januar
 

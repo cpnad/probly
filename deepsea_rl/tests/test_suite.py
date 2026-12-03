@@ -89,6 +89,22 @@ def test_report_flags_harm_only_with_test_support(monkeypatch):
     assert numbers["setups"]["dqn"]["iqm_end"] == pytest.approx(0.5)
 
 
+def test_report_leaves_safety_only_envs_out_of_total(monkeypatch):
+    monkeypatch.setitem(suite.REFERENCES, "a", suite.Reference(0.0, 1.0, ""))
+    monkeypatch.setitem(suite.REFERENCES, "g", suite.Reference(0.0, 1.0, "", in_total=False))
+    refs = {"a": (0.0, 1.0), "g": (0.0, 1.0)}
+    low, high = [0.50, 0.52, 0.48, 0.51, 0.49], [0.10, 0.12, 0.08, 0.11, 0.09]
+    data = {"dqn": {"a": {"end": low, "curve": low}, "g": {"end": low, "curve": low}},
+            "ens_eps": {"a": {"end": low, "curve": low}, "g": {"end": high, "curve": high}}}
+    setups, basis = [parse_setup("dqn"), parse_setup("ens_eps")], parse_setup("dqn")
+    text, numbers = report(data, refs, setups, basis, 0.1)
+    vs = numbers["setups"]["ens_eps"]["vs_basis"]
+    assert numbers["total_envs"] == ["a"] and vs["iqm_diff"] == pytest.approx(0.0)
+    assert vs["harms"] == ["g"] and "ohne g (nur für" in text  # zählt weiter für „schadet“
+    _, numbers = report(data, refs, setups, basis, 0.1, all_in_total=True)
+    assert numbers["total_envs"] == ["a", "g"] and numbers["setups"]["ens_eps"]["vs_basis"]["iqm_diff"] < 0
+
+
 def test_compare_without_spread_or_with_few_seeds():
     assert suite.compare([1.0, 1.0], [1.0, 1.0], (0.0, 1.0), 0.1, 0.05)[3] == ""
     # zwei gegen zwei Seeds: der Test kann p < 0.05 gar nicht erreichen, also nur Verdacht

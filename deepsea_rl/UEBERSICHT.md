@@ -99,7 +99,7 @@ gezielt zu erkunden, machen aber ein anderes Netz unsicher und setzen σ an eine
 
 *Stand 03.12.:* Zu Punkt 1: Den Bonus ins Lernziel des DQN zu legen hat geschadet (T22). Ein
 Weltmodell-Bonus auf die Belohnung wirkt dagegen mit PPO (Deep Sea 10×10 in 9/10 statt 2/10, T33).
-Den direkten Vergleich auf Deep Sea gibt es noch nicht (T7). Zu Punkt 3: β normalisieren hat für den DQN
+Der direkte Vergleich auf Deep Sea (T7): Bei DQN wirkt die Unsicherheit in der Aktionswahl viel stärker als im Bonus auf die Belohnung. Zu Punkt 3: β normalisieren hat für den DQN
 nicht geholfen (T25), die ε-Phase bleibt der robuste Weg. Auf der Glukose-Simulation unterscheiden sich
 die Einstellungen kaum (T36, T39).
 
@@ -145,9 +145,9 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 | Idee | Status | Todo |
 |---|---|---|
 | I45 PPO und SAC aus stable-baselines3 | erledigt: PPO + Weltmodell-Bonus löst Deep Sea 10×10 in 9/10 statt 2/10 (p < 0.01) | T29, T33 |
-| I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | teilweise: Bonus wirkt mit PPO; Abstimmung mit `simglucose` offen | T7 |
-| I35 Wo wirkt Unsicherheit besser: Aktionswahl oder Belohnung? | geplant | T7 |
-| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | teilweise: `WorldModelBonus` ist eine allgemeine Fassung des Bonus, Fallback fehlt | T7, T26 |
+| I16 Explorations-Bonus, mit dem Wrapper aus `simglucose` abstimmen | teilweise: Bonus wirkt mit PPO, hilft DQN kaum (T7); Abstimmung mit dem Team offen | T7 |
+| I35 Wo wirkt Unsicherheit besser: Aktionswahl oder Belohnung? | **erledigt: bei DQN in der Aktionswahl, 30/30 und 21/30 gegen 11/30 und 5/30 mit Bonus** | T7 |
+| I37 Wrapper verallgemeinern: Schätzer für jede Umgebung, Fallback-Regler als Parameter | teilweise: `WorldModelBonus` hat Bonus und Fallback mit Regler als Parameter; Gauß-Ausgabe und Abstimmung mit dem Team offen | T7, T26 |
 | I48 Weltmodell-Bonus für MountainCar | offen | – |
 
 ### Baustein 3: Sicherheit und stufenlose Aktionen
@@ -162,7 +162,7 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 
 | Idee | Status | Todo |
 |---|---|---|
-| I39 Testreihe über mehrere Umgebungen statt nur Deep Sea | erledigt: `suite.py`, 6 Umgebungen, „schadet“ nur mit Mann-Whitney-Test | T24, T28 |
+| I39 Testreihe über mehrere Umgebungen statt nur Deep Sea | erledigt: `suite.py`, 6 Umgebungen, „schadet“ nur mit Mann-Whitney-Test; Glukose seit T44 nur für „schadet“, nicht im Gesamtwert | T24, T28, T44 |
 | I1 Aussagekraft auf 15×15 (Power) | teilweise: ausgerechnet | T5 |
 | I6 Ablationen | teilweise: Länge der ε-Phase, Ablation des neuen Standards; β, K, Prior-Stärke offen | T15, T34 |
 | I8 Regret und IQM | teilweise: IQM und IQM-Differenz mit Bootstrap-Intervall in `suite.py`; Regret offen | T18 |
@@ -200,9 +200,9 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 |---|---|---|---|---|---|
 | 0 probly macht unsicher | 8 | 0 | 2 | 1 | 5 |
 | 1 Aktionswahl und Zukunft | 13 | 10 | 2 | 0 | 1 |
-| 2 Belohnung | 5 | 1 | 2 | 1 | 1 |
+| 2 Belohnung | 5 | 2 | 2 | 0 | 1 |
 | 3 Sicherheit und stufenlose Aktionen | 3 | 0 | 1 | 0 | 2 |
 | Belege: Deep Sea und Testreihe | 12 | 1 | 3 | 5 | 3 |
 | Team und Vorstellung | 4 | 0 | 1 | 2 | 1 |
 | Beiträge an probly | 5 | 0 | 2 | 2 | 1 |
-| **gesamt** | **50** | **12** | **13** | **11** | **14** |
+| **gesamt** | **50** | **13** | **13** | **10** | **14** |

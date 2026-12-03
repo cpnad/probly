@@ -7,6 +7,9 @@ UCB in the action choice needs our own DQN. For other algorithms probly can dock
    disagreement becomes an exploration bonus on the reward. A general form of the uncertainty
    wrapper of the glucose project (``glucose_rl/wrappers.py`` in the branch ``simglucose``): the
    bonus is ``beta * min(sigma / running mean of sigma, clip)``, with warm-up and linear decay.
+   Like there, an optional safety fallback hands the step to a given controller when sigma of the
+   planned action is above a quantile of the recent sigmas; ``training = False`` switches bonus,
+   fallback penalty and data collection off for evaluation.
 2. :class:`OptimisticSAC` (continuous actions): Optimistic Actor-Critic (Ciosek et al., 2019). SAC
    already has several critics; probly turns their predictions into a sample and gives sigma. The
    exploration action is shifted along the gradient of the upper bound mean + beta_ub * sigma,
@@ -31,6 +34,8 @@ from probly.representation.sample.torch import TorchSample
 from probly_rl.adapters.ensemble import mlp, sigma_of
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from stable_baselines3.common.noise import ActionNoise
 
     from probly_rl.env import Env
@@ -78,6 +83,13 @@ class WorldModelBonus(gym.Wrapper):
     dimensions of probly's epistemic standard deviation, in standardized units. The bonus starts
     after ``warmup`` steps and falls linearly to 0 by ``decay_steps`` (0 = no decay). ``info``
     carries ``bonus``, ``sigma`` and the original ``env_reward``.
+
+    Safety fallback (optional, from the glucose wrapper): with ``fallback`` set, sigma of the planned
+    (state, action) is checked before the step once the warm-up is over. If it is above
+    ``fallback_threshold`` (default: the ``fallback_quantile`` of sigma on a sample of the buffer,
+    refreshed after every training round), ``fallback(obs)`` chooses the executed action instead,
+    no bonus is paid and ``fallback_penalty`` is added to the reward. ``info`` then also carries
+    ``fallback`` and ``threshold``. Without ``fallback`` the wrapper behaves exactly as before.
     """
 
     def __init__(
@@ -96,9 +108,17 @@ class WorldModelBonus(gym.Wrapper):
         momentum: float = 0.001,
         lr: float = 1e-3,
         seed: int = 0,
+        fallback: Callable[[np.ndarray], Any] | None = None,
+        fallback_quantile: float = 0.95,
+        fallback_threshold: float | None = None,
+        fallback_penalty: float = 0.0,
     ) -> None:
         """Wrap ``env``; discrete actions are one-hot encoded, Box actions used as they are."""
         super().__init__(env)
+        self.fallback, self.fallback_quantile = fallback, fallback_quantile
+        self.fallback_threshold, self.fallback_penalty = fallback_threshold, fallback_penalty
+        self.training = True  # False for evaluation: no bonus, no penalty, no new data
+        self.sigma_reference: float = math.inf  # quantile of sigma on the buffer, set after training
         self.beta, self.clip, self.warmup, self.decay_steps = beta, clip, warmup, decay_steps
         self.train_every, self.train_steps, self.batch_size, self.momentum = train_every, train_steps, batch_size, momentum
         obs_dim = int(np.prod(env.observation_space.shape))
@@ -141,6 +161,19 @@ class WorldModelBonus(gym.Wrapper):
             preds = torch.stack([m(xt) for m in self.members], dim=-1)  # (1, out, K)
         return float(sigma_of(TorchSample(preds, sample_dim=-1)).mean())
 
+    def threshold(self) -> float:
+        """sigma above which the fallback takes over."""
+        return self.fallback_threshold if self.fallback_threshold is not None else self.sigma_reference
+
+    def _refresh_reference(self, n: int = 1024) -> None:
+        mx, sx, _, _ = self.stats  # type: ignore[misc]
+        idx = self.rng.integers(0, self.size, min(n, self.size))
+        xt = torch.from_numpy(((self.x[idx] - mx) / sx).astype(np.float32))
+        with torch.no_grad():
+            preds = torch.stack([m(xt) for m in self.members], dim=-1)  # (n, out, K)
+        sig = sigma_of(TorchSample(preds, sample_dim=-1)).mean(-1).numpy()
+        self.sigma_reference = float(np.quantile(sig, self.fallback_quantile))
+
     def beta_now(self) -> float:
         """beta after the linear decay."""
         if self.decay_steps <= 0:
@@ -161,12 +194,23 @@ class WorldModelBonus(gym.Wrapper):
             self.optimizer.zero_grad()
             loss.backward()
             self.optimizer.step()
+        if self.fallback is not None:
+            self._refresh_reference()
 
     def step(self, action: Any) -> tuple[Any, float, bool, bool, dict]:  # noqa: ANN401
         """Step, add the bonus, store the transition, train the world model now and then."""
         assert self._obs is not None, "call reset() first"
+        took_over = False
+        if self.fallback is not None and self.steps >= self.warmup:
+            planned = self.sigma(self._input(self._obs, action))
+            if np.isfinite(planned) and planned > self.threshold():
+                action, took_over = self.fallback(self._obs), True
         x = self._input(self._obs, action)
         obs, r, term, trunc, info = self.env.step(action)
+        if not self.training:
+            self._obs = obs
+            info.update({"bonus": 0.0, "sigma": self.sigma(x), "env_reward": r, "fallback": took_over})
+            return obs, float(r), term, trunc, info
         self.x[self.pos] = x
         self.y[self.pos] = np.concatenate([np.asarray(obs, np.float32).ravel() - x[: self.out_dim - 1], [r]])
         self.pos = (self.pos + 1) % len(self.x)
@@ -179,11 +223,14 @@ class WorldModelBonus(gym.Wrapper):
         if np.isfinite(sig):
             self.sigma_running = sig if self.sigma_running is None else self.sigma_running + self.momentum * (
                 sig - self.sigma_running)
-            if self.steps >= self.warmup:
+            if self.steps >= self.warmup and not took_over:
                 bonus = self.beta_now() * min(sig / max(self.sigma_running, 1e-12), self.clip)
         info.update({"bonus": bonus, "sigma": sig, "env_reward": r})
+        if self.fallback is not None:
+            info.update({"fallback": took_over, "threshold": self.threshold()})
+        penalty = self.fallback_penalty if took_over else 0.0
         self._obs = obs
-        return obs, float(r) + bonus, term, trunc, info
+        return obs, float(r) + bonus + penalty, term, trunc, info
 
 
 # ---------------------------------------------------------------- 2. optimistic actor-critic

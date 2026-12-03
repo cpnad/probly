@@ -50,6 +50,32 @@ def test_world_model_bonus_decays_and_works_with_ppo():
     assert env.steps >= 320 and env.beta_now() == 0.0 and env.sigma_running is not None
 
 
+def test_world_model_bonus_fallback_and_evaluation_mode():
+    calls = []
+
+    def controller(obs):
+        calls.append(obs)
+        return 0
+
+    env = WorldModelBonus(gym.make("CartPole-v1"), beta=0.1, warmup=100, train_every=100, train_steps=20, seed=0,
+                          fallback=controller, fallback_quantile=0.5, fallback_penalty=-0.5)
+    env.reset(seed=0)
+    rng = np.random.default_rng(0)
+    for t in range(400):
+        _, r, term, trunc, info = env.step(int(rng.integers(2)))
+        assert (info["fallback"] and t >= 100) or not info["fallback"]  # erst nach dem Aufwärmen
+        if info["fallback"]:
+            assert info["bonus"] == 0.0 and r == pytest.approx(info["env_reward"] - 0.5)
+        if term or trunc:
+            env.reset()
+    assert np.isfinite(env.threshold()) and len(calls) > 0  # Quantil 0.5: etwa jeder zweite Schritt
+    env.training = False  # Bewertung: kein Bonus, keine Strafe, keine neuen Daten
+    size = env.size
+    env.reset(seed=1)
+    _, r, _, _, info = env.step(1)
+    assert env.size == size and info["bonus"] == 0.0 and r == info["env_reward"]
+
+
 def test_optimistic_sac_runs_and_shifts_actions():
     torch.manual_seed(0)
     kwargs = {"learning_starts": 50, "buffer_size": 1000, "batch_size": 32, "seed": 0, "verbose": 0,

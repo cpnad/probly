@@ -147,6 +147,12 @@ ol.todo li a.ref:hover { text-decoration: underline; }
       <div class="stat"><b>1/30</b><span>Seeds gelöst mit normalem DQN, ε-greedy</span></div>
       <div class="stat"><b>18/30</b><span>Bootstrapped DQN + Prior, die bekannte Vergleichsbasis</span></div>
     </div>
+    <span class="eyebrow" style="margin-top:18px">Stand 03.12. · Testreihe aus sechs Umgebungen · 40 Seeds</span>
+    <div class="headline">
+      <div class="stat win"><b>+0.14</b><span>Gesamtwert des neuen Standards über der Basis, 95-%-Intervall [+0.08, +0.21]</span></div>
+      <div class="stat"><b>38/40</b><span>Seeds lösen Deep Sea 15×15 mit dem Standard, 30/40 mit der Basis</span></div>
+      <div class="stat"><b>0</b><span>Umgebungen, in denen der Standard schadet</span></div>
+    </div>
   </section>
 
   <section>
@@ -453,7 +459,7 @@ ol.todo li a.ref:hover { text-decoration: underline; }
       <li><b>Sicherer beim Lernen als Bootstrapped DQN + Prior:</b> Nur Bootstrapped DQN + Prior hatte gefährliche Tage im Training (12). Es folgt einen ganzen Tag lang einem einzelnen Netz, auch einem, das falsch liegt. UCB nutzt dagegen den Mittelwert aller Netze.</li>
       <li><b>Rechenzeit ohne Nachteil:</b> Hier braucht die Simulation die meiste Zeit, alle Verfahren sind etwa gleich schnell.</li>
     </ul>
-    <p><b>Einschränkungen:</b> Alle Kurven sind schon nach 2.000 Schritten (4 Tagen) auf ihrem Niveau, das kurze Budget zeigt kaum Lernfortschritt. Getestet wurde nur eine Person. Ein Vergleich mit der Standardtherapie (immer die Grundrate) fehlt hier.</p>
+    <p><b>Einschränkungen:</b> Alle Kurven sind schon nach 2.000 Schritten (4 Tagen) auf ihrem Niveau, das kurze Budget zeigt kaum Lernfortschritt. Getestet wurde nur eine Person. Ein Vergleich mit der Standardtherapie (immer die Grundrate) fehlt hier. <i>Nachtrag 03.12.:</i> In der Testreihe ist die Standardtherapie die untere Referenz (437.6 auf den Bewertungsepisoden). Alle Verfahren enden knapp darüber, mit 40 Seeds liegen sie gleichauf, auch bei einer zweiten Person (T39, T44).</p>
     <figure>
       <div class="frame"><img src="img/glucose.png" alt="Lernkurven Glukose: Ensemble + Prior und DQN um 440 bis 450 pro Tag, Bootstrapped DQN + Prior um 390 bis 400 mit breiter Streuung"></div>
       <figcaption>Return pro simuliertem Tag ohne Zufall, Mittel über 10 Seeds, Band = Standardabweichung.</figcaption>
@@ -523,23 +529,129 @@ ol.todo li a.ref:hover { text-decoration: underline; }
     </ol>
   </section>
 
+  <section id="testreihe">
+    <span class="eyebrow">Seit 02.12.</span>
+    <h2>Die Testreihe: sechs Umgebungen statt nur Deep Sea</h2>
+    <p>Deep Sea beantwortet nur eine Frage: Findet der Agent ein Ziel, das tief versteckt liegt? Ein Baustein für alle Teilprojekte muss aber überall funktionieren. Deshalb wird jede Änderung seit dem 02.12. auf einer Testreihe gemessen (<code>suite.py</code>): Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander und Glukose.</p>
+    <ul>
+      <li><b>Normiert:</b> Der Return am Ende jedes Laufs wird je Umgebung auf 0 bis 1 gebracht, 0 ist eine untere Referenz (etwa Zufall oder „nie oben“), 1 die Gymnasium-Schwelle für „gelöst“. Bei Glukose ist 0 die Standardtherapie, also immer die Grundrate.</li>
+      <li><b>Gesamtwert:</b> IQM (Mittel der mittleren 50 %) über alle Läufe, mit 95-%-Intervall aus einem nach Umgebungen geschichteten Bootstrap, so wie in <i>rliable</i> (Agarwal et al. 2021).</li>
+      <li><b>„Schadet nirgends“:</b> Eine Änderung schadet in einer Umgebung, wenn sie dort normiert mehr als 0.1 unter der Basis liegt <i>und</i> ein einseitiger Mann-Whitney-Test das mit p &lt; 0.05 stützt. Liegt sie nur im Mittel darunter, steht die Umgebung unter Verdacht.</li>
+      <li><b>Glukose zählt nur für „schadet“ (T44):</b> Der Endwert aus drei Bewertungsepisoden ist dort vor allem Rauschen. Zwei aufeinanderfolgende Bewertungen desselben Laufs hängen kaum zusammen (Rangkorrelation 0.02 bei der Basis). Als Sicherheitsprüfung bleibt Glukose drin.</li>
+    </ul>
+    <p><b>Ausgangslage (5 Seeds):</b> ε → UCB + Prior liegt insgesamt vorn (IQM 0.39 gegen DQN 0.28) und schadet nirgends. UCB ohne ε-Phase schadet auf CartPole und LunarLander, das bestätigt den Wechsel ε → UCB auch außerhalb von Deep Sea. Ein normiertes β, das für alle Umgebungen passt, gibt es nicht (T25).</p>
+  </section>
+
+  <section id="bausteine">
+    <h2>Welche RL-Bausteine passen zu probly-UCB?</h2>
+    <p>Bekannte Verbesserungen von DQN (Rainbow und andere) wurden einzeln als Einstellung eingebaut, jede standardmäßig aus, damit alte Ergebnisse bitgleich bleiben. Erst mit 5 Seeds gesichtet, dann mit 10 bis 40 Seeds bestätigt.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Baustein</th><th>Was er tut</th><th>Ergebnis</th><th>im Standard</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>Dueling</td><td>Q = Zustandswert + Vorteil der Aktion</td><td>Deep Sea 15×15: 29/30 gegen 22/30 (Fisher p = 0.026)</td><td>ja</td></tr>
+          <tr class="best"><td>εz-greedy (μ = 2)</td><td>zufällige Aktion wird mehrere Schritte wiederholt</td><td>MountainCar gesichert besser; ohne εz bringt die Kombination nichts</td><td>ja</td></tr>
+          <tr class="best"><td>Thompson + UCB</td><td>pro Episode einem Mitglied folgen, plus UCB-Bonus</td><td>schadet nirgends, Teil der besten Kombination</td><td>ja</td></tr>
+          <tr class="best"><td>Prioritized Replay</td><td>Übergänge mit großem TD-Fehler öfter lernen</td><td>trägt MountainCar: ohne nur 10/20 statt 17/20 oben (p = 0.004)</td><td>ja, nur TD-Fehler</td></tr>
+          <tr><td>σ in der Priorität</td><td>auch Übergänge mit großem σ öfter lernen</td><td>kein Beitrag (+0.01 [−0.04, +0.05]), kostet auf LunarLander</td><td>nein</td></tr>
+          <tr><td>kurze ε-Phase (10 %)</td><td>früher auf UCB umschalten</td><td>schadet nirgends, nicht gesichert besser</td><td>nein</td></tr>
+          <tr><td>IDS</td><td>Information-Directed Sampling als Aktionsregel</td><td>robust gegen λ, auf Deep Sea schwächer als UCB</td><td>nein</td></tr>
+          <tr><td>Pessimistisches Lernziel</td><td>Q̄ − α·σ im Target</td><td>schadet, auch mit α = 0.1</td><td>nein</td></tr>
+          <tr><td>NoisyNets</td><td>verrauschte Gewichte statt ε</td><td>bringen DQN nichts</td><td>nein</td></tr>
+          <tr><td>Bonus im Target, n-Schritt</td><td>siehe Vergleich 4</td><td>kein Gewinn, großer Bonus schadet</td><td>nein</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="standard">
+    <span class="eyebrow">Stand 03.12. · <code>ens_rainbow</code></span>
+    <h2>Der neue Standard</h2>
+    <p>ε → UCB + Prior mit Dueling, Prioritized Replay nach TD-Fehler, Thompson + UCB nach der ε-Phase und εz-greedy. Als Variante <code>ens_rainbow</code> in <code>agents.py</code>.</p>
+    <figure>
+      <div class="frame"><img src="img/testreihe.png" alt="Normierter Return je Umgebung, Basis gegen Standard über 40 Seeds: Deep Sea 0.74 gegen 0.94, MountainCar 0.06 gegen 0.48, Acrobot 0.92 gegen 0.99, CartPole, LunarLander und Glukose gleichauf"></div>
+      <figcaption>Normierter Return am Ende je Umgebung, Mittel über 40 Seeds mit 95-%-Intervall aus dem Bootstrap.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>40 Seeds</th><th>Gesamtwert (IQM)</th><th>Deep Sea 15×15</th><th>MountainCar (oben)</th><th>Acrobot</th><th>CartPole</th><th>LunarLander</th><th>Glukose</th></tr></thead>
+        <tbody>
+          <tr><td>Basis: ε → UCB + Prior</td><td>0.53 [0.47, 0.58]</td><td>30/40</td><td>−194 (8)</td><td>−131</td><td>207</td><td>−9</td><td>445</td></tr>
+          <tr class="best"><td>Standard</td><td><b>0.67</b> [0.64, 0.70]</td><td><b>38/40</b></td><td><b>−156 (34)</b></td><td><b>−104</b></td><td>208</td><td>−9</td><td>447</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Gesichert besser:</b> IQM-Differenz +0.14 [+0.08, +0.21], schadet in keiner der sechs Umgebungen. Gesichert ist der Gewinn auf Deep Sea (p = 0.013) und MountainCar (p &lt; 0.001).</li>
+      <li><b>Kein Glückstreffer der Auswahl:</b> Die Bausteine wurden auf den Seeds 0 bis 9 ausgesucht. Auf den Seeds 20 bis 39, die dabei nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).</li>
+      <li><b>probly trägt den Gewinn:</b> Dieselben Bausteine auf einem DQN ohne probly-Ensemble kommen nur auf IQM 0.31 (mit probly 0.60) und lösen Deep Sea 15×15 in keinem Seed (T34, 10 Seeds).</li>
+      <li><b>Wo es nichts bringt:</b> CartPole, LunarLander und Glukose liegen gleichauf. Dort gibt es wenig zu entdecken, gezielte Exploration kann also auch wenig gewinnen. Wichtig ist, dass sie dort nicht schadet.</li>
+    </ul>
+  </section>
+
+  <section id="sb3">
+    <h2>probly mit PPO und SAC</h2>
+    <p>UCB braucht Q-Werte, PPO und SAC haben keine. Für sie gibt es zwei andere Andockstellen, beide in <code>probly_rl/sb3.py</code> für stable-baselines3, der Algorithmus selbst bleibt unverändert:</p>
+    <ul>
+      <li><b>Weltmodell-Bonus</b> (<code>WorldModelBonus</code>, Baustein 2): Ein probly-Ensemble sagt aus (Zustand, Aktion) den nächsten Zustand und die Belohnung vorher. Wo die Mitglieder uneins sind, war der Agent noch nicht. Diese Uneinigkeit kommt als Bonus auf die Belohnung. Allgemeine Fassung des Wrappers aus dem Glukose-Projekt, inzwischen mit dessen Sicherheits-Fallback.</li>
+      <li><b>Optimistic Actor-Critic</b> (<code>OptimisticSAC</code>): probly macht aus den Critics von SAC eine Stichprobe und liefert σ. Erkundet wird entlang der oberen Schranke Q̄ + β·σ, gelernt wie bisher pessimistisch (Ciosek et al. 2019).</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Umgebung (10 Seeds)</th><th>ohne probly</th><th>mit probly</th><th>Fisher p</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>Deep Sea 10×10, PPO gegen PPO + Bonus</td><td>2/10 am Ende gelöst</td><td><b>9/10</b> (10/10 je erreicht)</td><td>&lt; 0.001</td></tr>
+          <tr class="best"><td>MountainCarContinuous, SAC gegen OAC</td><td>0/10 Ziel je erreicht</td><td><b>8/10</b></td><td>&lt; 0.001</td></tr>
+          <tr><td>Pendulum, SAC gegen OAC (5 Seeds)</td><td>−85.0 ± 3.7</td><td>−80.6 ± 0.2</td><td>0.10 (Mann-Whitney)</td></tr>
+          <tr><td>MountainCar, PPO gegen PPO + Bonus (5 Seeds)</td><td>0/5</td><td>0/5, auch mit β = 1</td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>SAC lernt auf MountainCarContinuous in jedem Seed, stillzustehen, weil jede Bewegung kostet. OAC kommt aus diesem lokalen Optimum heraus. Mit 5 statt 2 Critics wird OAC schlechter (5/10), vermutlich weil SACs Minimum über alle Critics das Lernziel zu pessimistisch macht.</p>
+  </section>
+
+  <section id="bonus-oder-ucb">
+    <h2>Vergleich 5: Aktionswahl oder Belohnung?</h2>
+    <p>Wo wirkt die probly-Unsicherheit besser: direkt in der Aktionswahl (UCB) oder als Bonus auf die Belohnung, so wie im Glukose-Projekt? Derselbe DQN, nur die Stelle der Unsicherheit ändert sich. Der Bonus kommt aus <code>WorldModelBonus</code> mit den Einstellungen von PPO (β = 0.05, Abfall bis zur halben Laufzeit), bewertet wird ohne Bonus. 30 Seeds je Größe, kurzes Budget (10.000 bzw. 15.000 Schritte).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>10×10 gelöst</th><th>15×15 gelöst</th><th>Zeit (15×15)</th></tr></thead>
+        <tbody>
+          <tr><td>DQN, ε-greedy</td><td><span class="bar"><i style="--v:20%"></i>6/30</span></td><td><span class="bar"><i style="--v:7%"></i>2/30</span></td><td>9 s</td></tr>
+          <tr><td>DQN + Bonus auf die Belohnung</td><td><span class="bar"><i style="--v:37%"></i>11/30</span></td><td><span class="bar"><i style="--v:17%"></i>5/30</span></td><td>29 s</td></tr>
+          <tr><td>Ensemble + Prior, ε-greedy</td><td><span class="bar"><i style="--v:87%"></i>26/30</span></td><td><span class="bar"><i style="--v:20%"></i>6/30</span></td><td>52 s</td></tr>
+          <tr><td>Ensemble + Prior, ε-greedy + Bonus</td><td><span class="bar"><i style="--v:77%"></i>23/30</span></td><td><span class="bar"><i style="--v:30%"></i>9/30</span></td><td>76 s</td></tr>
+          <tr class="best"><td>Ensemble + Prior, ε → UCB</td><td><span class="bar"><i style="--v:100%"></i>30/30</span></td><td><span class="bar"><i style="--v:70%"></i>21/30</span></td><td>62 s</td></tr>
+          <tr><td>Ensemble + Prior, ε → UCB + Bonus</td><td><span class="bar"><i style="--v:100%"></i>30/30</span></td><td><span class="bar"><i style="--v:63%"></i>19/30</span></td><td>88 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>In der Aktionswahl wirkt die Unsicherheit am stärksten:</b> UCB gegen DQN + Bonus 30/30 gegen 11/30 und 21/30 gegen 5/30 (Fisher p &lt; 0.001). UCB entscheidet in jedem Schritt nach σ, der Bonus muss erst über die Bellman-Updates in die Q-Werte wandern.</li>
+      <li><b>Der Bonus hilft DQN etwas, nicht gesichert</b> (p = 0.25 und 0.42). Mit UCB zusammen bringt er nichts mehr und kostet 40 % Rechenzeit.</li>
+      <li><b>Für den Baukasten heißt das:</b> Bei wertbasierten Verfahren gehört die Unsicherheit in die Aktionswahl. Der Bonus ist der Weg für PPO, SAC und alles ohne Q-Werte, dort wirkt er deutlich (oben: 9/10 statt 2/10).</li>
+    </ul>
+    <p><b>Einschränkung:</b> Der Bonus wurde für DQN nicht abgestimmt, UCB mit β = 2 schon auf Deep Sea. Ein stärkerer Bonus könnte mehr bringen.</p>
+  </section>
+
   <section>
     <h2>Fazit</h2>
-    <p>Die Unsicherheit aus dem probly-Ensemble lenkt die Exploration gezielt zum Ziel, wenn vorher genug Daten gesammelt wurden. Ohne Prior verschwindet σ bei 15×15 zu früh. Mit Prior-Netzen bleibt es in unbekannten Zuständen groß, und das Verfahren löst 22 von 30 Seeds.</p>
+    <p>Die Unsicherheit aus dem probly-Ensemble lenkt die Exploration gezielt dorthin, wo der Agent noch wenig weiß. Auf Deep Sea löst ε → UCB + Prior Aufgaben, an denen ein normaler DQN scheitert. Auf einer Testreihe aus sechs Umgebungen ist der neue Standard mit Dueling, Prioritized Replay, Thompson + UCB und εz-greedy gesichert besser als die Basis (+0.14 über 40 Seeds) und schadet nirgends. Den Gewinn trägt die probly-Unsicherheit: Ohne sie bringen dieselben Bausteine wenig. Über einen Weltmodell-Bonus und Optimistic Actor-Critic wirkt probly auch in PPO und SAC.</p>
     <h3>Einschränkungen</h3>
     <ul>
-      <li>Nur eine Einstellung getestet: K = 5, β = 2, Umschalten nach 30 % des Budgets.</li>
-      <li>Eine feste Karte (<code>mapping_seed = 42</code>), 30 Seeds je Größe.</li>
-      <li>Der Vorsprung vor Bootstrapped DQN + Prior ist auf 10×10 signifikant, auf 15×15 nicht.</li>
-      <li>Ensemble + UCB gibt es schon (Chen et al. 2017, SUNRISE 2021). Neu sind der Wechsel ε → UCB und die austauschbare Unsicherheit aus probly.</li>
+      <li>Die Bausteine wurden auf der Testreihe ausgewählt, DQN und die anderen Varianten nicht gleich abgestimmt. Ohne gleiches Tuning bleibt der Vergleich mit DQN angreifbar.</li>
+      <li>Eine feste Deep-Sea-Karte (<code>mapping_seed = 42</code>), Deep Sea nur bis 15×15.</li>
+      <li>Glukose unterscheidet die Einstellungen mit dem kurzen Budget nicht und zählt nur als Sicherheitsprüfung.</li>
+      <li>Ensemble + UCB gibt es schon (Chen et al. 2017, SUNRISE 2021). Neu sind der Wechsel ε → UCB, die Kombination mit den Rainbow-Bausteinen und die austauschbare Unsicherheit aus probly.</li>
     </ul>
     <h3>Nächste Schritte</h3>
     <ul>
-      <li>Mehrere Karten und ein größeres Budget auf 15×15: Holt Bootstrapped DQN + Prior auf?</li>
-      <li>Deep Sea 20×20 und größer</li>
-      <li>β und Umschaltzeitpunkt variieren</li>
-      <li>Die anderen Umgebungen: Gymnasium und JAXtari, bei simglucose längeres Budget und mehrere Personen</li>
+      <li>Endziel und Belege am 21.12. vorstellen, mit dem Glukose-Team eine gemeinsame Fassung des Bonus-Wrappers festlegen</li>
+      <li>Regeln zur Aktionswahl als Beitrag an probly (Deciders, mit IDS und Thompson + UCB)</li>
+      <li>Gleiches Tuning für alle Varianten, Deep Sea 20×20 und Skalierungskurve</li>
+      <li>σ mit dem echten Fehler |Q̄ − Q*| vergleichen: Warum helfen Prior und Dueling?</li>
     </ul>
+    <p>Alle Versuche mit Protokoll: <code>deepsea_rl/docs/versuche/</code>, Zeitleiste: <code>deepsea_rl/BACKLOG.md</code> im Branch <code>deepsea</code>.</p>
   </section>
 
   <section id="endziel">
@@ -561,8 +673,8 @@ ol.todo li a.ref:hover { text-decoration: underline; }
     <div class="compare">
       <div style="grid-column: 1 / -1"><h3>Baustein 0: probly macht das Netz unsicher</h3><p>Q-Netz, Critic oder Dynamikmodell, mit <code>ensemble</code>, <code>dropout</code>, <code>subensemble</code> und weiteren Methoden. Jede Methode ist ein Adapter.</p></div>
       <div><h3>1 · Aktionswahl</h3><p>UCB, Thompson, LCB. Nur für wertbasierte Verfahren wie DQN, dafür am stärksten. Fertig als <code>UncertaintyDQN</code>.</p></div>
-      <div><h3>2 · Belohnung</h3><p>Explorations-Bonus r + β·σ als Wrapper. Funktioniert mit jedem Algorithmus. Grundlage im Branch <code>simglucose</code>.</p></div>
-      <div><h3>3 · Sicherheit</h3><p>Bei großer Unsicherheit an einen Standardregler abgeben oder vorsichtig handeln. Funktioniert mit jedem Algorithmus.</p></div>
+      <div><h3>2 · Belohnung</h3><p>Explorations-Bonus r + β·σ als Wrapper. Funktioniert mit jedem Algorithmus. Erste Fassung als <code>WorldModelBonus</code>, verallgemeinert aus dem Branch <code>simglucose</code>; mit PPO auf Deep Sea 9/10 statt 2/10.</p></div>
+      <div><h3>3 · Sicherheit</h3><p>Bei großer Unsicherheit an einen Standardregler abgeben oder vorsichtig handeln. Funktioniert mit jedem Algorithmus. Der Fallback aus <code>simglucose</code> steckt jetzt mit dem Regler als Parameter in <code>WorldModelBonus</code>.</p></div>
     </div>
     <pre class="cmd">model = probly_rl.uncertain(net, method="ensemble")             # Baustein 0
 
@@ -571,7 +683,7 @@ agent = probly_rl.UncertaintyDQN(env, uncertainty="ensemble", explore="ucb")   #
 env = probly_rl.ExplorationBonus(env, model, beta=0.1)           # Baustein 2
 env = probly_rl.SafetyFallback(env, model, controller=regler)    # Baustein 3
 agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus bleibt unverändert</pre>
-    <p><b>Wo Deep Sea steht:</b> Baustein 1 ist fertig, Baustein 0 hat drei Adapter, und Deep Sea liefert die Belege, dass gezielte Exploration wirkt. Neu dazu kommt eine Frage, die nur Deep Sea sauber beantworten kann: <b>Wirkt die Unsicherheit besser in der Aktionswahl oder als Bonus auf die Belohnung?</b> Dafür soll der Bonus-Wrapper mit <code>simglucose</code> abgestimmt und auf Deep Sea gegen UCB verglichen werden.</p>
+    <p><b>Wo Deep Sea steht (03.12.):</b> Baustein 1 ist fertig und mit dem neuen Standard auf einer Testreihe aus sechs Umgebungen belegt. Baustein 0 hat drei Adapter. Für Baustein 2 und 3 gibt es <code>WorldModelBonus</code>, eine allgemeine Fassung des Glukose-Wrappers mit Bonus und Fallback, getestet mit PPO. Die Frage „Aktionswahl oder Belohnung?“ ist beantwortet: Bei DQN wirkt die Unsicherheit in der Aktionswahl viel stärker (Vergleich 5). Offen ist, den Wrapper mit dem Glukose-Team zu einer gemeinsamen Fassung zu machen.</p>
     <h3>Deep Sea und Glukose im Detail</h3>
     <p><b>Kurz: gleiche Idee, grundverschiedene Umsetzung.</b> Beide nutzen probly-Unsicherheit, um gezielt zu erkunden. Sie machen aber ein anderes Netz unsicher und setzen σ an einer anderen Stelle ein. Stand: Branch <code>simglucose</code> vom 01.12.</p>
     <div class="table-wrap">
@@ -627,7 +739,7 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
 
   <section id="offen">
     <h2>Alles, was noch offen ist</h2>
-    <p>Alle Ideen von dieser Seite, die noch nicht eingebaut oder gelaufen sind, in einer Liste. Sortiert nach Aufwand, innerhalb einer Stufe nach Nutzen. <span class="tag star">zuerst</span> markiert, womit ich anfangen würde. Der Verweis rechts öffnet das passende Thema weiter unten mit der ausführlichen Erklärung.</p>
+    <p><i>Stand 02.12., erledigte Punkte am 03.12. markiert; der aktuelle Plan steht in <code>deepsea_rl/BACKLOG.md</code>.</i> Alle Ideen von dieser Seite, die noch nicht eingebaut oder gelaufen sind, in einer Liste. Sortiert nach Aufwand, innerhalb einer Stufe nach Nutzen. <span class="tag star">zuerst</span> markiert, womit ich anfangen würde. Der Verweis rechts öffnet das passende Thema weiter unten mit der ausführlichen Erklärung.</p>
     <div class="counts">
       <div class="stat"><b>10</b><span>nur Läufe oder Rechnen, kein neuer Code</span></div>
       <div class="stat"><b>19</b><span>wenig Code, je höchstens ein Tag</span></div>
@@ -642,12 +754,12 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
         <li><span><span class="tag star">zuerst</span><b>Ausrechnen, wie viele Seeds 15×15 braucht.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">Für 73 % gegen 60 % (22/30 gegen 18/30) hat der Fisher-Test bei 30 Seeds nur etwa 14 % Power. Für 80 % braucht es etwa 200 bis 250 Seeds pro Variante (simuliert). Mit 30 Seeds konnte das Ergebnis also gar nicht signifikant werden. Das gehört so in die Präsentation.</span></li>
         <li><span><span class="tag star">zuerst</span><b>Größeres Budget auf 15×15.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Bootstrapped DQN + Prior steigt am Ende noch. Holt es mit 60.000 oder 100.000 Schritten auf, oder bleibt der Abstand? Die wichtigste offene Frage zum Hauptergebnis.</span></li>
         <li><span><span class="tag star">zuerst</span><b>Deep Sea 20×20 und Skalierungskurve.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>deepsea20</code> gibt es schon. Schritte bis gelöst gegen N (10, 15, 20) ist die klassische Abbildung für tiefe Exploration.</span></li>
-        <li><span><span class="tag star">zuerst</span><b>UCB mit Prior ohne ε-Phase.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why"><code>ens_ucb_prior</code> ist eingebaut, aber noch nicht auf 30 Seeds gelaufen. Zeigt, ob der Wechsel ε → UCB mit Prior überhaupt noch nötig ist. Das betrifft direkt den Teil, der als neu gilt.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>UCB mit Prior ohne ε-Phase.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why"><code>ens_ucb_prior</code> ist eingebaut, aber noch nicht auf 30 Seeds gelaufen. Zeigt, ob der Wechsel ε → UCB mit Prior überhaupt noch nötig ist. Das betrifft direkt den Teil, der als neu gilt. <b>Ergebnis (T4, 30 Seeds): 10×10 ε → UCB 30/30, UCB 26/30, ε-greedy 26/30 (p = 0.11). Der Prior trägt den Großteil, die ε-Phase hilft UCB beim Start.</b></span></li>
         <li><span><b>β und Umschaltzeitpunkt variieren.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>--beta 0.5 1 2 4</code>, <code>--switch-frac 0.1 0.3 0.5</code>. Zeigt, wie empfindlich das Ergebnis auf die Einstellung reagiert.</span></li>
         <li><span><b>K und Bootstrap-Masken.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>--num-members 3 5 10</code>, <code>--mask-prob 1.0</code>. Braucht es fünf Netze? Kleineres K wäre auch eine Antwort auf die Rechenzeit.</span></li>
         <li><span><b>Prior-Stärke variieren.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why"><code>--prior-scale 1 3 10</code>. Bisher nur 3 getestet. Ist er zu groß, braucht das Ensemble lange, den Prior auszugleichen.</span></li>
         <li><span><b>Glukose: längeres Budget, mehrere Personen.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">Bisher sind die Kurven nach 4 Tagen flach, und es gibt nur eine Person. Mit 100.000 Schritten und Kind, Jugendlichem, Erwachsenem wird der Test aussagekräftiger.</span></li>
-        <li><span><b>Gymnasium und JAXtari wirklich vergleichen.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">MountainCar, Acrobot und Freeway haben dünne Belohnung. Dort sollte UCB helfen, auf CartPole darf es nicht schaden.</span></li>
+        <li><span><span class="tag done">halb erledigt</span><b>Gymnasium und JAXtari wirklich vergleichen.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">MountainCar, Acrobot und Freeway haben dünne Belohnung. Dort sollte UCB helfen, auf CartPole darf es nicht schaden. <b>Gymnasium: in der Testreihe (MountainCar, Acrobot, CartPole, LunarLander). JAXtari offen.</b></span></li>
         <li><span><b>SUNRISE-Gewichtung mit allen Varianten.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>--weighted-backup 10</code> lief bisher nur für zwei Varianten. Ein vollständiger Durchlauf macht den Vergleich mit SUNRISE sauber.</span></li>
       </ol>
     </div>
@@ -656,19 +768,19 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
       <div class="tier-head"><h3>Stufe 2: Wenig Code</h3><span>Je ein paar Zeilen bis ein Tag</span></div>
       <ol class="todo">
         <li><span><span class="tag star">zuerst</span><b>Mehrere Deep-Sea-Karten.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why"><code>mapping_seed</code> ist fest auf 42. Als Einstellung herausführen und z. B. 5 Karten × 30 Seeds rechnen. Sonst bleibt die Frage, ob die Karte zufällig günstig war.</span></li>
-        <li><span><span class="tag star">zuerst</span><b>Unsicherheit ins Target übernehmen.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">r + γ·max [Q(s′) + β·σ(s′)]. Behebt, dass UCB nur einen Schritt weit schaut. Bonus begrenzen, sonst schaukeln sich die Werte auf.</span></li>
-        <li><span><b>n-Schritt-Returns.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">n = 3 bis 5. Die +1 kommt schneller am Start an. Für alle Varianten gleich einschalten, sonst ist der Vergleich unfair.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Unsicherheit ins Target übernehmen.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">r + γ·max [Q(s′) + β·σ(s′)]. Behebt, dass UCB nur einen Schritt weit schaut. Bonus begrenzen, sonst schaukeln sich die Werte auf. <b>Ergebnis (T22): kein Gewinn, ein großer Bonus schadet, ein kleiner ist neutral. Als negatives Ergebnis abgeschlossen.</b></span></li>
+        <li><span><span class="tag done">erledigt</span><b>n-Schritt-Returns.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">n = 3 bis 5. Die +1 kommt schneller am Start an. Für alle Varianten gleich einschalten, sonst ist der Vergleich unfair. <b>Ergebnis (T23): kein klarer Gewinn, abgeschlossen.</b></span></li>
         <li><span><span class="tag star">zuerst</span><b>σ entlang des optimalen Wegs loggen, mit Q* vergleichen.</b></span><a class="ref" href="#ideen" data-topic="1">Thema 1</a><span class="why">Q* ist für Deep Sea exakt bekannt. Zeigt, ob σ dort groß ist, wo |Q̄ − Q*| groß ist. Das wäre die Abbildung, die erklärt, <i>warum</i> der Prior hilft.</span></li>
         <li><span><b>Zählbonus als Obergrenze.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Bonus β/√n(s, a) mit echten Besuchszählern. Kein Ensemble, aber ein „Orakel“: So gut kann gezielte Exploration ungefähr werden.</span></li>
         <li><span><b>Tabellen-Q-Learning mit Optimismus.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Zeigt, was die neuronalen Netze kosten. Bei N² Zuständen ist eine Tabelle sehr stark.</span></li>
-        <li><span><span class="tag done">halb eingebaut</span><b>Subensemble aus probly.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">probly's <code>subensemble</code> so wie es ist (Rumpf eingefroren, nur Köpfe lernen) ist jetzt ein Adapter im Blueprint: <code>uncertainty="subensemble"</code>. Offen: Läufe auf 30 Seeds und die zweite Fassung mit trainierbarem Rumpf, also das Original-Bootstrapped-DQN.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Subensemble aus probly.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">probly's <code>subensemble</code> so wie es ist (Rumpf eingefroren, nur Köpfe lernen) ist jetzt ein Adapter im Blueprint: <code>uncertainty="subensemble"</code>. Offen: Läufe auf 30 Seeds und die zweite Fassung mit trainierbarem Rumpf, also das Original-Bootstrapped-DQN. <b>Ergebnis (T3): mit trainierbarem Rumpf 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt in der zweiten Hälfte auf ein Viertel.</b></span></li>
         <li><span><span class="tag done">eingebaut</span><b>MC-Dropout aus probly.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein Netz, σ aus 30 Durchläufen mit Dropout (<code>mc_samples</code>). Adapter im Blueprint, Varianten <code>drop_ucb</code> und <code>drop_switch</code>. <b>Ergebnis (30 Seeds, 10×10):</b> 8/30 und 1/30, also nicht besser als DQN. Siehe „Vergleich 3“. Offen: andere Dropout-Raten.</span></li>
         <li><span><b>Weitere Aktionsregeln.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Boltzmann, LCB und Mehrheitswahl als Modus in <code>act()</code>. Stehen in der Tabelle oben noch mit „–“.</span></li>
         <li><span><b>Adaptiv umschalten.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">Umschalten nach der ersten Belohnung oder wenn σ stabil ist, statt fest bei 30 %.</span></li>
-        <li><span><b>β normalisieren.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">σ durch die laufende Streuung der Q-Werte teilen. Nötig, sobald Deep Sea (Returns um 1) und LunarLander (um 200) dieselbe Einstellung bekommen.</span></li>
-        <li><span><b>Statistik mit rliable.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">IQM mit Bootstrap-Konfidenzintervallen für Returns (Glukose, Gymnasium). Für Erfolgsquoten weiter Fisher.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>β normalisieren.</b></span><a class="ref" href="#ideen" data-topic="2">Thema 2</a><span class="why">σ durch die laufende Streuung der Q-Werte teilen. Nötig, sobald Deep Sea (Returns um 1) und LunarLander (um 200) dieselbe Einstellung bekommen. <b>Ergebnis (T25): kein β passt für Deep Sea und CartPole zugleich. Die ε-Phase bleibt der robuste Weg.</b></span></li>
+        <li><span><span class="tag done">erledigt</span><b>Statistik mit rliable.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">IQM mit Bootstrap-Konfidenzintervallen für Returns (Glukose, Gymnasium). Für Erfolgsquoten weiter Fisher. <b>Umgesetzt in der Testreihe <code>suite.py</code>: IQM mit geschichtetem Bootstrap und IQM-Differenz mit Intervall.</b></span></li>
         <li><span><b>Agenten speichern und abspielen.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why"><code>torch.save</code> am Ende des Laufs, dazu ein Skript, das den Weg durchs Raster zeigt. Gut für die Präsentation und Voraussetzung für die Tests in Thema 9.</span></li>
-        <li><span><b>Glukose: Standardtherapie als Vergleich, ruff.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Ein Agent, der immer die Grundrate gibt, als untere Grenze. Dazu <code>ruff</code> in der GitHub-Action für einheitlichen Stil.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Glukose: Standardtherapie als Vergleich, ruff.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Ein Agent, der immer die Grundrate gibt, als untere Grenze. Dazu <code>ruff</code> in der GitHub-Action für einheitlichen Stil. <b>Die Grundrate ist die untere Referenz der Testreihe (T44).</b></span></li>
         <li><span><b>Gleiches Tuning für alle.</b></span><a class="ref" href="#ideen" data-topic="7">Thema 7</a><span class="why">Jede Variante bekommt dasselbe Suchbudget, z. B. 20 Optuna-Versuche über β, Lernrate und <code>prior_scale</code>. Dann trägt der Einwand „ihr habt nur eure Variante gut eingestellt“ nicht mehr.</span></li>
         <li><span><b>Ein gemeinsames Target statt eines pro Mitglied.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Die fehlende Ablation neben Masken und K. Läuft es genauso gut, wird das Verfahren einfacher und billiger.</span></li>
         <li><span><b>Andere Kodierung der Eingabe.</b></span><a class="ref" href="#ideen" data-topic="1">Thema 1</a><span class="why">Deep Sea mit One-Hot gegen (Zeile, Spalte) als zwei Zahlen. Mit Koordinaten verallgemeinern die Netze stärker, σ sollte schneller schrumpfen. Prüft die Erklärung, warum der Prior hilft.</span></li>
@@ -680,19 +792,19 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
     <div class="tier">
       <div class="tier-head"><h3>Stufe 3: Mittlerer Aufwand</h3><span>Ein paar Tage, neue Bausteine</span></div>
       <ol class="todo">
-        <li><span><span class="tag star">zuerst</span><b>Aktionswahl oder Belohnung?</b></span><a class="ref" href="#endziel">Endziel</a><span class="why">Den Explorations-Bonus aus dem Branch <code>simglucose</code> übernehmen und auf Deep Sea gegen UCB vergleichen. Beantwortet, welche Andockstelle des Baukastens mehr bringt.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Aktionswahl oder Belohnung?</b></span><a class="ref" href="#endziel">Endziel</a><span class="why">Den Explorations-Bonus aus dem Branch <code>simglucose</code> übernehmen und auf Deep Sea gegen UCB vergleichen. Beantwortet, welche Andockstelle des Baukastens mehr bringt. <b>Ergebnis (T7): in der Aktionswahl viel stärker, UCB 30/30 und 21/30 gegen DQN + Bonus 11/30 und 5/30. Siehe „Vergleich 5“.</b></span></li>
         <li><span><span class="tag star">zuerst</span><b>Aleatorisch und epistemisch trennen, auf Deep Sea mit Rauschen.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied gibt Mittelwert und Varianz aus (<code>het_net</code>), probly zerlegt, UCB nutzt nur den epistemischen Teil. Test auf <code>deep_sea_stochastic</code>. Das ist der Versuch, der probly am deutlichsten rechtfertigt.</span></li>
         <li><span><b>Distributional RL pro Mitglied (QR-DQN).</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Jedes Mitglied sagt eine Verteilung über den Return vorher. Die liefert den aleatorischen Anteil, das Ensemble den epistemischen (Clements et al., 2019). Ein zweiter Weg zur Trennung neben <code>het_net</code>.</span></li>
         <li><span><b>Mitglieder beim Training vektorisieren.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Gewichte stapeln, ein <code>einsum</code> statt fünf Durchläufe. Der größte Hebel gegen den Faktor 6 bei der Rechenzeit.</span></li>
         <li><span><b>Unsicherheitsquellen systematisch vergleichen.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">BatchEnsemble, Laplace, SNGP, DDU neben Ensemble, Subensemble und Dropout. Gleiche UCB-Regel, nur σ wechselt. Frage: nützlichste Unsicherheit pro Rechenzeit.</span></li>
-        <li><span><b>Information-Directed Sampling.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Braucht beide Unsicherheitsanteile. Lohnt sich erst nach der Trennung oben.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Information-Directed Sampling.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Braucht beide Unsicherheitsanteile. Lohnt sich erst nach der Trennung oben. <b>Eingebaut als <code>directed="ids"</code> (T29, T32): robust gegen λ, auf Deep Sea schwächer als UCB, ohne ε-Phase schadet es.</b></span></li>
         <li><span><b>Kalibrierung von σ messen.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Mit probly's Evaluationswerkzeugen und Q* aus Deep Sea. Baut auf dem σ-Logging aus Stufe 2 auf.</span></li>
-        <li><span><b>Replay nach Unsicherheit gewichten.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Prioritized Replay mit σ oder TD-Fehler als Priorität.</span></li>
-        <li><span><b>RND und NoisyNets als Vergleich.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Zwei bekannte Verfahren ohne Ensemble. Zeigen, ob gerade die Unsicherheit der Grund für den Erfolg ist.</span></li>
+        <li><span><span class="tag done">erledigt</span><b>Replay nach Unsicherheit gewichten.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Prioritized Replay mit σ oder TD-Fehler als Priorität. <b>Prioritized Replay gehört zum Standard (trägt MountainCar, T43); σ in der Priorität bringt nichts (T41, T42).</b></span></li>
+        <li><span><span class="tag done">halb erledigt</span><b>RND und NoisyNets als Vergleich.</b></span><a class="ref" href="#ideen" data-topic="5">Thema 5</a><span class="why">Zwei bekannte Verfahren ohne Ensemble. Zeigen, ob gerade die Unsicherheit der Grund für den Erfolg ist. <b>NoisyNets bringen DQN nichts (T29). RND offen.</b></span></li>
         <li><span><b>bsuite komplett.</b></span><a class="ref" href="#ideen" data-topic="6">Thema 6</a><span class="why">23 Experimente mit fertiger Auswertung und Radar-Diagramm. Macht die Ergebnisse mit Veröffentlichungen vergleichbar.</span></li>
         <li><span><b>Credal Sets zur Aktionswahl.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein Intervall pro Aktion, dominierte Aktionen fallen weg. probly hat Credal-Methoden.</span></li>
         <li><span><b>Glukose: vorsichtig im Einsatz.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">UCB im Training, LCB im Einsatz.</span></li>
-        <li><span><b>Glukose: an Standardregler abgeben.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">Bei großem σ übernimmt der Basal-Bolus-Regler aus simglucose. Messen: Zeit im Zielbereich und wie oft abgegeben wird.</span></li>
+        <li><span><span class="tag done">halb eingebaut</span><b>Glukose: an Standardregler abgeben.</b></span><a class="ref" href="#ideen" data-topic="8">Thema 8</a><span class="why">Bei großem σ übernimmt der Basal-Bolus-Regler aus simglucose. Messen: Zeit im Zielbereich und wie oft abgegeben wird. <b>Der Fallback steckt mit dem Regler als Parameter in <code>WorldModelBonus</code> (T7). Läufe auf Glukose offen.</b></span></li>
         <li><span><b>Glukose: auf neue Person übertragen.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Auf neun Personen trainieren, auf der zehnten testen. Steigt σ bei der neuen Person?</span></li>
         <li><span><b>σ als Warnsignal bei JAXtari-Mods.</b></span><a class="ref" href="#ideen" data-topic="9">Thema 9</a><span class="why">Auf Pong trainieren, auf <code>lazy_enemy</code> testen. Steigt σ, lernt UCB schneller um?</span></li>
         <li><span><b>Interaktive Lernkurve auf dieser Seite.</b></span><a class="ref" href="#ideen" data-topic="10">Thema 10</a><span class="why">Schieberegler über die Episoden mit Besuchen und σ im Raster. Der Lauf muss dafür alle 50 Episoden die Karten speichern.</span></li>
@@ -723,7 +835,7 @@ agent = PPO("MlpPolicy", env).learn(500_000)                     # Algorithmus b
         <li><span><b>Issue: <code>representer</code> ist 8× langsamer als nötig.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Messung und Umgehung gibt es schon. Ein kurzes Issue mit den Zahlen.</span></li>
         <li><span><b>PR: <code>subensemble</code> mit trainierbarem Rumpf.</b></span><a class="ref" href="#ideen" data-topic="3">Thema 3</a><span class="why">Eine Option wie <code>freeze_backbone=False</code>. Dann taugt <code>subensemble</code> auch für Netze, die von Null lernen, nicht nur für vortrainierte.</span></li>
         <li><span><span class="tag star">zuerst</span><b>Beispiel für die probly-Galerie.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Ein eigenständiges Skript in <code>examples/</code>: kleines Deep Sea in NumPy, Ensemble + UCB gegen ε-greedy, mit Besuchs- und σ-Karte. Keine neuen Abhängigkeiten, zeigt eine Anwendung, die probly noch nicht hat. Die größte Chance, angenommen zu werden.</span></li>
-        <li><span><b>Weitere Regeln: IDS, nur epistemische Unsicherheit.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Information-Directed Sampling als fünfter Decider. Mit Mitgliedern, die Mittelwert und Varianz ausgeben, wird die Option <code>uncertainty="epistemic"</code> erst richtig wirksam. Das wäre ein zweiter PR.</span></li>
+        <li><span><span class="tag done">halb eingebaut</span><b>Weitere Regeln: IDS, nur epistemische Unsicherheit.</b></span><a class="ref" href="#ideen" data-topic="4">Thema 4</a><span class="why">Information-Directed Sampling als fünfter Decider. Mit Mitgliedern, die Mittelwert und Varianz ausgeben, wird die Option <code>uncertainty="epistemic"</code> erst richtig wirksam. Das wäre ein zweiter PR. <b>IDS und Thompson + UCB sind als Decider im Prototyp und laufen in der Testreihe.</b></span></li>
       </ol>
     </div>
   </section>
