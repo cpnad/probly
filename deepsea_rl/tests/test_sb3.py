@@ -60,6 +60,12 @@ def test_optimistic_sac_runs_and_shifts_actions():
     action, buffer_action = oac._sample_action(learning_starts=0)
     assert np.all(np.abs(buffer_action) <= 1.0) and action.shape == (1, 1)
     assert np.all(np.abs(action) <= 2.0)  # Pendulum: Drehmoment in [-2, 2]
+    # gleiche Critics: sigma = 0 hat keinen endlichen Gradienten, die Aktion muss trotzdem endlich sein
+    critics = oac.critic.q_networks
+    for c in critics[1:]:
+        c.load_state_dict(critics[0].state_dict())
+    action, buffer_action = oac._sample_action(learning_starts=0)
+    assert np.all(np.isfinite(action)) and np.all(np.isfinite(buffer_action))
     # ohne Verschiebung ist es gewöhnliches SAC
     oac.delta = 0.0
     action, buffer_action = oac._sample_action(learning_starts=0)

@@ -219,6 +219,8 @@ class OptimisticSAC(SAC):
         sample = TorchSample(values, sample_dim=-1)
         upper = values.mean(-1) + self.beta_ub * sigma_of(sample)
         grad = torch.autograd.grad(upper.sum(), pre)[0]
+        # sigma = sqrt(variance) has no finite gradient where the critics agree exactly; no shift there
+        grad = torch.nan_to_num(grad, nan=0.0, posinf=0.0, neginf=0.0)
         var = log_std.exp().detach() ** 2
         norm = torch.sqrt((grad * grad * var).sum(-1, keepdim=True)) + 1e-8
         shifted = pre.detach() + math.sqrt(2 * self.delta) * var * grad / norm
