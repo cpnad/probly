@@ -139,6 +139,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [x] **T40** D + T + εz mit 10 % ε-Phase mit 20 Seeds bestätigen (Basis aus T36, `sh run_t40.sh`). → T38
   *Gemessen 03.12.: +0.09 [−0.00, +0.19], knapp nicht gesichert; schadet nirgends, kein Preis auf
   LunarLander. Protokoll: `docs/versuche/2026-12-03_t40.md`.*
+- [x] **T41** D + P + T + εz ohne σ in der Priorität mit 20 Seeds (`sh run_t41.sh`): trägt σ in Prioritized Replay etwas bei? → T38
+  *Gemessen 03.12.: nein, mit minus ohne σ +0.00 [−0.07, +0.08]; ohne σ +0.11 [+0.02, +0.20] zur Basis,
+  kaum Preis auf LunarLander. Protokoll: `docs/versuche/2026-12-03_t41.md`.*
   (`run_morgen2.sh`).
 
 ## Bis Anfang Januar
