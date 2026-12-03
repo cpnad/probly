@@ -118,9 +118,12 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   Weltmodell-Bonus mit β 0.5 und 1 ohne Abfall auf MountainCar. → I45
   *Gemessen 03.12.: beide Ergebnisse halten mit 10 Seeds (p < 0.01); 5 Critics schlechter als 2;
   PPO auf MountainCar scheitert auch mit β = 1. Protokoll: `docs/versuche/2026-12-03_sb3.md`.*
-- [ ] **T34** Ablation der besten Einstellung (ohne Prioritized Replay) und dieselben Bausteine auf DQN
+- [x] **T34** Ablation der besten Einstellung (ohne Prioritized Replay) und dieselben Bausteine auf DQN
   ohne probly (`sh run_morgen.sh`). → T31
-- [ ] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
+  *Gemessen 03.12.: dieselben Bausteine ohne probly nur IQM 0.31 statt 0.60; ohne Prioritized Replay
+  gleicher Gesamtwert. Protokoll: `docs/versuche/2026-12-03_ablation.md`.*
+- [x] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
+  *Gemessen 03.12.: Dueling 29/30 gegen 22/30 (p = 0.026). Protokoll: `docs/versuche/2026-12-03_deepsea30.md`.*
 - [ ] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
 - [ ] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
 

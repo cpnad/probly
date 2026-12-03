@@ -1,0 +1,24 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                                                               deepsea15
+ens_switch_prior                                                                                                       0.73 ± 0.44 
+ens_switch_prior:dueling=1                                                                                             0.96 ± 0.18 
+ens_switch_prior:directed=thompson_ucb                                                                                 0.89 ± 0.30 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0                                       0.92 ± 0.25 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,switch_frac=0.1,eps_decay_frac=0.1    0.96 ± 0.18 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                                                                                          IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior                                                                                                         0.93     [0.62, 0.99]       0.47     30
+ens_switch_prior:dueling=1                                                                                               0.99     [0.99, 0.99]       0.55     30
+ens_switch_prior:directed=thompson_ucb                                                                                   0.99     [0.99, 0.99]       0.57     30
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0                                         0.99     [0.99, 0.99]       0.53     30
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,switch_frac=0.1,eps_decay_frac=0.1      0.99     [0.99, 0.99]       0.65     30
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
+ens_switch_prior:dueling=1                                                                                          ja   (gesichert besser in 1 von 1)
+ens_switch_prior:directed=thompson_ucb                                                                              ja   (gesichert besser in 0 von 1)
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0                                    ja   (gesichert besser in 1 von 1)
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,switch_frac=0.1,eps_decay_frac=0.1 ja   (gesichert besser in 1 von 1)
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel

@@ -1,0 +1,29 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                            deepsea15     mountaincar         acrobot        cartpole     lunarlander  glucose-adoles
+ens_switch_prior                                                                    0.79 ± 0.40     0.11 ± 0.21     0.86 ± 0.35     0.36 ± 0.11     0.49 ± 0.02     0.05 ± 0.40 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0    0.79 ± 0.40     0.52 ± 0.23     0.99 ± 0.10     0.49 ± 0.18     0.44 ± 0.08     0.19 ± 0.63 
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                  0.99 ± 0.00     0.21 ± 0.27     0.99 ± 0.13     0.39 ± 0.12     0.43 ± 0.07     0.47 ± 0.39 
+dqn                                                                                 0.10 ± 0.30     0.00 ± 0.00     0.65 ± 0.45     0.34 ± 0.05     0.52 ± 0.16    -0.06 ± 1.14 
+dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                       0.00 ± 0.00     0.18 ± 0.24     0.74 ± 0.40     0.42 ± 0.15     0.42 ± 0.10     0.30 ± 0.45 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                                                       IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior                                                                      0.43     [0.33, 0.52]       0.36     60
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0      0.60     [0.52, 0.66]       0.39     60
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0                    0.60     [0.53, 0.65]       0.35     60
+dqn                                                                                   0.24     [0.17, 0.33]       0.21     60
+dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                         0.31     [0.24, 0.40]       0.25     60
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0 ja   (gesichert besser in 1 von 6)
+ens_switch_prior:dueling=1,directed=thompson_ucb,eps_repeat_mu=2.0               ja   (gesichert besser in 1 von 6)
+dqn                                                                              nein: deepsea15 -0.69 (p = 0.017), mountaincar -0.11 (p = 0.039); Verdacht: acrobot -0.21 (p = 0.07), glucose-adolescent1 -0.11 (p = 0.85)   (gesichert besser in 0 von 6)
+dqn:dueling=1,per_alpha=0.6,eps_repeat_mu=2.0                                    nein: deepsea15 -0.79 (p = 0.007); Verdacht: acrobot -0.12 (p = 0.15)   (gesichert besser in 0 von 6)
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  mountaincar             -200.0 / -110.0  nie oben / Gymnasium-Schwelle „gelöst“
+  acrobot                 -500.0 / -100.0  nie oben / Gymnasium-Schwelle „gelöst“
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  lunarlander             -200.0 / 200.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  glucose-adolescent1      437.6 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko
