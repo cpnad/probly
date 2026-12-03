@@ -199,8 +199,11 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   `sh run_budget15.sh`, Protokoll: `docs/versuche/2026-12-03_t46.md`.*
 - [ ] **T47 bis T53** Folgeversuche zu T12 und T46, Nacht 03./04.12. (`caffeinate -i sh run_nacht_0412.sh`,
   Log `results/nacht_0412_log.txt`):
-  - T47: Standard je ohne einen Baustein auf 10×10 (langes Budget) und 15×15 (Testreihe), 20 Seeds
-  - T48: DQN auf 20×20 mit 500.000 Schritten
+  - [x] T47: Standard je ohne einen Baustein auf 10×10 (langes Budget) und 15×15 (Testreihe), 20 Seeds.
+    *Erledigt 04.12.: Dueling trägt den Vorsprung auf 15×15 (ohne 15/20 wie die Basis, mit 19/20);
+    εz-greedy verzögert das Finden auf 10×10 (Median 9.000 statt 4.500). Protokoll: `2026-12-04_t47.md`.*
+  - [x] T48: DQN auf 20×20 mit 500.000 Schritten. *Erledigt 04.12.: 0/20, kein Seed sieht das Ziel.
+    Protokoll: `2026-12-04_t48.md`.*
   - T49: Skalierung mit fester ε-Phase (5.000 Schritte), Standard und Basis, N = 10 bis 25, 30 Seeds
   - T50: Budget-Kurve auf 15×15 mit 40 Seeds je Budget
   - T51: 25×25 mit 40 Seeds

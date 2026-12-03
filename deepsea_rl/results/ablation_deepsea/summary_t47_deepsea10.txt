@@ -1,0 +1,27 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                                                                           deepsea10
+ens_switch_prior:eval_points=20                                                                                                    0.99 ± 0.00 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eval_points=20                      0.94 ± 0.22 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,dueling=0,eval_points=20            0.89 ± 0.30 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,per_alpha=0.0,eval_points=20        0.99 ± 0.00 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,directed=ucb,eval_points=20         0.94 ± 0.22 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eps_repeat_mu=0.0,eval_points=20    0.99 ± 0.00 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap)
+Einstellung                                                                                                                      IQM Ende        Intervall  IQM Kurve  Läufe
+ens_switch_prior:eval_points=20                                                                                                      0.99     [0.99, 0.99]       0.87     20
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eval_points=20                        0.99     [0.99, 0.99]       0.72     20
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,dueling=0,eval_points=20              0.99     [0.99, 0.99]       0.68     20
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,per_alpha=0.0,eval_points=20          0.99     [0.99, 0.99]       0.73     20
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,directed=ucb,eval_points=20           0.99     [0.99, 0.99]       0.72     20
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eps_repeat_mu=0.0,eval_points=20      0.99     [0.99, 0.99]       0.88     20
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior:eval_points=20: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eval_points=20                   ja   (gesichert besser in 0 von 1; IQM +0.00 [+0.00, +0.00])
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,dueling=0,eval_points=20         ja   (gesichert besser in 0 von 1; IQM +0.00 [+0.00, +0.00])
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,per_alpha=0.0,eval_points=20     ja   (gesichert besser in 0 von 1; IQM +0.00 [+0.00, +0.00])
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,directed=ucb,eval_points=20      ja   (gesichert besser in 0 von 1; IQM +0.00 [+0.00, +0.00])
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,eps_repeat_mu=0.0,eval_points=20 ja   (gesichert besser in 0 von 1; IQM +0.00 [+0.00, +0.00])
+
+Referenzen (unten / oben):
+  deepsea10                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
