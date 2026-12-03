@@ -127,7 +127,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [x] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
   *Gemessen 03.12.: IQM-Differenz +0.11 [+0.03, +0.21] gesichert, schadet nirgends; Glukose-Vorsprung
   war Zufall. Protokoll: `docs/versuche/2026-12-03_20seeds.md`. `suite.py` gibt jetzt die IQM-Differenz aus.*
-- [ ] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
+- [x] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
+  *Gemessen 03.12.: allein μ = 3 besser (LunarLander −9 statt −32), in der Kombination μ = 2.
+  Protokoll: `docs/versuche/2026-12-03_mu3.md`.*
 - [ ] **T38** σ in der Priorität weglassen (`per_sigma=0`); D + T + εz mit 10 % ε-Phase (`sh run_morgen2.sh`). → T34
 - [ ] **T39** Zweiter Glukose-Patient (`glucose-adult1`, nicht abgestimmt): Basis, beste Einstellungen, DQN
   (`run_morgen2.sh`).

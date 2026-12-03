@@ -6,6 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-03 | [εz-greedy mit μ = 3](2026-12-03_mu3.md): allein und in der besten Einstellung | Allein ist μ = 3 besser als μ = 2 (MountainCar gleich, LunarLander −9 statt −32); in der Kombination bleibt μ = 2 vorn (+0.16 gegen +0.07). | `results/suite/short/summary_mu3.txt` |
 | 2026-12-03 | [Beste Einstellung mit 20 Seeds](2026-12-03_20seeds.md): D + P + T + εz gegen Basis und DQN | IQM 0.59 gegen 0.47, Differenz +0.11 [+0.03, +0.21] gesichert, schadet nirgends; Gewinn vor allem MountainCar (17/20 statt 4/20) und Deep Sea; Glukose-Vorsprung war Zufall. | `results/suite/short/summary_20seeds.txt` |
 | 2026-12-03 | [Deep Sea mit 30 Seeds](2026-12-03_deepsea30.md): Basis, Dueling, Thompson + UCB, beste Einstellung | Dueling 29/30 gegen 22/30 (Fisher p = 0.026), beste Einstellung mit 10 % ε-Phase ebenso und am schnellsten. | `results/suite/short/summary_deepsea30.txt` |
 | 2026-12-03 | [Ablation](2026-12-03_ablation.md): beste Einstellung ohne Prioritized Replay, dieselben Bausteine auf DQN | Ohne probly bringen die Bausteine DQN nur auf IQM 0.31 (mit probly 0.60), Deep Sea 0/10; ohne Prioritized Replay gleicher Gesamtwert, Gewinn verschiebt sich von MountainCar zu Deep Sea. | `results/suite/short/summary_ablation.txt` |
