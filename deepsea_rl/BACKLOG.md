@@ -99,8 +99,8 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Zeit | Änderung | Beleg |
 |---|---|---|
-| nach 09:49 | `deepsea_rl/` von den Pre-commit-Checks des Hauptrepos ausgenommen (`pyproject.toml`: ty, `.pre-commit-config.yaml`: alle Hooks). Der Ordner hat eigene Abhängigkeiten (gymnasium, bsuite, stable-baselines3), die im probly-venv fehlen. | noch nicht committet |
-| nach 09:49 | `UEBERSICHT.md` auf Stand 03.12. gebracht, dieses Backlog angelegt | noch nicht committet |
+| nach 09:49 | `deepsea_rl/` von den Pre-commit-Checks des Hauptrepos ausgenommen (`pyproject.toml`: ty, `.pre-commit-config.yaml`: alle Hooks). Der Ordner hat eigene Abhängigkeiten (gymnasium, bsuite, stable-baselines3), die im probly-venv fehlen. | `6c9dcc6` |
+| nach 09:49 | `UEBERSICHT.md` auf Stand 03.12. gebracht, dieses Backlog angelegt | `261b857` |
 
 ### 03.12., Nacht (00:19 bis 09:37)
 
