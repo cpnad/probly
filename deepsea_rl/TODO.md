@@ -114,8 +114,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   (`run_nacht.sh`, Teil C). → I41 bis I43
   *Gemessen 03.12.: Pessimismus schadet auch schwach (negativ, abgeschlossen); μ = 1.5 schlechter als 2;
   IDS robust gegen λ. Protokoll: `docs/versuche/2026-12-03_feineinstellung.md`.*
-- [ ] **T33** SB3 nachschärfen: Deep Sea und MountainCarContinuous mit 10 Seeds, OAC mit 5 Critics,
+- [x] **T33** SB3 nachschärfen: Deep Sea und MountainCarContinuous mit 10 Seeds, OAC mit 5 Critics,
   Weltmodell-Bonus mit β 0.5 und 1 ohne Abfall auf MountainCar. → I45
+  *Gemessen 03.12.: beide Ergebnisse halten mit 10 Seeds (p < 0.01); 5 Critics schlechter als 2;
+  PPO auf MountainCar scheitert auch mit β = 1. Protokoll: `docs/versuche/2026-12-03_sb3.md`.*
 - [ ] **T34** Ablation der besten Einstellung (ohne Prioritized Replay) und dieselben Bausteine auf DQN
   ohne probly (`sh run_morgen.sh`). → T31
 - [ ] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
