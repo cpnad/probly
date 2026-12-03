@@ -80,6 +80,8 @@ unter `results/` stammen von dort.
 | `probly_rl/sb3.py` | probly mit stable-baselines3: Weltmodell-Bonus mit optionalem Sicherheits-Fallback für jeden Algorithmus (`WorldModelBonus`), SAC mit Optimistic Actor-Critic (`OptimisticSAC`), unsere Umgebungen als gymnasium (`to_gym`) |
 | `sb3_vergleich.py` | PPO gegen PPO mit Weltmodell-Bonus, SAC gegen Optimistic SAC; JSON pro Lauf, Tabelle |
 | `run_t12.sh` | T12: Skalierung auf Deep Sea 10 bis 25 (Standard, Basis, DQN; 20 Seeds, langes Budget) nach `results/skalierung` |
+| `run_nacht_0412.sh` | Nacht 03./04.12.: T47 bis T53 (Bausteine auf Deep Sea, DQN mit langem Budget, feste ε-Phase, mehr Seeds), danach Tuning bis 10:30 |
+| `tuning.py` | T16: gleiche Zufallssuche für DQN, Basis und Standard auf der Testreihe ohne Glukose, fortsetzbar über Nächte (`--bis HH:MM`), Rangliste mit `--bericht` |
 | `plot_skalierung.py` | T12: gelöste Seeds und Schritte bis zur Lösung gegen N, Bericht `results/skalierung/summary_t12.txt` |
 | `bonus_oder_ucb.py` | T7: derselbe DQN mit UCB, mit Weltmodell-Bonus auf die Belohnung oder beidem, auf Deep Sea |
 | `run_kombinationen.sh` | Kombinationen mit anderen RL-Verfahren auf der Testreihe (T29) |

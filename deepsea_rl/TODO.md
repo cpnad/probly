@@ -197,6 +197,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Erledigt 03.12.: 15.000 bis 60.000 Schritte, 20 Seeds. Standard 17, 19, 18, 18 von 20; Basis 13, 15, 17, 16.
   Der Abstand schrumpft von 4 auf 1 bis 2 Seeds: Der Standard hilft vor allem bei knappem Budget.
   `sh run_budget15.sh`, Protokoll: `docs/versuche/2026-12-03_t46.md`.*
+- [ ] **T47 bis T53** Folgeversuche zu T12 und T46, Nacht 03./04.12. (`caffeinate -i sh run_nacht_0412.sh`,
+  Log `results/nacht_0412_log.txt`):
+  - T47: Standard je ohne einen Baustein auf 10×10 (langes Budget) und 15×15 (Testreihe), 20 Seeds
+  - T48: DQN auf 20×20 mit 500.000 Schritten
+  - T49: Skalierung mit fester ε-Phase (5.000 Schritte), Standard und Basis, N = 10 bis 25, 30 Seeds
+  - T50: Budget-Kurve auf 15×15 mit 40 Seeds je Budget
+  - T51: 25×25 mit 40 Seeds
+  - T52: MountainCar mit doppeltem Budget (100.000 Schritte)
+  - T53: Testreihe Seeds 40 bis 59 (Kernzahl mit 60 Seeds)
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
@@ -215,6 +224,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   10 % liegt vorn (IQM 0.47 gegen 0.39), nicht gesichert. Nächstes: 10 % gegen 30 % mit 10 Seeds,
   dann adaptiv umschalten (I15). Protokoll: `docs/versuche/2026-12-02_laenge_epsilon_phase.md`.*
 - [ ] **T16** Gleiches Tuning für alle Varianten, z. B. 20 Optuna-Versuche je Variante. → I7
+  *Stand 03.12.: `tuning.py`, Zufallssuche mit denselben 30 Versuchen für DQN, Basis und Standard (Lernrate,
+  Batch, Target-Update, Länge der ε-Phase; für die Ensembles dazu β und Prior-Gewicht), Testreihe ohne Glukose,
+  Seeds 100 bis 102. Läuft im Anschluss an den Nachtlauf bis 10:30; weiter mit `python tuning.py --versuche 30 --bis 10:30`,
+  Rangliste mit `python tuning.py --bericht`. Danach die Besten je Variante auf den Seeds 0 bis 39 bestätigen.*
 - [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
 - [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33

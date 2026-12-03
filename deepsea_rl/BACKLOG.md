@@ -71,7 +71,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 5 | Gleiches Tuning für alle Varianten | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
+| 5 | Gleiches Tuning für alle Varianten (**läuft ab der Nacht 03./04.12.**, `tuning.py`, mehrere Nächte) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
 | 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12)**; offen: ε-Phase in festen Schritten für eine saubere Kurve, mehr Seeds auf 25×25 | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
 | 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
 | 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
@@ -109,6 +109,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 | 19:30 | `AgentConfig.standard()` und `STANDARD_SETTINGS` in `probly_rl`; `ens_rainbow` nutzt sie (bitgleich, CartPole und Deep Sea geprüft); `tests/test_probly_rl_standalone.py`: `probly_rl` ohne den Rest von `deepsea_rl` (T2) | `d7368b8` |
 | 19:40 | `deepsea25` in `envs.py`, `run_t12.sh` gestartet: Skalierung Deep Sea 10 bis 25 (T12) | `d7368b8` |
 | 20:00 | `plot_skalierung.py`: Bericht und Abbildung für T12 | `cffc647` |
+| 23:05 | `tuning.py` (T16, fortsetzbare Zufallssuche) und Nachtlauf `run_nacht_0412.sh` (T47 bis T53, danach T16) gestartet | dieser Commit |
 | 22:25 | `run_budget15.sh`: Budget-Kurve auf 15×15 (T46); T7-Protokoll korrigiert (Testreihe nutzt auf 15×15 30.000 Schritte, nicht 15.000) | dieser Commit |
 
 **Tests und Ergebnisse**
