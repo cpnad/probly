@@ -45,7 +45,7 @@ Abgeleitet aus den Ergebnissen unten. Neue Todos (T42 bis T45) stehen auch in [`
 | 3 | Standard festlegen und `ens_rainbow` anpassen | Nach T42 und T43: die einfachste Einstellung, die gesichert besser ist. Kandidaten: ohne σ in der Priorität oder ganz ohne Prioritized Replay. | I50 |
 | 4 | **T44** Glukose in der Testreihe klären | Der frühere Vorsprung war Zufall (T36), beim zweiten Patienten liegen alle gleichauf (T39), normiert liegen alle nahe 0 (T28). Entweder Bezugswerte in `REFERENCES` anpassen oder Glukose nur noch für „schadet“ nutzen und nicht im Gesamtwert. | T28, T39, I39 |
 
-Befehle (im Ordner `deepsea_rl` mit aktiver `../.venv`):
+Befehle (im Ordner `deepsea_rl` mit aktiver `.venv`, Setup im [`README.md`](README.md)):
 
 ```sh
 BEST="ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0"
@@ -101,6 +101,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 |---|---|---|
 | nach 09:49 | `deepsea_rl/` von den Pre-commit-Checks des Hauptrepos ausgenommen (`pyproject.toml`: ty, `.pre-commit-config.yaml`: alle Hooks). Der Ordner hat eigene Abhängigkeiten (gymnasium, bsuite, stable-baselines3), die im probly-venv fehlen. | `6c9dcc6` |
 | nach 09:49 | `UEBERSICHT.md` auf Stand 03.12. gebracht, dieses Backlog angelegt | `261b857` |
+| nach 09:49 | Eigene Umgebung `deepsea_rl/.venv` (Python 3.12, `requirements.txt`). `../.venv` war beim Pre-commit-Lauf um 09:49 mit Python 3.13 neu angelegt worden, ohne gymnasium, bsuite und simglucose. Geprüft: zwei CartPole-Läufe aus T36 rechnen bitgleich nach, 135 Tests bestehen. Lauf `run_t42.sh` (T42, T43) gestartet. | dieser Commit |
 
 ### 03.12., Nacht (00:19 bis 09:37)
 

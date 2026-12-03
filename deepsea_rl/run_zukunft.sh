@@ -1,5 +1,5 @@
 #!/bin/sh
-# Messläufe für den Blick in die Zukunft (T22, T23). Im Ordner deepsea_rl mit aktiver ../.venv starten:
+# Messläufe für den Blick in die Zukunft (T22, T23). Im Ordner deepsea_rl mit aktiver .venv starten:
 #   sh run_zukunft.sh
 # Vergleich jeweils gegen ens_switch_prior ohne Zusatz (liegt schon in results/agents/deepsea10 und deepsea15).
 set -e

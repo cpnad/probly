@@ -1,7 +1,7 @@
 # Todo
 
 Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Idee (I…) in
-[`IDEEN.md`](IDEEN.md), zu der es gehört. Befehle im Ordner `deepsea_rl` mit aktiver `../.venv` ausführen.
+[`IDEEN.md`](IDEEN.md), zu der es gehört. Befehle im Ordner `deepsea_rl` mit aktiver `.venv` ausführen (Setup im [`README.md`](README.md)).
 
 ## Bis zur Vorstellung am 21.12.
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Kombinationen des UCB/probly-Teils mit anderen RL-Verfahren auf der Testreihe.
-# Im Ordner deepsea_rl mit aktiver ../.venv starten: sh run_kombinationen.sh
+# Im Ordner deepsea_rl mit aktiver .venv starten: sh run_kombinationen.sh
 # Basis: ens_switch_prior (und dqn für die DQN-Kombinationen), beide aus der Ausgangslage.
 set -e
 python suite.py --name summary_kombinationen --basis ens_switch_prior --setups ens_switch_prior \

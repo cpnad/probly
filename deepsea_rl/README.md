@@ -48,12 +48,16 @@ Hintergrundwissen und mögliche Fragen in [`docs/Wissen_und_Fragen.md`](docs/Wis
 Python 3.12. Alle Befehle im Ordner `deepsea_rl` ausführen:
 
 ```sh
-python3.12 -m venv ../.venv
-source ../.venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 pip install --no-deps -r requirements-nodeps.txt
 pytest
 ```
+
+Die Umgebung liegt in `deepsea_rl/.venv` und nicht in `../.venv`. `../.venv` gehört uv und probly:
+Ein `uv run` im Hauptordner (am 03.12. `uv run prek run --all-files`) hat sie mit Python 3.13 neu
+angelegt, gymnasium, bsuite und simglucose waren danach weg.
 
 probly kommt aus diesem Fork selbst (`-e ..` in `requirements.txt`, also `../src/probly`).
 `requirements-nodeps.txt` installiert simglucose (Glukose-Simulation) und braucht `--no-deps`,

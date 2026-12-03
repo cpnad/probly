@@ -1,6 +1,6 @@
 #!/bin/sh
 # Letzte Runde 03.12. (bis 10 Uhr): Rolle von σ in der Priorität, beste Einstellung ohne Prioritized
-# Replay mit kurzer ε-Phase, zweiter Glukose-Patient. Im Ordner deepsea_rl mit aktiver ../.venv:
+# Replay mit kurzer ε-Phase, zweiter Glukose-Patient. Im Ordner deepsea_rl mit aktiver .venv:
 # sh run_morgen2.sh
 set -e
 S10="0 1 2 3 4 5 6 7 8 9"

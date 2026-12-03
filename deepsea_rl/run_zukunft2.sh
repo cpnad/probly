@@ -1,6 +1,6 @@
 #!/bin/sh
 # Folgeversuche zum Blick in die Zukunft (T22, T23), siehe docs/versuche/2026-12-02_blick_in_die_zukunft.md.
-# Im Ordner deepsea_rl mit aktiver ../.venv starten:
+# Im Ordner deepsea_rl mit aktiver .venv starten:
 #   sh run_zukunft2.sh
 # Vergleich gegen ens_switch_prior ohne Zusatz (liegt in results/agents/deepsea10 und deepsea15);
 # für die ε-greedy-Läufe wird die Basis ens_eps_prior ohne Bonus mitgerechnet.

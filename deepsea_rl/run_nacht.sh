@@ -1,6 +1,6 @@
 #!/bin/sh
 # Nachtlauf 03.12. nach den Kombinationen (T29): bestätigen, zusammensetzen, feineinstellen.
-# Im Ordner deepsea_rl mit aktiver ../.venv starten: sh run_nacht.sh
+# Im Ordner deepsea_rl mit aktiver .venv starten: sh run_nacht.sh
 # Fertige Läufe werden übersprungen; jeder Teil schreibt einen eigenen Bericht nach results/suite/short/.
 set -e
 SEEDS="0 1 2 3 4 5 6 7 8 9"

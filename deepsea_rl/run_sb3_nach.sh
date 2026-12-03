@@ -1,5 +1,5 @@
 #!/bin/sh
-# T33: PPO/SAC-Vergleich nachschärfen. Im Ordner deepsea_rl mit aktiver ../.venv: sh run_sb3_nach.sh
+# T33: PPO/SAC-Vergleich nachschärfen. Im Ordner deepsea_rl mit aktiver .venv: sh run_sb3_nach.sh
 set -e
 W="--workers ${WORKERS:-10}"
 SEEDS="0 1 2 3 4 5 6 7 8 9"

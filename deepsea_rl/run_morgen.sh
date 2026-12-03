@@ -1,6 +1,6 @@
 #!/bin/sh
 # Morgen 03.12. nach T31: Ablation, mehr Seeds, Deep Sea mit 30 Seeds.
-# Im Ordner deepsea_rl mit aktiver ../.venv starten: sh run_morgen.sh
+# Im Ordner deepsea_rl mit aktiver .venv starten: sh run_morgen.sh
 set -e
 S10="0 1 2 3 4 5 6 7 8 9"
 S20="$S10 10 11 12 13 14 15 16 17 18 19"
