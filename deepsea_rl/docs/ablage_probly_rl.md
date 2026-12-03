@@ -26,10 +26,12 @@ gleich, und `deepsea_rl` wird ein Nutzer unter mehreren.
   stable-baselines3 nur für `sb3.py`.
 - **Die Decider wechseln von selbst.** `probly_rl/agent.py` importiert sie aus `probly.decider`, wenn es
   sie dort gibt, sonst aus `probly_contrib`. Die Namen im Branch `decider-action` sind dieselben.
-- **Die Tests hängen an `deepsea_rl`.** `test_probly_rl.py` und `test_sb3.py` nutzen `envs.make_env`
-  und `agents`. Für ein eigenes Paket brauchen sie eine kleine eigene Umgebung.
-- **Der Standard ist keine Voreinstellung.** `AgentConfig()` ist die Basis ohne die Bausteine; den
-  Standard bekommt man nur über fünf Einstellungen (siehe unten).
+- **Die alten Tests hängen an `deepsea_rl`.** `test_probly_rl.py` und `test_sb3.py` nutzen
+  `envs.make_env` und `agents`. **Erledigt 03.12. abends:** `tests/test_probly_rl_standalone.py` prüft
+  `probly_rl` mit einer eigenen kleinen Umgebung, prüft, dass `probly_rl` nichts aus den Versuchen
+  importiert, und startet einen Lauf aus einem Ordner, der nur `probly_rl` enthält.
+- **Der Standard ist jetzt eine Zeile.** `AgentConfig.standard()` (Werte in `STANDARD_SETTINGS`);
+  `ens_rainbow` nutzt dieselben Werte und rechnet bitgleich wie vorher (CartPole und Deep Sea geprüft).
 
 ## Möglichkeiten
 
@@ -47,17 +49,15 @@ gleich, und `deepsea_rl` wird ein Nutzer unter mehreren.
 1. `deepsea_rl/probly_rl/` nach `probly_rl/probly_rl/` verschieben, dazu `probly_rl/pyproject.toml`
    (Name `probly-rl`, Abhängigkeiten probly, torch, numpy, gymnasium; Extra `sb3` mit
    stable-baselines3). Installation: `pip install -e probly_rl` bzw. `pip install -e "probly_rl[sb3]"`.
-2. Eigene Tests mit einer kleinen Umgebung (eine Kette oder CartPole), damit `probly_rl` ohne Deep Sea
-   prüfbar ist. Die Tests in `deepsea_rl` bleiben für die Versuche.
+2. ~~Eigene Tests mit einer kleinen Umgebung~~ erledigt: `tests/test_probly_rl_standalone.py` wandert
+   mit. Die übrigen Tests in `deepsea_rl` bleiben für die Versuche.
 3. `deepsea_rl` installiert `probly_rl` aus dem Ordner darüber; vorher und nachher einen Lauf aus T42
    bitgleich nachrechnen.
-4. Den Standard als Voreinstellung anbieten, z. B. `AgentConfig.standard()` mit `dueling=True`,
-   `per_alpha=0.6`, `per_sigma=0.0`, `directed="thompson_ucb"`, `eps_repeat_mu=2.0`, zusammen mit
-   `explore="switch"` und Prior. Heute steht das nur in `deepsea_rl/agents.py` (`ens_rainbow`).
+4. ~~Den Standard als Voreinstellung anbieten~~ erledigt: `AgentConfig.standard()`.
 5. `probly_contrib` als Rückfall behalten, bis der Decider-PR in probly ist; danach entfernen.
 6. Wie bei `deepsea_rl` vom Pre-commit des Hauptrepos ausnehmen oder eigene Prüfung einrichten.
 
-Aufwand grob: ein halber Tag, vor allem Tests und Nachrechnen.
+Was bleibt, ist das Verschieben selbst mit `pyproject.toml` und dem Nachrechnen danach: etwa eine Stunde.
 
 ## Fragen an das Team
 

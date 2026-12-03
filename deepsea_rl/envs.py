@@ -197,6 +197,8 @@ ENVS: dict[str, EnvSpec] = {
                          {"hidden": 64, "target_update_steps": 250}, "tiefe Exploration, schwer"),
     "deepsea20": EnvSpec(lambda: DeepSeaEnv(20), {"smoke": 300, "short": 20_000, "long": 100_000},
                          {"hidden": 64, "target_update_steps": 250}, "tiefe Exploration, sehr schwer"),
+    "deepsea25": EnvSpec(lambda: DeepSeaEnv(25), {"smoke": 300, "short": 25_000, "long": 150_000},
+                         {"hidden": 64, "target_update_steps": 250}, "tiefe Exploration, Skalierung (T12)"),
     "cartpole": EnvSpec(lambda: GymEnv("CartPole-v1"), {"smoke": 300, "short": 20_000, "long": 100_000},
                         {"hidden": 128}, "Grundfunktion"),
     "mountaincar": EnvSpec(lambda: GymEnv("MountainCar-v0"), {"smoke": 300, "short": 50_000, "long": 200_000},

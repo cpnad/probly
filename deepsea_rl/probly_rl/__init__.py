@@ -6,6 +6,10 @@ Plug in an environment, optionally a network, pick a probly method and an explor
     agent = UncertaintyDQN(env, uncertainty="ensemble", explore="switch")
     agent.learn()
 
+The recommended setting (dueling, prioritized replay, Thompson + UCB, epsilon-z-greedy) is one call::
+
+    agent = UncertaintyDQN(env, config=AgentConfig.standard(total_steps=50_000))
+
 New probly methods are added as adapters (see :class:`probly_rl.adapters.UncertaintyAdapter`)
 and registered with :func:`probly_rl.adapters.register_adapter`.
 """
@@ -18,12 +22,13 @@ from probly_rl.adapters import (
     register_adapter,
 )
 from probly_rl.agent import EXPLORE_MODES, UncertaintyDQN
-from probly_rl.config import AgentConfig, RunResult
+from probly_rl.config import STANDARD_SETTINGS, AgentConfig, RunResult
 from probly_rl.env import Env, GymnasiumEnv, as_env
 
 __all__ = [
     "ADAPTERS",
     "EXPLORE_MODES",
+    "STANDARD_SETTINGS",
     "AgentConfig",
     "DropoutAdapter",
     "EnsembleAdapter",

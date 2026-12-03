@@ -79,6 +79,7 @@ unter `results/` stammen von dort.
 | `benchmark.py` | Vergleich über Umgebungen, Varianten, Seeds und Budgets; JSON pro Lauf, Tabelle, Lernkurven |
 | `probly_rl/sb3.py` | probly mit stable-baselines3: Weltmodell-Bonus mit optionalem Sicherheits-Fallback für jeden Algorithmus (`WorldModelBonus`), SAC mit Optimistic Actor-Critic (`OptimisticSAC`), unsere Umgebungen als gymnasium (`to_gym`) |
 | `sb3_vergleich.py` | PPO gegen PPO mit Weltmodell-Bonus, SAC gegen Optimistic SAC; JSON pro Lauf, Tabelle |
+| `run_t12.sh` | T12: Skalierung auf Deep Sea 10 bis 25 (Standard, Basis, DQN; 20 Seeds, langes Budget) nach `results/skalierung` |
 | `bonus_oder_ucb.py` | T7: derselbe DQN mit UCB, mit Weltmodell-Bonus auf die Belohnung oder beidem, auf Deep Sea |
 | `run_kombinationen.sh` | Kombinationen mit anderen RL-Verfahren auf der Testreihe (T29) |
 | `suite.py` | Testreihe über 6 Umgebungen (Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander, Glukose): normierte Returns, Gesamtwert (IQM mit Bootstrap-Intervall, ohne Glukose seit T44), „schadet nirgends“ gegen eine Basis |
@@ -105,6 +106,17 @@ agent = UncertaintyDQN(
 result = agent.learn()
 action = agent.act(obs)             # gierig, ohne Erkundung
 ```
+
+Der empfohlene Standard der Testreihe (Dueling, Prioritized Replay nur nach TD-Fehler,
+Thompson + UCB, εz-greedy; +0.14 gegen die Voreinstellung, T42/T44) ist eine Zeile. Er rechnet
+bitgleich wie die Variante `ens_rainbow`:
+
+```python
+agent = UncertaintyDQN(env, config=AgentConfig.standard(total_steps=50_000))
+```
+
+`tests/test_probly_rl_standalone.py` prüft `probly_rl` ohne den Rest dieses Ordners (eigene kleine
+Umgebung, Lauf aus einem Ordner, der nur `probly_rl` enthält). Die Datei kann beim Umzug mitwandern.
 
 | Was man ändern will | Was man ergänzt |
 |---|---|

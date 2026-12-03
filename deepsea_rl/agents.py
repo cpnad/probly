@@ -28,7 +28,7 @@ from dataclasses import replace
 import torch
 
 from envs import ENVS, make_env
-from probly_rl import AgentConfig, RunResult, UncertaintyDQN
+from probly_rl import STANDARD_SETTINGS, AgentConfig, RunResult, UncertaintyDQN
 from probly_rl.adapters import backup_weight
 from probly_rl.replay import ReplayBuffer
 
@@ -47,9 +47,7 @@ VARIANTS: dict[str, dict] = {
     "drop_switch": {"uncertainty": "dropout", "explore": "switch", "prior": False},
     "ens_eps_prior": {"explore": "eps", "prior": True},
     "sub_switch_prior": {"uncertainty": "subensemble", "explore": "switch", "prior": True, "cfg": {"train_backbone": True}},
-    "ens_rainbow": {"explore": "switch", "prior": True,
-                    "cfg": {"dueling": True, "per_alpha": 0.6, "per_sigma": 0.0, "directed": "thompson_ucb",
-                            "eps_repeat_mu": 2.0}},
+    "ens_rainbow": {"explore": "switch", "prior": True, "cfg": dict(STANDARD_SETTINGS)},  # = AgentConfig.standard()
 }
 
 

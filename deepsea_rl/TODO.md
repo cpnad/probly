@@ -15,7 +15,8 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
 - [ ] **T2** Mit dem Team klären, ob `probly_rl` einen eigenen Ordner auf oberster Ebene bekommt,
   damit alle Teilprojekte es gleich importieren. → I25
   *Stand 03.12.: Vorschlag in [`docs/ablage_probly_rl.md`](docs/ablage_probly_rl.md): eigenes Paket
-  `probly_rl/` oben im Fork. Geprüft: `probly_rl` läuft ohne den Rest von `deepsea_rl`. Entscheidung im Team.*
+  `probly_rl/` oben im Fork. Geprüft: `probly_rl` läuft ohne den Rest von `deepsea_rl`. Entscheidung im Team.
+  Vorbereitet: `AgentConfig.standard()` (bitgleich zu `ens_rainbow`) und `tests/test_probly_rl_standalone.py`.*
 - [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
   *Gemessen 02.12.: 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt beim
@@ -188,6 +189,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [ ] **T11** σ entlang des optimalen Wegs loggen und mit dem Fehler |Q̄ − Q*| vergleichen, mit und
   ohne Prior. Das wird die Abbildung, die erklärt, warum der Prior hilft. → I9
 - [ ] **T12** Deep Sea 20×20 rechnen und die Skalierungskurve zeichnen (Schritte bis gelöst gegen N). → I5
+  *Stand 03.12.: läuft (`sh run_t12.sh`): Standard, Basis und DQN auf N = 10, 15, 20, 25 (neu: `deepsea25`),
+  langes Budget, 20 Seeds, 20 Bewertungspunkte, nach `results/skalierung`. Auswertung und Kurve folgen.*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

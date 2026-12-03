@@ -3,6 +3,22 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from typing import Any, Self
+
+STANDARD_SETTINGS: dict[str, Any] = {
+    "dueling": True,
+    "per_alpha": 0.6,
+    "per_sigma": 0.0,
+    "directed": "thompson_ucb",
+    "eps_repeat_mu": 2.0,
+}
+"""What :meth:`AgentConfig.standard` changes on top of the defaults.
+
+Dueling network, prioritized replay by TD error only, Thompson sampling with a UCB bonus after the
+epsilon phase and epsilon-z-greedy with mu = 2. Chosen on a test series of six environments, where it
+beat the defaults (ensemble with prior, epsilon-greedy then UCB) by +0.14 normalized IQM over 40 seeds
+without hurting any environment.
+"""
 
 
 @dataclass
@@ -57,6 +73,23 @@ class AgentConfig:
     mc_samples: int = 30  # dropout: Monte Carlo forward passes per sample (cheap, they are batched)
     eval_points: int = 10
     eval_episodes: int = 3
+
+    @classmethod
+    def standard(cls, **overrides: Any) -> Self:  # noqa: ANN401
+        """The recommended setting: the defaults plus :data:`STANDARD_SETTINGS`.
+
+        Use it with the agent's defaults ``uncertainty="ensemble"`` and ``explore="switch"`` and keep
+        the prior (``prior_scale > 0``)::
+
+            agent = UncertaintyDQN(env, config=AgentConfig.standard(total_steps=50_000))
+
+        Args:
+            **overrides: Further settings, applied after the standard ones.
+
+        Returns:
+            The configuration.
+        """
+        return cls(**{**STANDARD_SETTINGS, **overrides})
 
 
 @dataclass
