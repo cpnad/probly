@@ -110,14 +110,17 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   10 % ε-Phase (`run_nacht.sh`, Teil B). → I44, I46
   *Gemessen 03.12.: ohne εz-greedy kein Gewinn; D + P + T + εz-greedy ist die beste Einstellung bisher
   (IQM 0.60 gegen 0.43, schadet nirgends). Protokoll: `docs/versuche/2026-12-03_bausteine_zusammen.md`.*
-- [ ] **T32** Feineinstellung: pessimistisches Target α = 0.1, 0.2; εz-greedy μ = 1.5; IDS λ = 0.03, 0.3
+- [x] **T32** Feineinstellung: pessimistisches Target α = 0.1, 0.2; εz-greedy μ = 1.5; IDS λ = 0.03, 0.3
   (`run_nacht.sh`, Teil C). → I41 bis I43
+  *Gemessen 03.12.: Pessimismus schadet auch schwach (negativ, abgeschlossen); μ = 1.5 schlechter als 2;
+  IDS robust gegen λ. Protokoll: `docs/versuche/2026-12-03_feineinstellung.md`.*
 - [ ] **T33** SB3 nachschärfen: Deep Sea und MountainCarContinuous mit 10 Seeds, OAC mit 5 Critics,
   Weltmodell-Bonus mit β 0.5 und 1 ohne Abfall auf MountainCar. → I45
 - [ ] **T34** Ablation der besten Einstellung (ohne Prioritized Replay) und dieselben Bausteine auf DQN
   ohne probly (`sh run_morgen.sh`). → T31
 - [ ] **T35** Deep Sea 15×15 mit 30 Seeds: Basis, Dueling, Thompson + UCB, beste Einstellung (`run_morgen.sh`).
 - [ ] **T36** Beste Einstellung, Basis und DQN mit 20 Seeds überall (`run_morgen.sh`).
+- [ ] **T37** εz-greedy mit μ = 3, allein und in der besten Einstellung, 10 Seeds (`run_morgen.sh`).
 
 ## Bis Anfang Januar
 
