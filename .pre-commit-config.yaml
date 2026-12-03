@@ -1,4 +1,4 @@
-exclude: '^\.claude/'
+exclude: '^(\.claude|deepsea_rl)/'
 
 repos:
   - repo: https://github.com/astral-sh/uv-pre-commit
