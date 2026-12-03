@@ -136,7 +136,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [x] **T39** Zweiter Glukose-Patient (`glucose-adult1`, nicht abgestimmt): Basis, beste Einstellungen, DQN
   *Gemessen 03.12.: alle gleichauf, nichts gesichert; Basis mit bestem schlechtesten Seed (414).
   Protokoll: `docs/versuche/2026-12-03_glucose_adult1.md`.*
-- [ ] **T40** D + T + εz mit 10 % ε-Phase mit 20 Seeds bestätigen (Basis aus T36). → T38
+- [x] **T40** D + T + εz mit 10 % ε-Phase mit 20 Seeds bestätigen (Basis aus T36, `sh run_t40.sh`). → T38
+  *Gemessen 03.12.: +0.09 [−0.00, +0.19], knapp nicht gesichert; schadet nirgends, kein Preis auf
+  LunarLander. Protokoll: `docs/versuche/2026-12-03_t40.md`.*
   (`run_morgen2.sh`).
 
 ## Bis Anfang Januar
