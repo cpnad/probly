@@ -1,0 +1,15 @@
+{
+  "training": 700000,
+  "probes": 3601792,
+  "batches": 28139,
+  "generated": 225112,
+  "probed": 225112,
+  "episodes": 28138,
+  "completed_lengths": 699977,
+  "updates": 699401,
+  "seconds": 3555.5339130808134,
+  "total": 4301792,
+  "probe_member_predictions": 11480712,
+  "mean_episode_length": 24.87657260643969,
+  "mean_probe_length": 16.0
+}

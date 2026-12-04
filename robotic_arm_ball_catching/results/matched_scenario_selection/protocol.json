@@ -1,0 +1,64 @@
+{
+  "source_sha256": {
+    "experiments/physics_comparison_fresh_8v8/pilot.py": "e4d794ea3b0cb3f8a8642f0618e1b5eb2ed8d43ddd4bdb382a3b523e6f583f11",
+    "experiments/physics_comparison_fresh_8v8/viewer.py": "5a889aa5e49051870b476ad3499f3258470c5f7958c0659b7cb951757c4c86d0",
+    "experiments/physics_comparison_fresh_8v8/core.py": "8157299521995305f07d29cbfb59c947783b7c38e867637643877b9bad02cbfc",
+    "experiments/physics_comparison_fresh_8v8/launch.py": "34322c384b9a51d9ca42eb24b7f4b469c379c167bea208cfedd9b1100077dabe",
+    "experiments/physics_comparison_fresh_8v8/train.py": "336297fe005d6f14164f0ae046832078394525e50ae7681959d83896b037fd80",
+    "experiments/physics_comparison_fresh_8v8/evaluate.py": "20003f1e714c490ad35ac050ab295ff4fad00d0ccdc022d431998f0b4eaaca1e",
+    "agents/action_selection.py": "103d6d8eedd7c52b7e4f961c3357e85cd879bae5fe937f27991a1a309e18f51d",
+    "agents/__init__.py": "529d729189306e914ae4647ad9bdb97576ee62e165b2106828422be22c35605e",
+    "agents/uncertainty.py": "3fc4869bee00ae247108b32e4e7e4cedacbe704074bd356c061367f068011f81",
+    "agents/ensemble.py": "b0a00d21f7577efba53850c9fcecf721edbf8825e860c58c55c063e8484447ea",
+    "agents/network.py": "cee1e6865b39d79678666478419d3afbadc5248c3cd9cd0412f5fd655a1c4467",
+    "agents/replay_buffer.py": "c3dbddbe710726898a793633a8f1dc6d51812f6812f377a172b65d543d1de85e",
+    "agents/learning.py": "c260d0ef95aa2c08f790c84e9f08f2d559f0ab6bac83d8b77c823a9fff18a202",
+    "agents/target_network.py": "51d749498b35ca601c7f7fbb24ebf253578fb6a02878e6e6507090c341aa5c1f",
+    "agents/dqn.py": "6b9cd41fff28e4601fff353bd29caf0db7e97aedba18deee06d11756621b1616",
+    "environments/ball_catch_360/randomized.py": "72f238948f7208910a7b8b586bcd53456a0492955a81f1aaecac7e55db5fde06",
+    "environments/ball_catch_360/controller.py": "9912861e0c4fab6226b9ee7d228503a2079f50b4e3728a46adb65bcfa8ebdd2e",
+    "environments/ball_catch_360/env.py": "c0adb9a74f8235d18b250b5da93b6197bf9e14bb4c37ee395e41f308f218dace",
+    "environments/ball_catch_360/policy.py": "f7f77b35e63e24b1712f96a4d52be1d2905cc5bc1d899765e2f78f8b594ee5e2",
+    "environments/ball_catch_360/__init__.py": "19919007198e31c183ee7ec2e5a447bd107f2a3f0e529b24304fa701b846e97f",
+    "environments/ball_catch_360/arm.xml": "778c5320a0924d425f30d17e1a101dc7d0225cc347e2fc12903750cc8787e46f",
+    "results/ball_catch_360/curriculum/sampling.py": "6af75f191a2cf32222bd692f366afe3c39cccff22cb2868e0fa2a5ebd7cd1109",
+    "experiments/physics_comparison/evaluate.py": "1c9cda56bde33c8e7e16d8ee11a31bde5fe56f79439cfb80486935051071f046",
+    "results/ball_catch_360/physics_comparison_fresh_8v8/pool.npy": "78f5b6bf8cb5eef10ae869f80e97edac4e336b1271646bbc9d646db62f48cb17"
+  },
+  "train_physics_ranges": {
+    "friction": [
+      0.35,
+      1.25
+    ],
+    "restitution": [
+      0.1,
+      0.4
+    ],
+    "observation_noise": [
+      0,
+      0.012
+    ],
+    "actuator_disturbance": [
+      0,
+      0.6
+    ]
+  },
+  "distribution": "Independent continuous uniform physics draws. Uniform trajectory ID with replacement from the saved 10,000-release pool.",
+  "generation": "numpy.default_rng([836021,1,member,zero_based_stage,zero_based_round]); draw trajectory index, physics and environment seed successively for eight candidates.",
+  "selection": {
+    "baseline": "numpy.default_rng([836021,2,member,stage,round]).integers(8)",
+    "probly": "First argmax of mean epistemic over initial observation and every post-step observation. Per-member softmax of raw Q, temperature 1, categorical sample_axis 0, probly quantify."
+  },
+  "dynamics": {
+    "timestep_s": 0.002,
+    "frames_per_movement": 20,
+    "episode_limit": 47,
+    "retention_frames": 100,
+    "observation_width": 30,
+    "action_count": 7
+  },
+  "learning": "One call to the existing DQN learn per live transition. Adam, Huber loss, hard target sync, terminal-only bootstrap mask. Frozen scorer copies are group-specific.",
+  "stage_boundary": "Preserve in-flight episode, simulator state, observation, sensor and actuator RNGs, and replay. First selection beginning in a new stage uses round zero.",
+  "evaluation": "100 paired cases per condition at step zero and every completed stage, alternating standard/challenge as in the previous evaluation. Fixed schedule, no checkpoint selection.",
+  "accounting": "One simulator transition is one env.step movement decision. Evaluation is separate from training and probing. Probe inference counts use one member-observation prediction as a unit."
+}

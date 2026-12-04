@@ -1,0 +1,44 @@
+{
+  "experiment": "physics_comparison_fresh_8v8",
+  "stages": 15,
+  "stage_size": 50000,
+  "members": 3,
+  "init_seeds": [
+    836021,
+    836022,
+    836023
+  ],
+  "schedule_seed": 836021,
+  "pool_seed": 13602026,
+  "pool_size": 10000,
+  "dqn": {
+    "hidden_dims": [
+      64,
+      64
+    ],
+    "learning_rate": 0.0005,
+    "gamma": 0.985,
+    "replay_capacity": 100000,
+    "batch_size": 64,
+    "min_replay_size": 600,
+    "target_sync_interval": 450,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.06,
+    "epsilon_decay": 0.99987
+  },
+  "horizon": 16,
+  "candidates": 8,
+  "temperature": 1.0,
+  "evaluation_seed": 17830000,
+  "evaluation_n": 100,
+  "save_interval": 5000,
+  "threads": 1,
+  "python": "3.13.5",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "mujoco": "3.17.0",
+    "probly": "0.9.2.dev65+gc17d796f3.d20261125",
+    "gymnasium": "1.4.0"
+  }
+}

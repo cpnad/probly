@@ -1,0 +1,200 @@
+{
+  "nominal": {
+    "baseline": {
+      "caught": 0.02,
+      "reward": -6.3100804533179495,
+      "length": 19.26,
+      "early_uncertainty": 0.002550846015568823,
+      "velocity_change": 0.6116290368690495,
+      "action_switch_rate": 0.16021615948550935,
+      "n": 100,
+      "catches": 2
+    },
+    "probly": {
+      "caught": 0.02,
+      "reward": -6.3100804533179495,
+      "length": 19.26,
+      "early_uncertainty": 0.002550846015568823,
+      "velocity_change": 0.6116290368690495,
+      "action_switch_rate": 0.16021615948550935,
+      "n": 100,
+      "catches": 2
+    },
+    "paired": {
+      "caught": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "length": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "velocity_change": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "action_switch_rate": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "familiar": {
+    "baseline": {
+      "caught": 0.03,
+      "reward": -5.585109145823432,
+      "length": 19.24,
+      "early_uncertainty": 0.002715121772140265,
+      "velocity_change": 0.7313915056985064,
+      "action_switch_rate": 0.18712957184743778,
+      "n": 100,
+      "catches": 3
+    },
+    "probly": {
+      "caught": 0.03,
+      "reward": -5.585109145823432,
+      "length": 19.24,
+      "early_uncertainty": 0.002715121772140265,
+      "velocity_change": 0.7313915056985064,
+      "action_switch_rate": 0.18712957184743778,
+      "n": 100,
+      "catches": 3
+    },
+    "paired": {
+      "caught": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "length": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "velocity_change": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "action_switch_rate": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "unseen": {
+    "baseline": {
+      "caught": 0.01,
+      "reward": -5.383039815578176,
+      "length": 19.25,
+      "early_uncertainty": 0.0027380354276392606,
+      "velocity_change": 0.9151958986344252,
+      "action_switch_rate": 0.20111776265530135,
+      "n": 100,
+      "catches": 1
+    },
+    "probly": {
+      "caught": 0.01,
+      "reward": -5.383039815578176,
+      "length": 19.25,
+      "early_uncertainty": 0.0027380354276392606,
+      "velocity_change": 0.9151958986344252,
+      "action_switch_rate": 0.20111776265530135,
+      "n": 100,
+      "catches": 1
+    },
+    "paired": {
+      "caught": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "length": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "velocity_change": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "action_switch_rate": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

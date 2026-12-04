@@ -1,0 +1,11 @@
+global centered action RMS [0.47603828 0.7212389 ]
+Q baseline mean_abs 7.2247863 raw mean 7.2040586 q span 1.3717183 ensemble centered spread 0.14719509 orig epi 0.016861496 scaled epi 0.047490843
+qcondition baseline nominal 0.013745337 0.040510505
+qcondition baseline familiar 0.017252102 0.045956668
+qcondition baseline unseen 0.019587047 0.056005348
+Q probly mean_abs 6.6902623 raw mean 6.648701 q span 2.0833294 ensemble centered spread 0.24346943 orig epi 0.030458298 scaled epi 0.048539028
+qcondition probly nominal 0.033310834 0.052575696
+qcondition probly familiar 0.029611573 0.04621559
+qcondition probly unseen 0.028452491 0.04682579
+scaled q sensitivity temp: each group divided by its pooled RMS across 300 initial observations; differences also include preference geometry
+replay saved 600

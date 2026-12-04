@@ -1,0 +1,16 @@
+[project]
+name = "robotic-arm-ball-catching"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+dependencies = [
+    "gymnasium==1.4.0",
+    "mujoco==3.17.0",
+    "numpy==2.5.5",
+    "torch==2.15.0",
+    "matplotlib",
+    "probly",
+]
+
+[tool.uv.sources]
+probly = { path = "..", editable = true }

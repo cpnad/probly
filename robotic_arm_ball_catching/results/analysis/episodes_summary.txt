@@ -1,0 +1,27 @@
+
+ nominal
+baseline successful 87 velocity 1.6989632222354585 unsuccessful 13 velocity 0.6775995773203901 uncertainty success/failure 0.005906750802178171 0.0554122947729551
+probly successful 80 velocity 1.4496444512670221 unsuccessful 20 velocity 0.9105007731405996 uncertainty success/failure 0.023124354250030593 0.03627636738587171
+both caught 80 means 1.7088340623692548 1.4496444512670221 delta -0.2591896111022328 ci [-0.35859809 -0.15750333] percent -15.16762901734724
+angle band 0 n 32 catches 32 30
+angle band 1 n 24 catches 24 21
+angle band 2 n 22 catches 20 19
+angle band 3 n 22 catches 11 10
+
+ familiar
+baseline successful 79 velocity 1.7108182329642025 unsuccessful 21 velocity 0.8642335738271146 uncertainty success/failure 0.009062017189836886 0.05113736611037027
+probly successful 73 velocity 1.5197891900648353 unsuccessful 27 velocity 0.8267581384476479 uncertainty success/failure 0.0212592933377991 0.03681705564398457
+both caught 72 means 1.713142384926889 1.5202402032304452 delta -0.19290218169644374 ci [-0.29221132 -0.09869605] percent -11.260137125419156
+angle band 0 n 21 catches 20 19
+angle band 1 n 27 catches 27 24
+angle band 2 n 23 catches 19 18
+angle band 3 n 29 catches 13 12
+
+ unseen
+baseline successful 76 velocity 1.910932017882745 unsuccessful 24 velocity 0.9492832902413896 uncertainty success/failure 0.008093586760131936 0.03853728172834962
+probly successful 68 velocity 1.7388250415997881 unsuccessful 32 velocity 1.0590786713222413 uncertainty success/failure 0.022183628387146576 0.030307232095947254
+both caught 65 means 1.8773866584567995 1.7422205846330792 delta -0.1351660738237204 ci [-0.2376632  -0.03541596] percent -7.199692893036003
+angle band 0 n 23 catches 23 16
+angle band 1 n 21 catches 20 19
+angle band 2 n 24 catches 21 20
+angle band 3 n 32 catches 12 13

@@ -1,0 +1,50 @@
+<mujoco model="BallCatch360">
+  <compiler angle="radian"/>
+  <option timestep=".002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <visual><headlight ambient=".45 .45 .45"/><map znear=".01"/></visual>
+  <default>
+    <joint damping=".35" armature=".006"/>
+    <geom friction=".8 .01 .002"/>
+    <default class="wall"><geom type="box" rgba=".12 .64 .64 .55" mass=".025" solref=".005 1"/></default>
+  </default>
+  <worldbody>
+    <light pos="-.7 -.6 2.4" dir=".2 .1 -1"/>
+    <geom name="ground" type="plane" size="3 3 .04" rgba=".22 .26 .3 1"/>
+    <geom type="cylinder" pos="0 0 .023" size=".11 .023" rgba=".2 .25 .3 1"/>
+    <geom type="cylinder" pos="0 0 .17" size=".055 .125" rgba=".2 .25 .3 1"/>
+    <body name="turret" pos="0 0 .37" gravcomp="1">
+      <joint name="yaw" axis="0 0 1" limited="false"/>
+      <geom type="cylinder" pos="0 0 -.037" size=".065 .032" rgba=".28 .34 .43 1"/>
+      <geom type="capsule" fromto="0 0 -.018 .095 0 0" size=".031" mass=".11" rgba=".28 .34 .43 1"/>
+      <body name="upper" pos=".095 0 0" gravcomp="1">
+        <joint name="shoulder" axis="0 -1 0" range="-1.65 .45"/>
+        <geom type="capsule" fromto="0 0 0 .29 0 0" size=".029" mass=".28" rgba=".83 .85 .87 1"/>
+        <body name="forearm" pos=".29 0 0" gravcomp="1">
+          <joint name="elbow" axis="0 -1 0" range=".55 2.45"/>
+          <geom type="capsule" fromto="0 0 0 .26 0 0" size=".024" mass=".19" rgba=".22 .48 .72 1"/>
+          <body name="wrist" pos=".26 0 0" gravcomp="1">
+            <joint name="wrist_pitch" axis="0 -1 0" range="-2.55 -.05"/>
+            <geom type="capsule" fromto="0 0 0 0 0 .065" size=".02" mass=".04" rgba=".22 .25 .29 1"/>
+            <body name="cup" pos="0 0 .065" gravcomp="1">
+              <geom name="bottom" type="box" pos="0 0 -.007" size=".080 .080 .007" mass=".10" rgba=".05 .55 .55 1" solref=".005 1"/>
+              <geom name="left" class="wall" pos="-.077 0 .041" size=".003 .080 .041"/>
+              <geom name="right" class="wall" pos=".077 0 .041" size=".003 .080 .041"/>
+              <geom name="front" class="wall" pos="0 -.077 .041" size=".074 .003 .041"/>
+              <geom name="back" class="wall" pos="0 .077 .041" size=".074 .003 .041"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="ball" pos="0 0 1.5">
+      <freejoint name="ball_free"/>
+      <geom name="ball" type="sphere" size=".018" mass=".025" rgba="1 .37 .07 1" solref=".005 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="yaw" kp="160" kv="7" forcerange="-30 30"/>
+    <position joint="shoulder" kp="210" kv="8" forcerange="-30 30"/>
+    <position joint="elbow" kp="155" kv="4" forcerange="-22 22"/>
+    <position joint="wrist_pitch" kp="105" kv="1.8" forcerange="-12 12"/>
+  </actuator>
+</mujoco>

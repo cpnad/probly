@@ -1,0 +1,200 @@
+{
+  "nominal": {
+    "baseline": {
+      "caught": 0.87,
+      "reward": 9.044123588612031,
+      "length": 22.69,
+      "early_uncertainty": 0.016452184448717166,
+      "velocity_change": 1.491547971042388,
+      "action_switch_rate": 0.43317185196137276,
+      "n": 100,
+      "catches": 87
+    },
+    "probly": {
+      "caught": 0.84,
+      "reward": 8.641536324147086,
+      "length": 22.6,
+      "early_uncertainty": 0.018204650785890408,
+      "velocity_change": 1.2779560997264205,
+      "action_switch_rate": 0.41185341525507096,
+      "n": 100,
+      "catches": 84
+    },
+    "paired": {
+      "caught": {
+        "difference": -0.03,
+        "ci95": [
+          -0.07,
+          0.0
+        ]
+      },
+      "reward": {
+        "difference": -0.4025872644649449,
+        "ci95": [
+          -0.8680469688736914,
+          -0.03756088996689551
+        ]
+      },
+      "length": {
+        "difference": -0.09,
+        "ci95": [
+          -0.45,
+          0.29
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0017524663371732462,
+        "ci95": [
+          -0.003946395849992404,
+          0.006566848197003131
+        ]
+      },
+      "velocity_change": {
+        "difference": -0.21359187131596763,
+        "ci95": [
+          -0.2991606425716211,
+          -0.1316571857527485
+        ]
+      },
+      "action_switch_rate": {
+        "difference": -0.021318436706301833,
+        "ci95": [
+          -0.05241606099892141,
+          0.00795593340766624
+        ]
+      }
+    }
+  },
+  "familiar": {
+    "baseline": {
+      "caught": 0.78,
+      "reward": 8.42012474802985,
+      "length": 22.73,
+      "early_uncertainty": 0.02059289067517966,
+      "velocity_change": 1.478071974933084,
+      "action_switch_rate": 0.4151239023953218,
+      "n": 100,
+      "catches": 78
+    },
+    "probly": {
+      "caught": 0.75,
+      "reward": 8.030209049676301,
+      "length": 22.94,
+      "early_uncertainty": 0.02255756884533912,
+      "velocity_change": 1.2525923157572434,
+      "action_switch_rate": 0.36993012472706105,
+      "n": 100,
+      "catches": 75
+    },
+    "paired": {
+      "caught": {
+        "difference": -0.03,
+        "ci95": [
+          -0.08,
+          0.02
+        ]
+      },
+      "reward": {
+        "difference": -0.3899156983535471,
+        "ci95": [
+          -1.0580119619401314,
+          0.21833401827382376
+        ]
+      },
+      "length": {
+        "difference": 0.21,
+        "ci95": [
+          -0.28,
+          0.7
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0019646781701594587,
+        "ci95": [
+          -0.003858520116773434,
+          0.0071806684749841235
+        ]
+      },
+      "velocity_change": {
+        "difference": -0.22547965917584054,
+        "ci95": [
+          -0.3114476957400411,
+          -0.14881380508000705
+        ]
+      },
+      "action_switch_rate": {
+        "difference": -0.04519377766826083,
+        "ci95": [
+          -0.07312953664741045,
+          -0.01850514077398319
+        ]
+      }
+    }
+  },
+  "unseen": {
+    "baseline": {
+      "caught": 0.71,
+      "reward": 7.338466017436377,
+      "length": 23.94,
+      "early_uncertainty": 0.02179319818597287,
+      "velocity_change": 1.5895204709614257,
+      "action_switch_rate": 0.42361856525528835,
+      "n": 100,
+      "catches": 71
+    },
+    "probly": {
+      "caught": 0.71,
+      "reward": 7.496180450297882,
+      "length": 23.82,
+      "early_uncertainty": 0.022625433764886106,
+      "velocity_change": 1.4265672384188892,
+      "action_switch_rate": 0.40523468003317065,
+      "n": 100,
+      "catches": 71
+    },
+    "paired": {
+      "caught": {
+        "difference": 0.0,
+        "ci95": [
+          -0.06,
+          0.06
+        ]
+      },
+      "reward": {
+        "difference": 0.15771443286150352,
+        "ci95": [
+          -0.611845924236384,
+          0.9099931555869659
+        ]
+      },
+      "length": {
+        "difference": -0.12,
+        "ci95": [
+          -0.85,
+          0.63
+        ]
+      },
+      "early_uncertainty": {
+        "difference": 0.0008322355789132413,
+        "ci95": [
+          -0.003839690691897703,
+          0.005141476798811346
+        ]
+      },
+      "velocity_change": {
+        "difference": -0.16295323254253613,
+        "ci95": [
+          -0.24592141274109214,
+          -0.08602041956038578
+        ]
+      },
+      "action_switch_rate": {
+        "difference": -0.018383885222117757,
+        "ci95": [
+          -0.04672333657645647,
+          0.00946485513525728
+        ]
+      }
+    }
+  }
+}
