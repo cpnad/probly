@@ -6,6 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-04 | [Budget-Kurve mit 40 Seeds](2026-12-04_t50.md): Deep Sea 15×15, 15.000 bis 60.000 Schritte (T50) | Bestätigt T46: Standard 34, 38, 37, 37 von 40, Basis 28, 30, 35, 33; gesichert nur bei 30.000 (p = 0.025). Die neuen Seeds 20 bis 39 ergeben fast dieselben Zahlen. | `results/budget15/` |
 | 2026-12-04 | [Skalierung mit fester ε-Phase](2026-12-04_t49.md): Standard und Basis, Deep Sea 10 bis 25, Wechsel zu UCB nach 5.000 Schritten, 30 Seeds (T49) | Hälfte gelöst nach 6.000, 15.000, 25.000, 67.500 Schritten, etwa N²; Standard und Basis gleich schnell, Standard löst mehr (107/120 gegen 98/120, p = 0.14). Kurze ε-Phase schadet nicht. | `results/skalierung_fest/summary_t49.txt` |
 | 2026-12-04 | [DQN mit fünffachem Budget](2026-12-04_t48.md): DQN auf Deep Sea 20×20 mit 500.000 Schritten, 20 Seeds (T48) | 0/20, keine Bewertung erreicht je das Ziel; Standard und Basis lösen mit 100.000 Schritten 17 und 18 von 20. Der Abstand liegt nicht am Budget. | `results/dqn_lang/` |
 | 2026-12-04 | [Welcher Baustein trägt den Standard?](2026-12-04_t47.md): Standard je ohne einen Baustein, Deep Sea 10×10 und 15×15, 20 Seeds (T47) | Dueling trägt den Vorsprung auf 15×15 (ohne Dueling 15/20 wie die Basis, Standard 19/20); εz-greedy verzögert das Finden auf 10×10 (Median 9.000 statt 4.500), am Ende kostet es nichts. | `results/ablation_deepsea/`, `results/suite/short/summary_t47_deepsea15.txt` |

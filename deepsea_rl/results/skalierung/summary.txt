@@ -5,8 +5,8 @@ deepsea10            Ensemble ε → UCB + Prior      20        0.99 ± 0.00    
 deepsea10            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.94 ± 0.22        0.66       129s
 
 deepsea15            DQN ε-greedy                  20        0.05 ± 0.22        0.05        40s
-deepsea15            Ensemble ε → UCB + Prior      20        0.79 ± 0.40        0.55       225s
-deepsea15            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.89 ± 0.30        0.58       323s
+deepsea15            Ensemble ε → UCB + Prior      40        0.82 ± 0.38        0.54       248s
+deepsea15            Ensemble ε → UCB + Prior + Rainbow-Bausteine    40        0.92 ± 0.26        0.61       363s
 
 deepsea20            DQN ε-greedy                  20        0.00 ± 0.00       -0.00        78s
 deepsea20            Ensemble ε → UCB + Prior      20        0.89 ± 0.30        0.53       446s
