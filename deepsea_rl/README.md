@@ -34,6 +34,9 @@ T53).
 
 ## Wie es weitergeht
 
+- [`docs/seite/fuer_das_team.html`](docs/seite/fuer_das_team.html): **für den Einstieg ohne RL-Vorwissen.**
+  Was gebaut wurde, die wichtigsten Ergebnisse einfach erklärt, offene Fragen an das Team
+  ([online](https://claude.ai/artifact/DEffDHoxzaR5vsizN1v8ry)).
 - [`UEBERSICHT.md`](UEBERSICHT.md): **zuerst lesen.** Vorschlag für das Endziel (ein Baukasten mit drei
   Andockstellen für probly in RL) und alle Ideen danach geordnet, zu welchem Baustein sie beitragen.
 - [`BACKLOG.md`](BACKLOG.md): Zeitleiste mit Änderungen, Tests und Ergebnissen, dazu die nächsten

@@ -1,0 +1,395 @@
+<title>Gezielte Exploration mit probly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: eine ruhige Lesespalte (Erklärtext), breitere Abbildungen; Farben aus der Tiefsee, Reihenfarben wie in den Abbildungen */
+:root {
+  --bg: #f5f8f9;
+  --surface: #ffffff;
+  --ink: #0e1c25;
+  --muted: #4a5d68;
+  --line: #d5e0e5;
+  --sea: #0d6a86;
+  --sea-soft: #e2f0f4;
+  --standard: #e34948;
+  --basis: #2a78d6;
+  --dqn: #1baf7a;
+  --good-bg: #e5f4e4;
+  --warn-bg: #f9eeda;
+  --figure-bg: #fcfcfb;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b161d; --surface: #12222c; --ink: #e6eef2; --muted: #9db2bd; --line: #24404f;
+    --sea: #5cc3dd; --sea-soft: #133340; --standard: #f07170; --basis: #6aa6ee; --dqn: #3fcf98;
+    --good-bg: #173a25; --warn-bg: #3c3115; --figure-bg: #fcfcfb; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b161d; --surface: #12222c; --ink: #e6eef2; --muted: #9db2bd; --line: #24404f;
+  --sea: #5cc3dd; --sea-soft: #133340; --standard: #f07170; --basis: #6aa6ee; --dqn: #3fcf98;
+  --good-bg: #173a25; --warn-bg: #3c3115; --figure-bg: #fcfcfb; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16.5px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 48px 80px; display: flex; flex-direction: column; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; font-weight: 600; }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sea); }
+.lead { font-size: 1.15rem; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--muted); }
+a { color: var(--sea); text-underline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; border-radius: 3px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--sea-soft); padding: 1px 5px; border-radius: 4px; }
+ul, ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+strong { font-weight: 600; }
+
+/* Kopf */
+header { display: flex; flex-direction: column; gap: 18px; }
+.byline { font-size: 0.9rem; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92rem; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* Kernzahlen */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.fact b { font-family: var(--font-display); font-size: 1.9rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fact span { font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+
+/* Deep-Sea-Gitter */
+.sea-figure { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.sea-figure svg { width: 100%; height: auto; display: block; }
+@media (max-width: 640px) { .sea-figure { grid-template-columns: 1fr; } .sea-figure svg { max-width: 260px; } }
+
+/* Ablauf des Agenten */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.step { flex: 1 1 150px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.step .k { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sea); }
+.step p { font-size: 0.92rem; line-height: 1.45; }
+.step.probly { border-color: var(--sea); background: var(--sea-soft); }
+.arrow { align-self: center; color: var(--muted); font-family: var(--font-mono); }
+@media (max-width: 640px) { .arrow { display: none; } }
+
+.formula { font-family: var(--font-mono); font-size: 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+
+/* Begriffe */
+dl.terms { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 10px 20px; margin: 0; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--ink); }
+@media (max-width: 560px) { dl.terms { grid-template-columns: 1fr; gap: 2px; } dl.terms dd { margin-bottom: 10px; } }
+
+/* Tabellen */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.82rem; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+/* Abbildungen (PNG mit heller Fläche, darum ein heller Rahmen in beiden Themen) */
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figure .frame { background: var(--figure-bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.88rem; color: var(--muted); max-width: 72ch; }
+
+/* Befund-Karten */
+.findings { display: flex; flex-direction: column; gap: 14px; }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.finding .tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+.finding h3 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+
+.note { border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.note.good { background: var(--good-bg); }
+.note.warn { background: var(--warn-bg); }
+
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; }
+
+/* Baukasten */
+.kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kit .part { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.kit .part.base { grid-column: 1 / -1; background: var(--sea-soft); border-color: var(--sea); }
+.kit .part p { font-size: 0.92rem; line-height: 1.5; }
+
+.checklist { list-style: none; padding: 0; gap: 10px; }
+.checklist li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; }
+.checklist li::before { content: "?"; font-family: var(--font-mono); color: var(--sea); font-weight: 500; }
+
+footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Branch deepsea · Stand 4. Dezember 2026</span>
+  <h1>Gezielte Exploration mit probly</h1>
+  <p class="lead">Ein Lernagent probiert in einer neuen Umgebung Aktionen aus. Mit probly weiß er, wo er sich noch unsicher ist, und probiert genau dort. Auf schwierigen Aufgaben löst er damit, woran ein normaler Agent scheitert. Diese Seite erklärt ohne Vorwissen in Reinforcement Learning, was gebaut wurde, was die Versuche zeigen und was davon für die anderen Teilprojekte wichtig ist.</p>
+  <p class="byline">Für das Team. Ausführlich mit allen Zahlen: <code>deepsea_rl/docs/seite/index.html</code> und die Protokolle in <code>deepsea_rl/docs/versuche/</code>.</p>
+  <nav class="toc" aria-label="Inhalt">
+    <a href="#kurz">Kurz gesagt</a>
+    <a href="#problem">Das Problem</a>
+    <a href="#idee">Die Idee</a>
+    <a href="#begriffe">Begriffe</a>
+    <a href="#ergebnisse">Ergebnisse</a>
+    <a href="#unsicher">Was noch unsicher ist</a>
+    <a href="#baukasten">Was ihr nutzen könnt</a>
+    <a href="#weiter">Wie es weitergeht</a>
+  </nav>
+</header>
+
+<section id="kurz">
+  <span class="eyebrow">Kurz gesagt</span>
+  <h2>Drei Sätze, falls ihr nur einen Abschnitt lest</h2>
+  <div class="facts">
+    <div class="fact"><b>0 von 40</b><span>Seeds löst ein normaler DQN auf Deep Sea 20×20 und 25×25. Auch mit fünffachem Budget kein einziger.</span></div>
+    <div class="fact"><b>30 von 30</b><span>Seeds löst unser Agent mit probly-Ensemble auf Deep Sea 10×10, der normale DQN 6 von 30.</span></div>
+    <div class="fact"><b>+0.11</b><span>bringt unser neuer Standard über 60 Seeds und sechs Umgebungen, gesichert (95 %-Intervall +0.06 bis +0.17). Er schadet in keiner Umgebung.</span></div>
+  </div>
+  <p class="prose">Der Gewinn kommt von der Unsicherheit aus probly: Dieselben Zusatzbausteine ohne probly bringen fast nichts. Am meisten hilft das in Umgebungen, in denen man gezielt suchen muss. Wo es wenig zu entdecken gibt, bleibt alles gleich.</p>
+</section>
+
+<section id="problem">
+  <span class="eyebrow">Das Problem</span>
+  <h2>Warum Ausprobieren schwer ist</h2>
+  <div class="prose" style="display:flex;flex-direction:column;gap:12px">
+    <p>Beim Reinforcement Learning (RL) lernt ein Agent durch Ausprobieren. Er wählt eine Aktion, sieht, was passiert, und bekommt manchmal eine Belohnung. Daraus lernt er, welche Aktionen sich lohnen. Das Schwierige ist die <strong>Exploration</strong>: Wann probiert er etwas Neues, und wann tut er, was sich bisher bewährt hat?</p>
+    <p>Der übliche Weg heißt <strong>ε-greedy</strong>: Meistens nimmt der Agent die beste bekannte Aktion, ab und zu (mit Wahrscheinlichkeit ε) eine zufällige. Das klappt, solange man zufällig über die Belohnung stolpert. Es klappt nicht, wenn man dafür lange in eine bestimmte Richtung gehen muss.</p>
+  </div>
+  <div class="sea-figure">
+    <svg viewBox="0 0 240 240" role="img" aria-labelledby="sea-title">
+      <title id="sea-title">Deep Sea als Gitter: Start oben links, Ziel unten rechts, der einzige Weg dorthin ist in jeder Zeile rechts</title>
+      <g style="stroke: var(--line); stroke-width: 1">
+        <rect x="20" y="20" width="200" height="200" style="fill: var(--surface)"/>
+        <line x1="60" y1="20" x2="60" y2="220"/><line x1="100" y1="20" x2="100" y2="220"/><line x1="140" y1="20" x2="140" y2="220"/><line x1="180" y1="20" x2="180" y2="220"/>
+        <line x1="20" y1="60" x2="220" y2="60"/><line x1="20" y1="100" x2="220" y2="100"/><line x1="20" y1="140" x2="220" y2="140"/><line x1="20" y1="180" x2="220" y2="180"/>
+      </g>
+      <polyline points="40,40 80,80 120,120 160,160 200,200" style="fill: none; stroke: var(--sea); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"/>
+      <polyline points="40,40 20,80" style="fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3"/>
+      <polyline points="80,80 60,120 40,160" style="fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3"/>
+      <circle cx="40" cy="40" r="9" style="fill: var(--sea)"/>
+      <rect x="188" y="188" width="24" height="24" rx="4" style="fill: var(--dqn)"/>
+      <text x="40" y="14" text-anchor="middle" style="fill: var(--muted); font: 500 10px var(--font-mono)">Start</text>
+      <text x="200" y="234" text-anchor="middle" style="fill: var(--muted); font: 500 10px var(--font-mono)">Ziel</text>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h3>Deep Sea: unser Testfall</h3>
+      <p>Ein Gitter mit N mal N Feldern. Der Agent startet oben links und sinkt mit jedem Schritt eine Zeile tiefer. Er wählt nur „links“ oder „rechts“. Jeder Schritt nach rechts kostet ein bisschen. Die Belohnung liegt unten rechts, und hin kommt nur, wer in <strong>jeder</strong> Zeile rechts wählt.</p>
+      <p>Wer zufällig wählt, schafft das mit Wahrscheinlichkeit 1 zu 2<sup>N</sup>. Auf 20×20 ist das etwa 1 zu einer Million. Dazu lernt der Agent schnell, dass „rechts“ nur kostet, und lässt es bleiben. Deep Sea ist deshalb der Standardtest dafür, ob ein Agent gezielt erkunden kann.</p>
+    </div>
+  </div>
+</section>
+
+<section id="idee">
+  <span class="eyebrow">Die Idee</span>
+  <h2>Unsicherheit messen und ihr folgen</h2>
+  <p class="prose">Ein DQN (Deep Q-Network, der Standard-Agent für Aufgaben mit wenigen Aktionen) lernt ein Netz, das für jede Aktion schätzt, wie viel Belohnung sie noch bringt. Diese Schätzung heißt Q-Wert. Wir ersetzen das eine Netz durch ein <strong>probly-Ensemble aus 5 Netzen</strong>. Wo die Netze sich einig sind, kennt der Agent die Lage. Wo sie sich widersprechen, war er noch selten. Genau das ist die epistemische Unsicherheit, die probly misst.</p>
+  <div class="flow" aria-label="Wie der Agent eine Aktion wählt">
+    <div class="step"><span class="k">1 · Zustand</span><p>Wo bin ich gerade?</p></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step probly"><span class="k">2 · probly</span><p>5 Netze schätzen je einen Q-Wert pro Aktion.</p></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><span class="k">3 · Mittel und Streuung</span><p>Q̄ = was die Netze im Mittel erwarten, σ = wie sehr sie streiten.</p></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step"><span class="k">4 · Regel</span><p>Wähle die Aktion mit dem größten Q̄ + β · σ.</p></div>
+  </div>
+  <div class="formula" aria-label="UCB-Regel">Aktion = argmax über a von &nbsp; Q̄(a) + β · σ(a)</div>
+  <div class="prose" style="display:flex;flex-direction:column;gap:12px">
+    <p>Diese Regel heißt <strong>UCB</strong> (Upper Confidence Bound, „optimistisch im Zweifel“). Eine Aktion, über die der Agent wenig weiß, bekommt einen Bonus und wird ausprobiert. Sobald er sie kennt, schrumpft σ, und der Bonus verschwindet von selbst. Anders als beim Zufall probiert der Agent also gezielt das Unbekannte. Auf Deep Sea heißt das: immer wieder ein Stück weiter nach rechts unten.</p>
+    <p>Dazu kommen zwei Kniffe, die sich in den Versuchen bewährt haben:</p>
+    <ul>
+      <li><strong>Prior:</strong> Jedes Netz bekommt ein festes, zufälliges Zusatznetz, das nie trainiert wird. So streiten die Netze von Anfang an überall, auch in Ecken, die noch keiner gesehen hat. Ohne Prior wären sie sich dort fälschlich einig.</li>
+      <li><strong>Erst ε, dann UCB:</strong> Die ersten Schritte wählt der Agent wie üblich teils zufällig (ε-Phase), danach mit UCB. Die Netze brauchen erst ein paar Daten, bevor ihre Streuung etwas bedeutet.</li>
+    </ul>
+    <p>Diese Kombination nennen wir die <strong>Basis</strong> (im Code <code>ens_switch_prior</code>). Den <strong>Standard</strong> (<code>ens_rainbow</code>) haben wir daraus gebaut, indem wir bekannte Verbesserungen für DQN dazugenommen haben. Welche das sind, steht unter Begriffe.</p>
+  </div>
+</section>
+
+<section id="begriffe">
+  <span class="eyebrow">Begriffe</span>
+  <h2>Was die Wörter auf den Folien bedeuten</h2>
+  <dl class="terms">
+    <dt>Seed</dt><dd>Ein Startwert für den Zufall. Ein Lauf mit Seed 7 ist ein unabhängiger Versuch. „30 von 40 Seeds gelöst“ heißt: von 40 unabhängigen Trainingsläufen schaffen es 30.</dd>
+    <dt>Budget, Schritte</dt><dd>Wie viele Aktionen der Agent insgesamt ausprobieren darf. Kurzes Budget in der Testreihe: zum Beispiel 30.000 Schritte auf Deep Sea 15×15.</dd>
+    <dt>Gelöst</dt><dd>Auf Deep Sea: Am Ende des Trainings erreicht der Agent ohne jeden Zufall das Ziel.</dd>
+    <dt>Testreihe</dt><dd>Sechs Umgebungen, auf denen jede Änderung gemessen wird: Deep Sea 15×15, MountainCar, Acrobot, CartPole, LunarLander und die Glukose-Simulation. Deep Sea und MountainCar brauchen gezieltes Suchen, die anderen kaum.</dd>
+    <dt>Normierter Return</dt><dd>Das Ergebnis je Umgebung auf eine Skala von 0 (schlecht, zum Beispiel nie am Ziel) bis 1 (gut, meist die Schwelle für „gelöst“ laut Gymnasium) umgerechnet, damit man Umgebungen zusammenzählen kann.</dd>
+    <dt>IQM</dt><dd>Interquartilsmittel: der Mittelwert ohne das beste und das schlechteste Viertel der Läufe. Robuster als der normale Mittelwert, üblich in der RL-Literatur.</dd>
+    <dt>Intervall, gesichert</dt><dd>Zu jeder Zahl rechnen wir ein 95-%-Intervall aus. „Gesichert besser“ heißt: Das Intervall der Differenz liegt ganz über 0, oder ein Test ergibt p &lt; 0.05. Alles andere ist ein Hinweis, kein Beleg.</dd>
+    <dt>Basis</dt><dd>probly-Ensemble mit Prior, erst ε-greedy, dann UCB. Unser Agent vor der Testreihe.</dd>
+    <dt>Standard</dt><dd>Die Basis plus vier Bausteine aus der DQN-Literatur (siehe die nächsten vier Einträge). Unsere empfohlene Einstellung, im Code <code>AgentConfig.standard()</code>.</dd>
+    <dt>Dueling</dt><dd>Das Netz schätzt getrennt, wie gut ein Zustand ist und wie viel besser eine Aktion darin ist. Hilft vor allem auf Deep Sea.</dd>
+    <dt>Prioritized Replay</dt><dd>Der Agent lernt öfter aus Erfahrungen, bei denen er sich stark verschätzt hat. Hilft vor allem auf MountainCar.</dd>
+    <dt>Thompson + UCB</dt><dd>Nach der ε-Phase lost der Agent zu Beginn jeder Episode eines der 5 Netze aus und folgt dessen Schätzung, zusammen mit dem UCB-Bonus. So probieren verschiedene Episoden verschiedene Wege aus.</dd>
+    <dt>εz-greedy</dt><dd>Wenn der Agent in der ε-Phase zufällig handelt, wiederholt er die zufällige Aktion ein paar Schritte lang. So kommt er weiter weg vom Start. Bringt in der Testreihe viel, auf kleinen Deep-Sea-Gittern kostet es etwas Zeit.</dd>
+  </dl>
+</section>
+
+<section id="ergebnisse">
+  <span class="eyebrow">Ergebnisse</span>
+  <h2>Was die Versuche zeigen</h2>
+  <p class="prose">Jeder Versuch hat ein Protokoll. Hier stehen die, auf die es ankommt, mit einfacher Erklärung. Die Nummer in Klammern (T12 usw.) führt zum Protokoll in <code>docs/versuche/</code>.</p>
+
+  <div class="findings">
+
+    <article class="finding">
+      <span class="tag">Vergleich 1 und 2 · Deep Sea 10×10 und 15×15 · 30 Seeds</span>
+      <h3>1. Mit probly löst der Agent, woran DQN scheitert</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Agent</th><th class="num">10×10 gelöst</th><th class="num">15×15 gelöst</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot" style="background:var(--dqn)"></span>DQN, ε-greedy</td><td class="num">6/30</td><td class="num">1/30</td></tr>
+            <tr><td>MC-Dropout statt Ensemble, ε → UCB</td><td class="num">8/30</td><td class="num"></td></tr>
+            <tr><td>Bootstrapped DQN + Prior (bekannte Methode aus der Literatur)</td><td class="num">22/30</td><td class="num">18/30</td></tr>
+            <tr><td><span class="dot" style="background:var(--basis)"></span><strong>probly-Ensemble, ε → UCB + Prior (Basis)</strong></td><td class="num"><strong>30/30</strong></td><td class="num"><strong>22/30</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Der Vorsprung bleibt, wenn DQN gleich viel Rechenzeit bekommt (also sechsmal so viele Schritte). Er kommt von der gezielten Exploration, nicht vom größeren Rechenaufwand. Welche probly-Methode die Unsicherheit liefert, ist nicht egal: Mit MC-Dropout löst derselbe Agent 10×10 nur in 8 von 30 Seeds, mit dem Ensemble mit Prior in allen.</p>
+    </article>
+
+    <article class="finding">
+      <span class="tag">T12, T48, T49, T51 · Deep Sea 10×10 bis 25×25</span>
+      <h3>2. Je größer das Gitter, desto größer der Abstand</h3>
+      <figure>
+        <div class="frame"><img src="img/skalierung.png" alt="Anteil gelöster Seeds gegen die Gittergröße: Standard und Basis bleiben zwischen 60 und 100 Prozent, DQN fällt von 45 Prozent auf 0 ab 20 mal 20" loading="lazy"></div>
+        <figcaption>Links: Anteil der Seeds, die am Ende gelöst sind, mit 95-%-Intervall (langes Budget: 30.000 bis 150.000 Schritte). Rechts: Schritte, bis die Hälfte der Seeds das Ziel gefunden hat.</figcaption>
+      </figure>
+      <ul>
+        <li>DQN löst 10×10 noch in 9 von 20 Seeds, ab 20×20 in keinem. Auch mit 500.000 Schritten (fünfmal so viel) bleibt es bei 0 von 20 (T48).</li>
+        <li>Standard und Basis lösen auch 25×25 noch in 30 von 40 und 24 von 40 Seeds (T51).</li>
+        <li>Mit einer festen Zufallsphase von 5.000 Schritten wächst die Zahl der Schritte bis zur Lösung etwa mit N²: rund 6.000, 15.000, 25.000 und 67.500 Schritte für N = 10, 15, 20, 25 (T49).</li>
+      </ul>
+    </article>
+
+    <article class="finding">
+      <span class="tag">T36, T42, T44, T53 · Testreihe aus sechs Umgebungen · 60 Seeds</span>
+      <h3>3. Der Standard ist gesichert besser als die Basis</h3>
+      <figure>
+        <div class="frame"><img src="img/testreihe.png" alt="Normierter Return je Umgebung, Basis gegen Standard über 60 Seeds: Deep Sea 0.78 gegen 0.91, MountainCar 0.11 gegen 0.45, Acrobot 0.90 gegen 1.00, CartPole, LunarLander und Glukose gleichauf" loading="lazy"></div>
+        <figcaption>Normierter Return am Ende je Umgebung, Mittel über 60 Seeds mit 95-%-Intervall. Blau die Basis, rot der Standard.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>60 Seeds</th><th class="num">Gesamt (IQM)</th><th class="num">Deep Sea 15×15 gelöst</th><th class="num">MountainCar oben</th><th class="num">Acrobot gescheitert</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot" style="background:var(--basis)"></span>Basis</td><td class="num">0.55</td><td class="num">47/60</td><td class="num">17/60</td><td class="num">5/60</td></tr>
+            <tr><td><span class="dot" style="background:var(--standard)"></span><strong>Standard</strong></td><td class="num"><strong>0.66</strong></td><td class="num"><strong>55/60</strong></td><td class="num"><strong>49/60</strong></td><td class="num"><strong>1/60</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Differenz +0.11, Intervall +0.06 bis +0.17. Auf CartPole, LunarLander und Glukose liegen beide gleichauf. Dort gibt es wenig zu entdecken, also kann gezielte Exploration wenig gewinnen. Wichtig ist, dass sie dort auch nicht schadet.</p>
+    </article>
+
+    <article class="finding">
+      <span class="tag">T34</span>
+      <h3>4. Den Gewinn trägt probly, nicht die Zusatzbausteine</h3>
+      <p>Wir haben dieselben vier Bausteine (Dueling, Prioritized Replay, Thompson, εz-greedy) auf einen DQN <strong>ohne</strong> probly-Ensemble gesetzt. Ergebnis: IQM 0.31 statt 0.60, und Deep Sea 15×15 wird in keinem Seed gelöst. Die Bausteine verstärken die probly-Unsicherheit, ersetzen können sie sie nicht.</p>
+    </article>
+
+    <article class="finding">
+      <span class="tag">T46, T47, T50, T52</span>
+      <h3>5. Wann der Standard hilft und welcher Baustein was tut</h3>
+      <ul>
+        <li><strong>Auf Deep Sea vor allem bei knappem Budget.</strong> Mit 15.000 Schritten löst der Standard 15×15 schon in 34 von 40 Seeds, die Basis in 28. Die Basis braucht etwa dreimal so viele Schritte für dasselbe Niveau. Mit viel Budget holt sie fast auf.</li>
+        <li><strong>Auf MountainCar auch mit viel Budget.</strong> Mit doppeltem Budget kommt der Standard in 20 von 20 Seeds nach oben, die Basis in 10 von 20. Hier ist der Vorsprung nicht nur Tempo.</li>
+        <li><strong>Dueling trägt Deep Sea.</strong> Ohne Dueling löst der Standard 15×15 nur so oft wie die Basis (15 statt 19 von 20).</li>
+        <li><strong>εz-greedy kostet auf kleinen Gittern Zeit.</strong> Auf 10×10 findet der Standard das Ziel im Mittel nach 9.000 statt 4.500 Schritten. Am Ende lösen trotzdem alle.</li>
+      </ul>
+    </article>
+
+    <article class="finding">
+      <span class="tag">T7, T33</span>
+      <h3>6. Wohin die Unsicherheit gehört</h3>
+      <p>Man kann probly-Unsicherheit auf zwei Arten nutzen: in der <strong>Aktionswahl</strong> (UCB, wie oben) oder als <strong>Bonus auf die Belohnung</strong> (ein Weltmodell sagt den nächsten Zustand voraus, und wo es unsicher ist, gibt es extra Belohnung). Im selben DQN wirkt die Aktionswahl viel stärker: Deep Sea 10×10 in 30 von 30 Seeds gegen 11 von 30 mit Bonus (T7).</p>
+      <p>Für Algorithmen, in denen man die Aktionswahl nicht so einfach ändert, ist der Bonus der richtige Weg. Mit stable-baselines3 klappt das: PPO mit Weltmodell-Bonus löst Deep Sea 10×10 in 9 von 10 Seeds statt 2 von 10, SAC mit optimistischem Critic kommt auf MountainCarContinuous in 8 von 10 Seeds nach oben statt 0 von 10 (T33).</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="unsicher">
+  <span class="eyebrow">Was noch unsicher ist</span>
+  <h2>Wo die Ergebnisse dünner sind</h2>
+  <div class="note warn">
+    <ul>
+      <li><strong>Der Vorsprung schwankt zwischen den Seeds.</strong> Auf den Seeds 20 bis 39 war er so groß wie auf den ersten (+0.19), auf den Seeds 40 bis 59 kleiner und allein nicht gesichert (+0.06). Mit allen 60 Seeds zusammen ist er gesichert. 20 Seeds sind für solche Fragen zu wenig.</li>
+      <li><strong>Noch nicht gleich gut eingestellt.</strong> Der Standard wurde auf der Testreihe ausgewählt, DQN und Basis nicht abgestimmt. Ein gleiches Tuning für alle drei läuft gerade über mehrere Nächte. Erster Zwischenstand nach 15 von 30 Versuchen: Gut eingestellt kommt die Basis etwa so weit wie der Standard ohne Tuning. Das ist mit 3 Seeds je Versuch noch sehr verrauscht.</li>
+      <li><strong>25×25:</strong> Standard 30 von 40, Basis 24 von 40. Der Abstand wiederholt sich, ist aber nicht gesichert (dafür bräuchte man etwa 150 Seeds).</li>
+      <li><strong>Glukose</strong> unterscheidet die Einstellungen mit kurzem Budget nicht. Das Ergebnis dort ist vor allem Rauschen. Sie zählt nur noch für die Frage „schadet es irgendwo?“.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="baukasten">
+  <span class="eyebrow">Was ihr nutzen könnt</span>
+  <h2>Ein kleiner Baukasten für probly in RL</h2>
+  <p class="prose">Vorschlag für das Endziel, am 21.12. im Team festzulegen: kein einzelner fertiger Algorithmus, sondern Bausteine, mit denen man probly-Unsicherheit in die RL-Algorithmen einbaut, die man sowieso nutzt.</p>
+  <div class="kit">
+    <div class="part base"><h3>Baustein 0: probly macht ein Netz unsicher</h3><p>Q-Netz, Critic oder Weltmodell werden mit <code>ensemble</code>, <code>dropout</code> oder <code>subensemble</code> aus probly zu einem Netz mit Unsicherheit.</p></div>
+    <div class="part"><h3>1: Aktionswahl</h3><p>UCB, Thompson, LCB. Für DQN und alles mit wenigen Aktionen. Das ist der Teil dieses Branches.</p></div>
+    <div class="part"><h3>2: Belohnung</h3><p>Explorations-Bonus aus einem Weltmodell. Für jeden Algorithmus, auch PPO und SAC.</p></div>
+    <div class="part"><h3>3: Sicherheit</h3><p>Fallback auf einen sicheren Regler, wenn das Modell unsicher ist. Wie im Glukose-Teil.</p></div>
+  </div>
+  <p class="prose">So sieht das im Code aus (Paket <code>probly_rl</code>, läuft ohne den Rest von <code>deepsea_rl</code>):</p>
+<pre><code>from probly_rl import UncertaintyDQN, AgentConfig
+from probly_rl.sb3 import WorldModelBonus
+
+# Baustein 0 und 1: DQN mit probly-Ensemble und UCB, empfohlene Einstellung
+agent = UncertaintyDQN(env, config=AgentConfig.standard(total_steps=50_000))
+
+# Baustein 2 und 3 für stable-baselines3: Bonus und Fallback als Wrapper
+env = WorldModelBonus(env, beta=0.05, fallback=regler)
+agent = PPO("MlpPolicy", env).learn(500_000)   # PPO selbst bleibt unverändert</code></pre>
+  <p class="prose">Außerdem vorbereitet: die Regeln zur Aktionswahl (UCB, LCB, Thompson, Thompson + UCB, IDS) als Modul <code>probly.decider.action</code> für probly selbst. Tests bestehen, Issue- und PR-Text stehen bereit.</p>
+</section>
+
+<section id="weiter">
+  <span class="eyebrow">Wie es weitergeht</span>
+  <h2>Was ansteht und was wir gemeinsam entscheiden müssen</h2>
+  <div class="prose" style="display:flex;flex-direction:column;gap:14px">
+    <h3>Bis zur Vorstellung am 21.12.</h3>
+    <ul>
+      <li>Folien mit Endziel und Belegen (Entwurf steht).</li>
+      <li>Tuning für alle drei Agenten zu Ende rechnen und die Besten auf 40 Seeds bestätigen.</li>
+      <li>Mit dem Glukose-Teil abstimmen, wie Weltmodell-Bonus und Fallback zusammenpassen.</li>
+    </ul>
+    <h3>Fragen an das Team</h3>
+    <ul class="checklist">
+      <li>Ist der Baukasten mit drei Andockstellen das gemeinsame Endziel?</li>
+      <li>Wo soll <code>probly_rl</code> liegen, damit alle Teilprojekte es nutzen können? Vorschlag: eigenes Paket oben im Fork.</li>
+      <li>Geht der Beitrag <code>probly.decider.action</code> an unseren Fork oder direkt an das probly-Repo?</li>
+      <li>Glukose: Liefert euer Regler eine Insulinrate oder eine Aktion? Behaltet ihr die Gauß-Ausgabe mit getrennter aleatorischer und epistemischer Unsicherheit?</li>
+    </ul>
+    <h3>Bis zur Abgabe im Februar</h3>
+    <ul>
+      <li>Prüfen, ob σ zum echten Fehler der Schätzung passt (erklärt, warum Prior und Dueling helfen).</li>
+      <li>Weltmodell-Bonus für MountainCar und die stufenlosen Varianten mit SAC verbessern.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Alle Zahlen stammen aus den Läufen im Branch <code>deepsea</code> (Stand 4.12.2026). Nachrechnen: Befehle in den Protokollen unter <code>deepsea_rl/docs/versuche/</code>. Laufende Liste der Ergebnisse: <code>deepsea_rl/BACKLOG.md</code>. Ideen nach Baustein geordnet: <code>deepsea_rl/UEBERSICHT.md</code>.
+</footer>
+
+</div>
