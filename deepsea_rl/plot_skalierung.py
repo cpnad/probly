@@ -15,6 +15,8 @@ Hauptzahl ist der Anteil gelöster Seeds am Ende.
 Im Bericht stehen dazu je N der Fisher-Test Standard gegen Basis und der Median der ersten Lösung.
 
     python plot_skalierung.py --out docs/seite/img/skalierung.png
+    python plot_skalierung.py --results results/skalierung_fest --name summary_t49 \
+        --wechsel "nach 5.000 Schritten" --out docs/seite/img/skalierung_fest.png   # T49
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ import math
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -95,8 +98,9 @@ def report(root: Path, sizes: list[int]) -> str:
     return "\n".join(lines)
 
 
-def plot(root: Path, sizes: list[int], out: Path) -> None:
+def plot(root: Path, sizes: list[int], out: Path, switch: str = "nach 30 % des Budgets") -> None:
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4.2), facecolor=SURFACE)
+    ends: dict[tuple[int, float], list[str]] = {}  # Endpunkte rechts; gleiche Punkte teilen eine Beschriftung
     for v, (label, color, marker) in SERIES.items():
         xs, frac, lo, hi, half_x, half_y = [], [], [], [], [], []
         for n in sizes:
@@ -123,14 +127,19 @@ def plot(root: Path, sizes: list[int], out: Path) -> None:
                       va="center", fontsize=9, color=INK)
         if half_x:
             right.plot(half_x, half_y, **style)
-            right.annotate(label.split(":")[0], (half_x[-1], half_y[-1]), xytext=(8, 0),
-                           textcoords="offset points", va="center", fontsize=9, color=INK)
+            ends.setdefault((half_x[-1], half_y[-1]), []).append(label.split(":")[0])
+    for (x, y), names in ends.items():
+        right.annotate(", ".join(names), (x, y), xytext=(8, 0), textcoords="offset points", va="center",
+                       fontsize=9, color=INK)
     left.set_ylim(-0.03, 1.03)
     left.set_ylabel("Anteil der Seeds gelöst (Ende)", color=MUTED)
     left.set_title("Am Ende gelöst, mit 95-%-Intervall", loc="left", fontsize=11, color=INK)
     right.set_yscale("log")
+    right.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}".replace(",", ".")))
+    right.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    right.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([2500, 5000, 10000, 20000, 50000, 100000]))
     right.set_ylabel("Schritte, bis die Hälfte gelöst hat", color=MUTED)
-    right.set_title("Wie schnell? (Wechsel zu UCB nach 30 % des Budgets)", loc="left", fontsize=11, color=INK)
+    right.set_title(f"Wie schnell? (Wechsel zu UCB {switch})", loc="left", fontsize=11, color=INK)
     for ax in (left, right):
         ax.set_xticks(sizes, [f"{n}×{n}" for n in sizes])
         ax.set_xlim(sizes[0] - 1.5, sizes[-1] + 4.5)  # Platz für die Beschriftung am Linienende
@@ -150,12 +159,14 @@ def main() -> None:
     p.add_argument("--results", type=Path, default=Path("results/skalierung"))
     p.add_argument("--sizes", nargs="+", type=int, default=[10, 15, 20, 25])
     p.add_argument("--out", type=Path, default=None, help="Abbildung (PNG); ohne nur der Bericht")
+    p.add_argument("--name", default="summary_t12", help="Dateiname des Berichts im Ergebnisordner")
+    p.add_argument("--wechsel", default="nach 30 % des Budgets", help="Beschriftung des Wechsels im rechten Teil")
     args = p.parse_args()
     text = report(args.results, args.sizes)
     print(text)
-    (args.results / "summary_t12.txt").write_text(text + "\n")
+    (args.results / f"{args.name}.txt").write_text(text + "\n")
     if args.out:
-        plot(args.results, args.sizes, args.out)
+        plot(args.results, args.sizes, args.out, args.wechsel)
         print(f"Gespeichert: {args.out}")
 
 

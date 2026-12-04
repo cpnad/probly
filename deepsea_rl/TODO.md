@@ -204,7 +204,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     εz-greedy verzögert das Finden auf 10×10 (Median 9.000 statt 4.500). Protokoll: `2026-12-04_t47.md`.*
   - [x] T48: DQN auf 20×20 mit 500.000 Schritten. *Erledigt 04.12.: 0/20, kein Seed sieht das Ziel.
     Protokoll: `2026-12-04_t48.md`.*
-  - T49: Skalierung mit fester ε-Phase (5.000 Schritte), Standard und Basis, N = 10 bis 25, 30 Seeds
+  - [x] T49: Skalierung mit fester ε-Phase (5.000 Schritte), Standard und Basis, N = 10 bis 25, 30 Seeds.
+    *Erledigt 04.12.: Hälfte gelöst nach 6.000, 15.000, 25.000, 67.500 Schritten, bei beiden gleich;
+    Standard 107/120, Basis 98/120 (p = 0.14); kurze ε-Phase schadet nicht. Protokoll: `2026-12-04_t49.md`.*
   - T50: Budget-Kurve auf 15×15 mit 40 Seeds je Budget
   - T51: 25×25 mit 40 Seeds
   - T52: MountainCar mit doppeltem Budget (100.000 Schritte)

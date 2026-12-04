@@ -1,0 +1,23 @@
+Deep Sea, langes Budget: am Ende gelöst, Median der ersten Lösung (inf = nie),
+Schritte bis die Hälfte gelöst hat; Fisher-Test Standard gegen Basis (zweiseitig)
+
+deepsea10 (Budget 30.000)
+  Standard                 30/30  erste Lösung (Median)      7500  Hälfte gelöst bei      7500
+  Basis: ε → UCB + Prior   30/30  erste Lösung (Median)      6000  Hälfte gelöst bei      6000
+  Standard gegen Basis: p = 1.000
+
+deepsea15 (Budget 60.000)
+  Standard                 29/30  erste Lösung (Median)     15000  Hälfte gelöst bei     15000
+  Basis: ε → UCB + Prior   26/30  erste Lösung (Median)     15000  Hälfte gelöst bei     15000
+  Standard gegen Basis: p = 0.353
+
+deepsea20 (Budget 100.000)
+  Standard                 28/30  erste Lösung (Median)     25000  Hälfte gelöst bei     25000
+  Basis: ε → UCB + Prior   24/30  erste Lösung (Median)     25000  Hälfte gelöst bei     25000
+  Standard gegen Basis: p = 0.254
+
+deepsea25 (Budget 150.000)
+  Standard                 20/30  erste Lösung (Median)     78750  Hälfte gelöst bei     67500
+  Basis: ε → UCB + Prior   18/30  erste Lösung (Median)     78750  Hälfte gelöst bei     67500
+  Standard gegen Basis: p = 0.789
+
