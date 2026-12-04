@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 395">
+<rect width="700" height="395" fill="white"/>
+<g font-family="sans-serif" fill="#202735">
+<text x="86" y="32" font-size="21" font-weight="bold">Greedy evaluation (smoke)</text>
+<path d="M86 70V300H638" fill="none" stroke="#202735"/>
+<text x="362" y="350" text-anchor="middle">Training environment steps</text>
+<text transform="translate(20 185) rotate(-90)" text-anchor="middle">Mean episode return</text>
+<path d="M86 300.00H638" stroke="#e0e5eb"/>
+<text x="78" y="304.00" text-anchor="end" font-size="12">-859.7</text>
+<path d="M86 242.50H638" stroke="#e0e5eb"/>
+<text x="78" y="246.50" text-anchor="end" font-size="12">-723.3</text>
+<path d="M86 185.00H638" stroke="#e0e5eb"/>
+<text x="78" y="189.00" text-anchor="end" font-size="12">-587</text>
+<path d="M86 127.50H638" stroke="#e0e5eb"/>
+<text x="78" y="131.50" text-anchor="end" font-size="12">-450.6</text>
+<path d="M86 70.00H638" stroke="#e0e5eb"/>
+<text x="78" y="74.00" text-anchor="end" font-size="12">-314.3</text>
+<text x="86.00" y="322" text-anchor="middle" font-size="12">128</text>
+<text x="270.00" y="322" text-anchor="middle" font-size="12">256</text>
+<text x="454.00" y="322" text-anchor="middle" font-size="12">384</text>
+<text x="638.00" y="322" text-anchor="middle" font-size="12">512</text>
+<polyline points="86.00,244.00 270.00,173.77 454.00,186.96 638.00,89.17" fill="none" stroke="#2459a9" stroke-width="2"/>
+<circle cx="86.00" cy="244.00" r="2.5" fill="#2459a9"/>
+<circle cx="270.00" cy="173.77" r="2.5" fill="#2459a9"/>
+<circle cx="454.00" cy="186.96" r="2.5" fill="#2459a9"/>
+<circle cx="638.00" cy="89.17" r="2.5" fill="#2459a9"/>
+<text x="280" y="378" fill="#2459a9">E1</text>
+<polyline points="86.00,244.00 270.00,173.77 454.00,209.22 638.00,122.60" fill="none" stroke="#08784d" stroke-width="2"/>
+<circle cx="86.00" cy="244.00" r="2.5" fill="#08784d"/>
+<circle cx="270.00" cy="173.77" r="2.5" fill="#08784d"/>
+<circle cx="454.00" cy="209.22" r="2.5" fill="#08784d"/>
+<circle cx="638.00" cy="122.60" r="2.5" fill="#08784d"/>
+<text x="352" y="378" fill="#08784d">E2</text>
+<polyline points="86.00,244.00 270.00,197.03 454.00,145.44 638.00,280.83" fill="none" stroke="#b34424" stroke-width="2"/>
+<circle cx="86.00" cy="244.00" r="2.5" fill="#b34424"/>
+<circle cx="270.00" cy="197.03" r="2.5" fill="#b34424"/>
+<circle cx="454.00" cy="145.44" r="2.5" fill="#b34424"/>
+<circle cx="638.00" cy="280.83" r="2.5" fill="#b34424"/>
+<text x="424" y="378" fill="#b34424">E3</text>
+</g></svg>
