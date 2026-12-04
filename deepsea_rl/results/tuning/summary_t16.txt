@@ -1,0 +1,24 @@
+T16: Zufallssuche, IQM des normierten Returns am Ende über 5 Umgebungen × 3 Seeds (100 bis 102).
+Versuch 0 = Voreinstellungen. Beste fünf je Variante:
+
+dqn (15 Versuche fertig, Voreinstellung 0.27)
+   0.35  Versuch 10  dqn:lr=0.000497,batch_size=32,target_update_steps=250,eps_decay_frac=0.3
+   0.28  Versuch 14  dqn:lr=0.000577,batch_size=64,target_update_steps=1000,eps_decay_frac=0.3
+   0.27  Versuch  0  dqn
+   0.25  Versuch  5  dqn:lr=0.00162,batch_size=32,target_update_steps=500,eps_decay_frac=0.2
+   0.23  Versuch  6  dqn:lr=0.000604,batch_size=64,target_update_steps=1000,eps_decay_frac=0.3
+
+basis (15 Versuche fertig, Voreinstellung 0.41)
+   0.62  Versuch 10  ens_switch_prior:lr=0.000497,batch_size=32,target_update_steps=250,eps_decay_frac=0.3,switch_frac=0.3,beta=4.0,prior_scale=1.0
+   0.41  Versuch  0  ens_switch_prior
+   0.37  Versuch  8  ens_switch_prior:lr=0.00114,batch_size=32,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=0.5,prior_scale=1.0
+   0.37  Versuch 12  ens_switch_prior:lr=0.00103,batch_size=32,target_update_steps=250,eps_decay_frac=0.3,switch_frac=0.3,beta=0.5,prior_scale=3.0
+   0.36  Versuch  5  ens_switch_prior:lr=0.00162,batch_size=32,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=1.0,prior_scale=3.0
+
+standard (15 Versuche fertig, Voreinstellung 0.63)
+   0.73  Versuch 12  ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.00103,batch_size=32,target_update_steps=250,eps_decay_frac=0.3,switch_frac=0.3,beta=0.5,prior_scale=3.0
+   0.69  Versuch 11  ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.00054,batch_size=32,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=0.5,prior_scale=3.0
+   0.63  Versuch 10  ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.000497,batch_size=32,target_update_steps=250,eps_decay_frac=0.3,switch_frac=0.3,beta=4.0,prior_scale=1.0
+   0.63  Versuch  0  ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0
+   0.62  Versuch  3  ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.000216,batch_size=32,target_update_steps=250,eps_decay_frac=0.2,switch_frac=0.2,beta=1.0,prior_scale=10.0
+

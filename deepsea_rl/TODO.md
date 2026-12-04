@@ -237,6 +237,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   Batch, Target-Update, Länge der ε-Phase; für die Ensembles dazu β und Prior-Gewicht), Testreihe ohne Glukose,
   Seeds 100 bis 102. Läuft im Anschluss an den Nachtlauf bis 10:30; weiter mit `python tuning.py --versuche 30 --bis 10:30`,
   Rangliste mit `python tuning.py --bericht`. Danach die Besten je Variante auf den Seeds 0 bis 39 bestätigen.*
+  *Zwischenstand 04.12. (15 von 30 Versuchen, `results/tuning/summary_t16.txt`, IQM über 5 Umgebungen × 3 Seeds):
+  DQN bester 0.35 (Voreinstellung 0.27), Basis bester 0.62 (Voreinstellung 0.41; Versuch 10: β = 4, Prior 1,
+  Batch 32), Standard bester 0.73 (Voreinstellung 0.63). Die getunte Basis erreicht etwa den Standard mit
+  Voreinstellungen. Nur 3 Seeds je Versuch, also stark verrauscht; erst die Bestätigung auf 40 Seeds zählt.*
 - [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
 - [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33
