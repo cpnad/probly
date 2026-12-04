@@ -23,8 +23,9 @@ Diese Datei verbindet sie in einer Zeitleiste.
 ## Stand in Kürze
 
 - **Standard:** D + P + T + εz ohne σ in der Priorität, als Variante `ens_rainbow`. Gegen die Basis
-  IQM 0.67 zu 0.53, Differenz +0.14 [+0.08, +0.21] über 40 Seeds, schadet in keiner Umgebung (T36, T41,
-  T42; Gesamtwert ohne Glukose seit T44). Gesichert besser auf Deep Sea (38/40 gegen 30/40) und MountainCar (34/40 gegen 8/40 oben).
+  IQM 0.66 zu 0.55, Differenz +0.11 [+0.06, +0.17] über 60 Seeds, schadet in keiner Umgebung (T36, T41,
+  T42, T53; Gesamtwert ohne Glukose seit T44). Gesichert besser auf MountainCar (49/60 gegen 17/60 oben),
+  auf Deep Sea 55/60 gegen 47/60 gelöst (p = 0.07). Mit 40 Seeds waren es +0.14 [+0.08, +0.21].
 - **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
   nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).
 - **probly trägt den Gewinn:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf IQM 0.31

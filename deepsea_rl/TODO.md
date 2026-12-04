@@ -197,7 +197,7 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *Erledigt 03.12.: 15.000 bis 60.000 Schritte, 20 Seeds. Standard 17, 19, 18, 18 von 20; Basis 13, 15, 17, 16.
   Der Abstand schrumpft von 4 auf 1 bis 2 Seeds: Der Standard hilft vor allem bei knappem Budget.
   `sh run_budget15.sh`, Protokoll: `docs/versuche/2026-12-03_t46.md`.*
-- [ ] **T47 bis T53** Folgeversuche zu T12 und T46, Nacht 03./04.12. (`caffeinate -i sh run_nacht_0412.sh`,
+- [x] **T47 bis T53** Folgeversuche zu T12 und T46, Nacht 03./04.12. (`caffeinate -i sh run_nacht_0412.sh`,
   Log `results/nacht_0412_log.txt`):
   - [x] T47: Standard je ohne einen Baustein auf 10×10 (langes Budget) und 15×15 (Testreihe), 20 Seeds.
     *Erledigt 04.12.: Dueling trägt den Vorsprung auf 15×15 (ohne 15/20 wie die Basis, mit 19/20);
@@ -213,7 +213,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     der Seeds 15 gegen 12. Stabil, nicht gesichert. Protokoll: `2026-12-04_t51.md`.*
   - [x] T52: MountainCar mit doppeltem Budget (100.000 Schritte). *Erledigt 04.12.: Standard 20/20 oben,
     Basis 10/20 (mit 50.000: 15 gegen 4). Der Abstand bleibt, anders als auf Deep Sea. Protokoll: `2026-12-04_t52.md`.*
-  - T53: Testreihe Seeds 40 bis 59 (Kernzahl mit 60 Seeds)
+  - [x] T53: Testreihe Seeds 40 bis 59 (Kernzahl mit 60 Seeds). *Erledigt 04.12.: IQM 0.66 gegen 0.55,
+    +0.11 [+0.06, +0.17], schadet nirgends; auf Seeds 40 bis 59 allein +0.06 [−0.02, +0.16]. Protokoll: `2026-12-04_t53.md`.*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
