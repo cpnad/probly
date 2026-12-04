@@ -1,0 +1,305 @@
+<title>RL-Branches im Vergleich</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column, wide tables scroll in their own box; four branches share one colour key */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #18242b;
+  --muted: #56656e;
+  --line: #d6dee2;
+  --accent: #0f6f80;
+  --accent-soft: #e1f0f2;
+  --pos: #1d7a46; --pos-bg: #e3f3e9;
+  --mix: #8a6200; --mix-bg: #fbf0d6;
+  --neg: #a33a2c; --neg-bg: #f8e3df;
+  --open: #4c5a63; --open-bg: #e7ecef;
+  --b-deep: #0f6f80;
+  --b-glu: #7a4fa8;
+  --b-slide: #b4651b;
+  --b-ball: #3d7d2d;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181c; --surface: #182227; --fg: #e3eaed; --muted: #9aaab2; --line: #2b3a41;
+    --accent: #5cc3d3; --accent-soft: #173238;
+    --pos: #6fd39a; --pos-bg: #173326; --mix: #e8bf5c; --mix-bg: #352b12;
+    --neg: #f08f80; --neg-bg: #3a1f1b; --open: #b3c1c8; --open-bg: #26323a;
+    --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181c; --surface: #182227; --fg: #e3eaed; --muted: #9aaab2; --line: #2b3a41;
+  --accent: #5cc3d3; --accent-soft: #173238;
+  --pos: #6fd39a; --pos-bg: #173326; --mix: #e8bf5c; --mix-bg: #352b12;
+  --neg: #f08f80; --neg-bg: #3a1f1b; --open: #b3c1c8; --open-bg: #26323a;
+  --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+}
+.wrap {
+  max-width: 980px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: grid; gap: 48px;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+section { display: grid; gap: 16px; min-width: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.1rem; color: var(--muted); }
+header { display: grid; gap: 14px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* branch key */
+.branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.branch {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0;
+  border-top: 4px solid var(--c);
+}
+.branch .name { font-family: var(--font-mono); font-size: .85rem; color: var(--c); font-weight: 500; overflow-wrap: anywhere; }
+.branch .what { font-weight: 600; }
+.branch .where { font-size: .92rem; color: var(--muted); }
+.deep { --c: var(--b-deep); } .glu { --c: var(--b-glu); } .slide { --c: var(--b-slide); } .ball { --c: var(--b-ball); }
+
+/* tables */
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: .93rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+thead th { font-family: var(--font-mono); font-size: .78rem; font-weight: 500; letter-spacing: .04em; color: var(--c, var(--muted)); background: var(--bg); }
+tbody th { font-weight: 600; color: var(--muted); width: 17%; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.small-table table { min-width: 420px; }
+.best { font-weight: 600; }
+
+.chip { display: inline-block; font-family: var(--font-mono); font-size: .75rem; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+.chip.pos { color: var(--pos); background: var(--pos-bg); }
+.chip.mix { color: var(--mix); background: var(--mix-bg); }
+.chip.neg { color: var(--neg); background: var(--neg-bg); }
+.chip.open { color: var(--open); background: var(--open-bg); }
+
+/* diagram */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram text { font-family: var(--font-body); fill: var(--fg); }
+.diagram .sub { fill: var(--muted); font-size: 12px; }
+
+/* findings */
+.findings { display: grid; gap: 14px; }
+.finding { display: grid; grid-template-columns: 6px 1fr; gap: 14px; }
+.finding::before { content: ""; background: var(--c); border-radius: 3px; }
+.finding > div { display: grid; gap: 6px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.two > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+ul, ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 68ch; }
+.note { font-size: .9rem; color: var(--muted); }
+.callout { background: var(--accent-soft); border-radius: 8px; padding: 16px 18px; display: grid; gap: 8px; }
+footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">probly · RL im Team · Stand 04.12.2026</div>
+    <h1>RL-Branches im Vergleich</h1>
+    <p class="lede">Vier Branches nutzen probly-Unsicherheit beim Reinforcement Learning. Alle fragen dasselbe: Lernt ein Agent besser, wenn er weiß, wo er wenig weiß? Sie setzen die Unsicherheit aber an verschiedenen Stellen ein und kommen zu verschiedenen Ergebnissen.</p>
+    <p class="note">Grundlage: der Code und die Ergebnisdateien der Branches auf <code>cpnad/probly</code>, nicht selbst nachgerechnet. Die Zahlen kommen aus verschiedenen Umgebungen und sind nicht direkt miteinander vergleichbar.</p>
+  </header>
+
+  <section aria-labelledby="h-wer">
+    <h2 id="h-wer">Die vier Branches</h2>
+    <div class="branches">
+      <div class="branch deep">
+        <div class="name">deepsea</div>
+        <div class="what">Deep Sea + Testreihe aus 6 Umgebungen</div>
+        <div class="where">Eigener DQN mit Q-Ensemble. Unsicherheit lenkt die Aktionswahl (UCB, Thompson). Baukasten <code>probly_rl</code>.</div>
+      </div>
+      <div class="branch glu">
+        <div class="name">simglucose</div>
+        <div class="what">Blutzucker-Simulator, Insulin dosieren</div>
+        <div class="where">SAC/PPO aus stable-baselines3. Ein Dynamikmodell gibt einen Bonus auf die Belohnung und löst einen Sicherheits-Fallback aus.</div>
+      </div>
+      <div class="branch slide">
+        <div class="name">RobotArm_SlideStop</div>
+        <div class="what">Pucks schieben, 3 gegen 3, PyBullet</div>
+        <div class="where">Eigener DQN mit Q-Ensemble. Unsicherheit lenkt die Aktionswahl (ε → UCB), nach dem Vorbild von deepsea.</div>
+      </div>
+      <div class="branch ball">
+        <div class="name">robotic-arm-ball-catching</div>
+        <div class="what">Roboterarm fängt Ball, MuJoCo</div>
+        <div class="where">Eigener DQN, unverändert. Unsicherheit wählt, auf welchem Szenario trainiert wird.</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-wo">
+    <h2 id="h-wo">Wo die Unsicherheit eingreift</h2>
+    <p>Ein Netz wird mit probly unsicher gemacht, meist als Ensemble. Danach gibt es drei Stellen, an denen die gemessene Unsicherheit das Lernen verändern kann. Jede ist in mindestens einem Branch umgesetzt.</p>
+    <div class="diagram" role="img" aria-label="Diagramm: Ein mit probly unsicher gemachtes Netz liefert Unsicherheit an drei Stellen: Aktionswahl (deepsea, SlideStop), Belohnung (simglucose, deepsea mit PPO) und Auswahl der Trainingsdaten (Ball-Catching).">
+      <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/>
+          </marker>
+        </defs>
+        <rect x="10" y="85" width="230" height="90" rx="8" style="fill: var(--accent-soft); stroke: var(--accent)"/>
+        <text x="125" y="120" text-anchor="middle" font-size="16" font-weight="600">probly macht ein Netz unsicher</text>
+        <text x="125" y="142" text-anchor="middle" class="sub">Q-Netz oder Dynamikmodell</text>
+        <text x="125" y="160" text-anchor="middle" class="sub">ensemble, dropout, subensemble</text>
+
+        <path d="M240 130 C 300 130, 300 45, 360 45" style="fill: none; stroke: var(--muted); stroke-width: 1.5" marker-end="url(#arr)"/>
+        <path d="M240 130 L 360 130" style="fill: none; stroke: var(--muted); stroke-width: 1.5" marker-end="url(#arr)"/>
+        <path d="M240 130 C 300 130, 300 215, 360 215" style="fill: none; stroke: var(--muted); stroke-width: 1.5" marker-end="url(#arr)"/>
+
+        <rect x="362" y="12" width="488" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="380" y="38" font-size="15" font-weight="600">Aktionswahl: dort handeln, wo man unsicher ist</text>
+        <text x="380" y="60" class="sub">argmax(Q̄ + β·σ)</text>
+        <circle cx="640" cy="56" r="6" style="fill: var(--b-deep)"/><text x="652" y="60" class="sub">deepsea</text>
+        <circle cx="730" cy="56" r="6" style="fill: var(--b-slide)"/><text x="742" y="60" class="sub">SlideStop</text>
+
+        <rect x="362" y="97" width="488" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="380" y="123" font-size="15" font-weight="600">Belohnung: Bonus für Unbekanntes, Fallback bei zu viel</text>
+        <text x="380" y="145" class="sub">r + β·σ, Standardregler übernimmt</text>
+        <circle cx="640" cy="141" r="6" style="fill: var(--b-glu)"/><text x="652" y="145" class="sub">simglucose</text>
+        <circle cx="740" cy="141" r="6" style="fill: var(--b-deep)"/><text x="752" y="145" class="sub">deepsea (PPO)</text>
+
+        <rect x="362" y="182" width="488" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="380" y="208" font-size="15" font-weight="600">Trainingsdaten: auf dem Unsichersten üben</text>
+        <text x="380" y="230" class="sub">Szenarienauswahl, Replay-Priorität</text>
+        <circle cx="640" cy="226" r="6" style="fill: var(--b-ball)"/><text x="652" y="230" class="sub">Ball-Catching</text>
+        <circle cx="755" cy="226" r="6" style="fill: var(--b-deep)"/><text x="767" y="230" class="sub">deepsea (T38)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-tab">
+    <h2 id="h-tab">Nebeneinander</h2>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th class="deep">deepsea</th>
+            <th class="glu">simglucose</th>
+            <th class="slide">SlideStop</th>
+            <th class="ball">Ball-Catching</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>RL-Algorithmus</th><td>eigener DQN, dazu PPO/SAC</td><td>SAC oder PPO (stable-baselines3)</td><td>eigener DQN</td><td>eigener DQN</td></tr>
+          <tr><th>Aktionen</th><td>diskret</td><td>stufenlos (Basal und Bolus)</td><td>45 Schüsse</td><td>7</td></tr>
+          <tr><th>probly macht unsicher</th><td>Q-Netz, 5 Mitglieder</td><td>Dynamikmodell mit Mittelwert und Varianz</td><td>Q-Netz, 5 Mitglieder</td><td>3 getrennt trainierte DQNs</td></tr>
+          <tr><th>Unsicherheitsmaß</th><td>Varianz der Q-Werte</td><td>Varianz, aleatorisch und epistemisch getrennt</td><td>Varianz der Q-Werte</td><td>Softmax über Q, dann Entropie-Zerlegung</td></tr>
+          <tr><th>Wirkt in</th><td>Aktionswahl, 30 % ε, dann UCB</td><td>Belohnung und Fallback</td><td>Aktionswahl, 30 % ε, dann UCB</td><td>Auswahl der Szenarien</td></tr>
+          <tr><th>Prior-Netze</th><td>ja</td><td>nein</td><td>nein</td><td>nein</td></tr>
+          <tr><th>Wiederholungen</th><td>30 bis 60 Seeds, mit Konfidenzintervall</td><td>keine RL-Ergebnisse im Repo</td><td>3 Seeds</td><td>1 Ensemble je Methode</td></tr>
+          <tr>
+            <th>Ergebnis mit probly</th>
+            <td><span class="chip pos">gesichert besser</span><br>Deep Sea 10×10: 30/30 statt 6/30. Testreihe +0.11 [+0.06, +0.17]</td>
+            <td><span class="chip open">offen</span><br>Ensemble besser als Dropout (mündlich im Meeting)</td>
+            <td><span class="chip mix">gemischt</span><br>UCB vor Ensemble mit ε, aber hinter reinem DQN</td>
+            <td><span class="chip neg">schlechter</span><br>80.7 % gefangen mit zufälliger Auswahl, 73.7 % mit Unsicherheit</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-erg">
+    <h2 id="h-erg">Die Ergebnisse im Einzelnen</h2>
+    <div class="two">
+      <div>
+        <h3>SlideStop: mittlere Punktzahl</h3>
+        <p class="note">Greedy auf 30 Testaufstellungen, Belohnung von −3 bis +3, 3 Seeds je Methode, je 1.200 Schüsse Training.</p>
+        <div class="table-box small-table">
+          <table>
+            <thead><tr><th>Methode</th><th class="num">Mittel</th><th class="num">Seeds 7 / 17 / 27</th><th class="num">Siegquote</th></tr></thead>
+            <tbody>
+              <tr><td class="best">DQN</td><td class="num best">0.97</td><td class="num">1.30 / 1.53 / 0.07</td><td class="num">73 %</td></tr>
+              <tr><td>Ensemble, ε → UCB</td><td class="num">0.42</td><td class="num">0.93 / 0.30 / 0.03</td><td class="num">63 %</td></tr>
+              <tr><td>Ensemble, ε</td><td class="num">−0.01</td><td class="num">−0.07 / −0.70 / 0.73</td><td class="num">50 %</td></tr>
+              <tr><td>Zufall</td><td class="num">−0.53</td><td class="num">–</td><td class="num">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Die Streuung zwischen den Seeds ist größer als die Abstände zwischen den Methoden.</p>
+      </div>
+      <div>
+        <h3>Ball-Catching: Fangquote</h3>
+        <p class="note">Je 100 gepaarte Szenarien pro Bedingung, nach 750.000 Trainingsschritten je DQN.</p>
+        <div class="table-box small-table">
+          <table>
+            <thead><tr><th>Bedingung</th><th class="num">Zufällig</th><th class="num">Unsicherste</th></tr></thead>
+            <tbody>
+              <tr><td>Nominal</td><td class="num best">87 %</td><td class="num">80 %</td></tr>
+              <tr><td>Bekannte Störungen</td><td class="num best">79 %</td><td class="num">73 %</td></tr>
+              <tr><td>Neue Störungen</td><td class="num best">76 %</td><td class="num">68 %</td></tr>
+              <tr><td>Gesamt</td><td class="num best">80.7 %</td><td class="num">73.7 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Die unsicherste Auswahl wählt viel öfter steile Würfe (64.9 % statt 24.9 %), die Vielfalt der Flugbahnen sinkt um etwa 45 %.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-lernen">
+    <h2 id="h-lernen">Was die Branches voneinander lernen können</h2>
+    <div class="findings">
+      <div class="finding slide">
+        <div>
+          <h3>SlideStop kann direkt auf <code>probly_rl</code> aufbauen</h3>
+          <p>Der Aufbau ist fast derselbe wie in deepsea: 5 Mitglieder, Bootstrap-Masken, eigenes Target je Mitglied, Wechsel zu UCB nach 30 %. Es fehlen die Prior-Netze, die auf Deep Sea den Großteil des Gewinns tragen. Die Puck-Aufgabe hat nur drei Schritte und immer eine Belohnung am Ende, dort ist von gezielter Exploration wenig zu erwarten. Weil <code>ShotEnv</code> eine Gymnasium-Umgebung mit diskreten Aktionen ist, sollte <code>UncertaintyDQN(env, uncertainty="ensemble", explore="switch")</code> ohne Umbau laufen. Das wäre auch der erste Test des Baukastens in einem anderen Projekt.</p>
+        </div>
+      </div>
+      <div class="finding ball">
+        <div>
+          <h3>Ball-Catching und deepsea kommen zum selben Befund</h3>
+          <p>In deepsea hilft die Unsicherheit stark in der Aktionswahl. Als Priorität im Replay bringt sie dagegen nichts (+0.00 [−0.07, +0.08]). Ball-Catching findet dasselbe für die Szenarienauswahl. Auf dem Unsichersten zu üben reicht allein nicht, dort gezielt zu handeln schon. Das ist ein gemeinsames Ergebnis, das sich für die Vorstellung lohnt.</p>
+          <p>Zwei der geplanten Experimente in Ball-Catching gibt es in deepsea schon als Ergebnis: erst zufällig, dann nach Unsicherheit (mit ε-Phase 30/30, ohne 26/30) und die reine Varianz der Q-Werte statt Softmax, die nicht von der Skala der Q-Werte abhängt.</p>
+        </div>
+      </div>
+      <div class="finding glu">
+        <div>
+          <h3>simglucose und deepsea ergänzen sich</h3>
+          <p>simglucose trennt aleatorische und epistemische Unsicherheit über ein Gauß-Modell und hat einen Sicherheits-Fallback. Das hat deepsea nicht. Umgekehrt fehlen simglucose die Prior-Netze. Der Wrapper ruft glukose-eigene Funktionen auf. <code>WorldModelBonus</code> in deepsea ist eine verallgemeinerte Fassung mit dem Regler als Parameter. Beim Zusammenführen aufpassen: Der Branch ersetzt <code>README.md</code> und <code>.gitignore</code> im Hauptordner von probly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fazit">
+    <h2 id="h-fazit">Fazit und Fragen für den 21.12.</h2>
+    <div class="callout">
+      <p>Nur deepsea zeigt bisher einen gesicherten Gewinn durch probly. Deep Sea ist aber genau für gezielte Exploration gebaut. Die anderen Branches stehen nicht in Konkurrenz dazu: Sie decken weitere Stellen ab, an denen Unsicherheit eingreifen kann, und zeigen in echten Robotik-Aufgaben, wo das nicht reicht.</p>
+    </div>
+    <ol>
+      <li>Nehmen wir die Auswahl der Trainingsdaten als vierten Baustein in den gemeinsamen Baukasten auf, auch wenn sie bisher nirgends geholfen hat?</li>
+      <li>Probieren SlideStop und Ball-Catching Prior-Netze aus? In deepsea ist σ ohne sie zusammengefallen.</li>
+      <li>Welche Umgebungen aus den Roboter-Branches kommen in die gemeinsame Testreihe, damit Ergebnisse vergleichbar werden?</li>
+      <li>Wie viele Seeds verlangen wir mindestens, bevor wir „besser“ oder „schlechter“ sagen?</li>
+    </ol>
+  </section>
+
+  <footer>
+    Stand der Branches: simglucose 01.12., RobotArm_SlideStop 02.12., robotic-arm-ball-catching und deepsea 04.12.2026. Ausführlich in <code>deepsea_rl/UEBERSICHT.md</code> im Branch deepsea.
+  </footer>
+</div>

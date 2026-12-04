@@ -9,14 +9,17 @@ Nicht ein einzelner fertiger Lernalgorithmus, sondern ein **kleiner Baukasten**,
 probly-Unsicherheit in RL-Algorithmen einbaut, die man ohnehin nutzt: mit wenig Code und mit jeder
 probly-Methode.
 
-Im Team gibt es schon zwei verschiedene Wege:
+Im Team gibt es vier Branches mit RL (Stand 04.12.):
 
-| | Branch `deepsea` | Branch `simglucose` |
-|---|---|---|
-| RL-Algorithmus | eigener DQN | PPO und SAC aus stable-baselines3 |
-| Aktionen | diskret | stufenlos |
-| probly macht unsicher | das Q-Netz | ein Dynamikmodell (nächster Blutzucker) |
-| Unsicherheit wirkt | in der Aktionswahl (UCB) | über einen Wrapper: Bonus auf die Belohnung, Sicherheits-Fallback |
+| | `deepsea` | `simglucose` | `RobotArm_SlideStop` | `robotic-arm-ball-catching` |
+|---|---|---|---|---|
+| RL-Algorithmus | eigener DQN | PPO und SAC aus stable-baselines3 | eigener DQN | eigener DQN |
+| Aktionen | diskret | stufenlos | diskret (45 Schüsse) | diskret (7) |
+| probly macht unsicher | das Q-Netz | ein Dynamikmodell (nächster Blutzucker) | das Q-Netz | das Q-Netz (3 getrennt trainierte DQNs) |
+| Unsicherheit wirkt | in der Aktionswahl (UCB) | über einen Wrapper: Bonus auf die Belohnung, Sicherheits-Fallback | in der Aktionswahl (ε → UCB) | in der Auswahl der Trainingsszenarien |
+
+Die beiden Roboter-Branches sind unten unter [Vergleich mit den Roboter-Branches](#vergleich-mit-den-roboter-branches)
+beschrieben, als Seite für das Team in [`docs/seite/branches_vergleich.html`](docs/seite/branches_vergleich.html).
 
 Daraus ergeben sich ein gemeinsamer Unterbau und drei Andockstellen:
 
@@ -51,9 +54,15 @@ Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.6
 Differenz +0.11 [+0.06, +0.17] über 60 Seeds, und er schadet in keiner Umgebung (T36, T42, T53). Auch
 auf den Seeds 20 bis 59, die bei der Auswahl der Bausteine nicht beteiligt waren, liegt er vorn.
 **probly skaliert, DQN nicht:** Ab Deep Sea 20×20 löst DQN keinen Seed mehr, auch nicht mit fünffachem
-Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Den Gewinn
-trägt die probly-Unsicherheit:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf
-IQM 0.31 und lösen Deep Sea nicht (T34). Für die Bausteine 2 und 3 gibt es erste Fassungen für
+Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Gegen starke
+Verfahren ohne probly (T54):** Mit denselben, extern abgestimmten Einstellungen (rl-baselines3-zoo) ist der
+Standard besser als DQN ohne probly: IQM 0.75 gegen 0.59, +0.16 [+0.00, +0.30]. Er ist besser auf
+MountainCar, Acrobot und CartPole, schlechter auf LunarLander. Die Basis allein bringt auf diesen
+Einstellungen nichts (−0.14); ihr früherer Vorsprung gegen DQN kam zum Teil von schwachen
+DQN-Voreinstellungen (T34: dort IQM 0.31 ohne probly). Über fünf Umgebungen ist der Standard das beste
+einzelne Verfahren (0.67, PPO 0.55, SB3 DQN 0.39). Den Spezialisten je Umgebung schlägt er nicht: PPO ist
+auf MountainCar und CartPole besser, und auf Deep Sea löst ein einfacher Zählbonus ohne probly genauso
+oft (18 gegen 19 von 20). Für die Bausteine 2 und 3 gibt es erste Fassungen für
 stable-baselines3 (`probly_rl/sb3.py`, T33). Die Bausteine 2 und 3 aus dem Branch `simglucose`
 sollten damit zusammengeführt werden (T7). Verlauf und nächste Schritte: [`BACKLOG.md`](BACKLOG.md).
 
@@ -107,6 +116,80 @@ Weltmodell-Bonus auf die Belohnung wirkt dagegen mit PPO (Deep Sea 10×10 in 9/1
 Der direkte Vergleich auf Deep Sea (T7): Bei DQN wirkt die Unsicherheit in der Aktionswahl viel stärker als im Bonus auf die Belohnung. Zu Punkt 3: β normalisieren hat für den DQN
 nicht geholfen (T25), die ε-Phase bleibt der robuste Weg. Auf der Glukose-Simulation unterscheiden sich
 die Einstellungen kaum (T36, T39).
+
+*Stand 04.12.:* Der Branch `simglucose` hat sich seit dem 01.12. nicht geändert, der Vergleich oben gilt
+weiter. Beim Zusammenführen aufpassen: Der Branch ersetzt `README.md` und `.gitignore` im Hauptordner
+von probly (rund 680 Zeilen weg) und legt seine Dateien direkt in den Hauptordner statt in einen Unterordner.
+
+## Vergleich mit den Roboter-Branches
+
+Stand: `RobotArm_SlideStop` vom 02.12., `robotic-arm-ball-catching` vom 04.12. Gelesen, nicht selbst
+ausgeführt. Die Zahlen stammen aus den READMEs und Ergebnisdateien der Branches.
+
+### SlideStop: derselbe Ansatz in schlank
+
+PyBullet, drei blaue gegen drei graue Pucks. Ein Schritt ist ein ganzer Schuss (45 Kombinationen aus
+Winkel und Tempo), eine Episode hat drei Schüsse, die Belohnung kommt am Ende (−3 bis +3). Die README
+verweist ausdrücklich auf diesen Branch als Vorbild.
+
+| | Deep Sea | SlideStop |
+|---|---|---|
+| probly-Methode | `ensemble`, K = 5 | ebenso |
+| Mitglieder verschieden halten | Bootstrap-Masken, eigenes Target je Mitglied | ebenso (Masken mit p = 0.8) |
+| Aktionswahl | 30 % ε-greedy, dann UCB mit β = 2 | 30 % ε-greedy, dann UCB mit β = 1 |
+| Prior-Netze | ja, tragen den Großteil des Gewinns (T4) | **nein** |
+| Dueling, Prioritized Replay, Thompson + UCB, εz | ja, im Standard `ens_rainbow` | nein |
+| probly-Aufruf | `TorchSample` direkt befüllt | `representer` und `SecondOrderVarianceDecomposition` |
+| Budget und Seeds | bis 500.000 Schritte, 30 bis 60 Seeds | 1.200 Schüsse, 3 Seeds |
+| Ergebnis (greedy, 30 Testaufstellungen) | gesichert besser als DQN | DQN 0.97, `ens_ucb` 0.42, `ens_eps` −0.01, Zufall −0.53 |
+
+Lesart: Der reine DQN liegt vorn, UCB liegt vor dem Ensemble mit ε-greedy. Mit 3 Seeds ist keiner der
+Abstände gesichert. Die Aufgabe braucht kaum tiefe Exploration (drei Schritte, Belohnung immer am Ende),
+dort ist von UCB wenig Gewinn zu erwarten. Ein Widerspruch zu Deep Sea ist das nicht.
+
+Was SlideStop helfen könnte: Prior-Netze, mehr Seeds und Schritte. `ShotEnv` ist eine Gymnasium-Umgebung
+mit diskreten Aktionen, `UncertaintyDQN(env, uncertainty="ensemble", explore="switch")` sollte also direkt
+laufen. Das wäre zugleich der erste Test von `probly_rl` außerhalb dieses Branches (I25).
+
+### Ball-Catching: Unsicherheit wählt die Trainingsdaten
+
+MuJoCo-Roboterarm fängt einen Ball, 7 diskrete Aktionen, Physik zufällig gestört. Der DQN selbst bleibt
+unverändert (ε-greedy). probly entscheidet, **auf welchem Szenario trainiert wird**: Aus 8 Kandidaten
+spielt ein eingefrorenes Ensemble aus 3 DQNs je 16 Schritte vor. Gewählt wird der Kandidat mit der
+höchsten mittleren epistemischen Unsicherheit. Die Unsicherheit entsteht aus Softmax über die Q-Werte
+und der Entropie-Zerlegung von probly (`quantify`).
+
+| Testbedingung (je 100 Szenarien) | Zufällige Auswahl | Unsicherste Auswahl |
+|---|---|---|
+| Nominal | **87 %** | 80 % |
+| Bekannte Störungen | **79 %** | 73 % |
+| Neue Störungen | **76 %** | 68 % |
+| Gesamt | **80.7 %** | 73.7 % |
+
+Ein Ensemble je Methode, also kein Seed-Vergleich. Die unsicherste Auswahl häuft steile Würfe
+(64.9 % statt 24.9 % im obersten Viertel) und verringert die Vielfalt der Flugbahnen um etwa 45 %.
+
+Bezüge zu Deep Sea:
+
+1. **Gleicher Befund an anderer Stelle.** Hier hilft σ in der Aktionswahl, σ als Priorität im Replay
+   trägt aber nichts bei (I18, T38, T41: +0.00 [−0.07, +0.08]). Ball-Catching findet dasselbe für die
+   Szenarienauswahl. Beides heißt: Auf dem Unsichersten zu trainieren reicht allein nicht, dort zu
+   handeln schon.
+2. **Ihr geplantes Experiment 2** (erst zufällig, dann zunehmend nach Unsicherheit) entspricht der ε-Phase
+   hier. T4 spricht dafür: mit ε-Phase 30/30, ohne 26/30 auf 10×10.
+3. **Ihr geplantes Experiment 3** (reine Varianz der Q-Werte statt Softmax) ist das Maß, das hier verwendet
+   wird. Die Abhängigkeit von der Skala der Q-Werte, die sie gemessen haben, entfällt bei der Varianz.
+4. **Vielfalt im Ensemble.** Ihre drei DQNs haben keine Masken und keine Prior-Netze. Ohne Prior ist σ
+   auf Deep Sea zusammengefallen (I36). Das könnte ihre Rangfolge der Szenarien verzerren.
+
+### Was daraus für das Endziel folgt
+
+- Ball-Catching zeigt eine vierte Andockstelle: **Auswahl der Trainingsdaten** (Szenarien, Replay-Priorität).
+  Vorschlag für den 21.12.: als eigenen Baustein aufnehmen, mit dem Vermerk, dass sie bisher in keinem
+  Branch geholfen hat.
+- Nur dieser Branch zeigt bisher einen gesicherten Gewinn durch probly. Deep Sea ist aber genau für
+  gezielte Exploration gebaut. Die Testreihe (`suite.py`) und Umgebungen aus den anderen Branches sind
+  der bessere Maßstab, ob das allgemein gilt.
 
 ## Ideen nach Bausteinen
 

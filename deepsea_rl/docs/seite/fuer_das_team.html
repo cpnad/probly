@@ -164,7 +164,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <div class="fact"><b>30 von 30</b><span>Seeds löst unser Agent mit probly-Ensemble auf Deep Sea 10×10, der normale DQN 6 von 30.</span></div>
     <div class="fact"><b>+0.11</b><span>bringt unser neuer Standard über 60 Seeds und sechs Umgebungen, gesichert (95 %-Intervall +0.06 bis +0.17). Er schadet in keiner Umgebung.</span></div>
   </div>
-  <p class="prose">Der Gewinn kommt von der Unsicherheit aus probly: Dieselben Zusatzbausteine ohne probly bringen fast nichts. Am meisten hilft das in Umgebungen, in denen man gezielt suchen muss. Wo es wenig zu entdecken gibt, bleibt alles gleich.</p>
+  <p class="prose">Am meisten hilft probly in Umgebungen, in denen man gezielt suchen muss. Wo es wenig zu entdecken gibt, bleibt alles gleich. Ehrlich dazu: Gegen Verfahren ohne probly, die andere je Umgebung gut eingestellt haben, ist der Vorsprung kleiner. Je Umgebung gibt es oft einen Spezialisten, der besser ist (Ergebnis 4).</p>
 </section>
 
 <section id="problem">
@@ -301,9 +301,14 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     </article>
 
     <article class="finding">
-      <span class="tag">T34</span>
-      <h3>4. Den Gewinn trägt probly, nicht die Zusatzbausteine</h3>
-      <p>Wir haben dieselben vier Bausteine (Dueling, Prioritized Replay, Thompson, εz-greedy) auf einen DQN <strong>ohne</strong> probly-Ensemble gesetzt. Ergebnis: IQM 0.31 statt 0.60, und Deep Sea 15×15 wird in keinem Seed gelöst. Die Bausteine verstärken die probly-Unsicherheit, ersetzen können sie sie nicht.</p>
+      <span class="tag">T34, T54</span>
+      <h3>4. Gegen gut eingestellte Verfahren ohne probly: hilft, aber kein Allheilmittel</h3>
+      <p>Bisher war der Gegner unser eigener DQN mit unseren Voreinstellungen. Gegen den sieht probly sehr gut aus: Dieselben Bausteine ohne probly kommen nur auf 0.31 statt 0.60 (T34). Deshalb haben wir gegen Verfahren getestet, die <strong>andere</strong> für genau diese Umgebungen eingestellt haben: DQN und PPO aus stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo. Dazu kam ein Zählbonus, der Orte belohnt, an denen man selten war, ganz ohne Unsicherheitsmodell.</p>
+      <ul>
+        <li><strong>Bei gleichen Einstellungen hilft probly noch.</strong> Unser DQN mit den Zoo-Einstellungen, einmal mit Standard und einmal ohne probly: 0.75 gegen 0.59. Besser auf MountainCar, Acrobot und CartPole, aber schlechter auf LunarLander. Die Basis allein bringt hier nichts mehr.</li>
+        <li><strong>Bestes einzelnes Verfahren.</strong> Wer für alle fünf Umgebungen dasselbe Verfahren nimmt, fährt mit dem Standard am besten (0.67, PPO 0.55, DQN 0.39).</li>
+        <li><strong>Aber nicht gegen den Spezialisten.</strong> PPO löst MountainCar in 20 von 20 Seeds und ist auf CartPole viel besser. Auf Deep Sea löst der einfache Zählbonus 18 von 20, der Standard 19 von 20. Zählen geht allerdings nur, wenn man die Zustände abzählen kann, also nicht bei vielen Dimensionen oder Bildern.</li>
+      </ul>
     </article>
 
     <article class="finding">
@@ -334,6 +339,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <ul>
       <li><strong>Der Vorsprung schwankt zwischen den Seeds.</strong> Auf den Seeds 20 bis 39 war er so groß wie auf den ersten (+0.19), auf den Seeds 40 bis 59 kleiner und allein nicht gesichert (+0.06). Mit allen 60 Seeds zusammen ist er gesichert. 20 Seeds sind für solche Fragen zu wenig.</li>
       <li><strong>Noch nicht gleich gut eingestellt.</strong> Der Standard wurde auf der Testreihe ausgewählt, DQN und Basis nicht abgestimmt. Ein gleiches Tuning für alle drei läuft gerade über mehrere Nächte. Erster Zwischenstand nach 15 von 30 Versuchen: Gut eingestellt kommt die Basis etwa so weit wie der Standard ohne Tuning. Das ist mit 3 Seeds je Versuch noch sehr verrauscht.</li>
+      <li><strong>Gegen Spezialisten ohne probly.</strong> Je Umgebung gibt es oft ein besseres Verfahren ohne probly (PPO, Zählbonus). Auf LunarLander schadet probly mit den Zoo-Einstellungen sogar. Ob probly dort vorn liegt, wo Zählen nicht geht, haben wir noch nicht gemessen.</li>
       <li><strong>25×25:</strong> Standard 30 von 40, Basis 24 von 40. Der Abstand wiederholt sich, ist aber nicht gesichert (dafür bräuchte man etwa 150 Seeds).</li>
       <li><strong>Glukose</strong> unterscheidet die Einstellungen mit kurzem Budget nicht. Das Ergebnis dort ist vor allem Rauschen. Sie zählt nur noch für die Frage „schadet es irgendwo?“.</li>
     </ul>
@@ -371,6 +377,7 @@ agent = PPO("MlpPolicy", env).learn(500_000)   # PPO selbst bleibt unverändert<
     <ul>
       <li>Folien mit Endziel und Belegen (Entwurf steht).</li>
       <li>Tuning für alle drei Agenten zu Ende rechnen und die Besten auf 40 Seeds bestätigen.</li>
+      <li>Vergleich mit den besten Verfahren ohne probly auch mit längerem Budget; probly auf PPO gegen PPO.</li>
       <li>Mit dem Glukose-Teil abstimmen, wie Weltmodell-Bonus und Fallback zusammenpassen.</li>
     </ul>
     <h3>Fragen an das Team</h3>

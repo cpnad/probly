@@ -32,11 +32,20 @@ mit 500.000 Schritten. Der Standard löst 17/20 und 30/40, die Basis 18/20 und 2
 aus sechs Umgebungen ist der Standard über 60 Seeds gesichert besser als die Basis (+0.11 [+0.06, +0.17],
 T53).
 
+Gegen starke Verfahren ohne probly (T54, stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo):
+Mit denselben Einstellungen verbessert der Standard DQN auf drei von vier Umgebungen (IQM 0.75 gegen 0.59,
++0.16 [+0.00, +0.30]), auf LunarLander ist er schlechter. Über fünf Umgebungen ist er das beste einzelne
+Verfahren, vor PPO und DQN. Den Spezialisten je Umgebung schlägt er nicht: PPO ist auf MountainCar und
+CartPole besser, ein einfacher Zählbonus löst Deep Sea genauso oft.
+
 ## Wie es weitergeht
 
 - [`docs/seite/fuer_das_team.html`](docs/seite/fuer_das_team.html): **für den Einstieg ohne RL-Vorwissen.**
   Was gebaut wurde, die wichtigsten Ergebnisse einfach erklärt, offene Fragen an das Team
   ([online](https://claude.ai/artifact/DEffDHoxzaR5vsizN1v8ry)).
+- [`docs/seite/branches_vergleich.html`](docs/seite/branches_vergleich.html): die vier RL-Branches im Team
+  nebeneinander (deepsea, simglucose, SlideStop, Ball-Catching), was sie ergeben und was sie voneinander
+  lernen können ([online](https://claude.ai/artifact/Xv1ATqqgEm8horEHkxTLqe)).
 - [`UEBERSICHT.md`](UEBERSICHT.md): **zuerst lesen.** Vorschlag für das Endziel (ein Baukasten mit drei
   Andockstellen für probly in RL) und alle Ideen danach geordnet, zu welchem Baustein sie beitragen.
 - [`BACKLOG.md`](BACKLOG.md): Zeitleiste mit Änderungen, Tests und Ergebnissen, dazu die nächsten

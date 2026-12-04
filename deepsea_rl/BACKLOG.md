@@ -29,8 +29,11 @@ Diese Datei verbindet sie in einer Zeitleiste.
 - **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
   nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42). Auf den Seeds 40 bis 59
   ist er kleiner (+0.06 [−0.02, +0.16], T53), dort lösen beide Deep Sea gleich oft.
-- **probly trägt den Gewinn:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf IQM 0.31
-  und lösen Deep Sea nicht (T34).
+- **Gegen starke Verfahren ohne probly (T54):** Mit denselben Zoo-Einstellungen ist der Standard besser
+  als DQN ohne probly (+0.16 [+0.00, +0.30]; LunarLander schlechter), die Basis nicht (−0.14). Der
+  Standard ist das beste einzelne Verfahren über fünf Umgebungen, verliert aber gegen den Spezialisten
+  je Umgebung (−0.27): PPO auf MountainCar und CartPole, Zählbonus auf Deep Sea gleichauf. Mit unseren
+  DQN-Voreinstellungen sah es deutlicher aus (T34: Bausteine ohne probly IQM 0.31).
 - **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35; ohne Dueling löst der Standard 15×15
   nur wie die Basis, T47), Prioritized Replay für MountainCar (ohne: 10/20 statt 17/20 oben, T43),
   εz-greedy für den Gesamtgewinn (T31). εz-greedy verzögert auf Deep Sea 10×10 das Finden (T47). Überflüssig ist nur σ in
@@ -68,7 +71,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.11 gesichert über 60 Seeds (T53), auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). **Entwurf steht** ([6 Folien](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)); Fragen an die Teilprojekte noch stellen. | T1, T5 |
+| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: +0.11 gesichert über 60 Seeds (T53), mit gleichen, extern abgestimmten Einstellungen noch +0.16 gegen DQN ohne probly, aber nicht besser als der Spezialist je Umgebung (T54), auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). **Entwurf steht** ([6 Folien](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)); Fragen an die Teilprojekte noch stellen. | T1, T5 |
 | 2 | Mit dem Team `simglucose` abstimmen | `WorldModelBonus` deckt jetzt Bonus und Fallback ihres Wrappers ab (T7). Zu klären: Ihr Regler liefert eine Insulinrate, der Fallback erwartet eine Aktion; behalten sie die Gauß-Ausgabe mit aleatorisch und epistemisch getrennt? | T7, I37 |
 | 3 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. **Branch `decider-action` fertig, nicht gepusht** ([Issue und PR](docs/probly_beitrag/pr_decider_action.md)); Ziel-Repo klären. | T8, I31 |
 | 4 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. **Vorschlag steht** ([Ablage](docs/ablage_probly_rl.md)): eigenes Paket oben im Fork; Team entscheidet. Vorbereitet: `AgentConfig.standard()`, eigene Tests. | T2 |
@@ -109,7 +112,8 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Zeit | Änderung | Beleg |
 |---|---|---|
-| 18:00 | `ohne_probly.py`: SB3 DQN und PPO mit Zoo-Einstellungen, Zählbonus, unsere Agenten mit Zoo-Einstellungen; `run_nacht_0512.sh` | dieser Commit |
+| 18:00 | `ohne_probly.py`: SB3 DQN und PPO mit Zoo-Einstellungen, Zählbonus, unsere Agenten mit Zoo-Einstellungen; `run_nacht_0512.sh` | `2a80329` |
+| 20:30 | UEBERSICHT, README, BACKLOG, Ergebnisseite, Team-Seite, Dokument fürs Treffen und Folien-Entwurf ehrlich nach T54: probly hilft auch auf guten Einstellungen, schlägt aber nicht den Spezialisten je Umgebung. Dazu der Vergleich der RL-Branches (`docs/seite/branches_vergleich.html`) | dieser Commit |
 
 **Tests und Ergebnisse**
 
