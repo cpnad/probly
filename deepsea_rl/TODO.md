@@ -209,7 +209,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     Standard 107/120, Basis 98/120 (p = 0.14); kurze ε-Phase schadet nicht. Protokoll: `2026-12-04_t49.md`.*
   - [x] T50: Budget-Kurve auf 15×15 mit 40 Seeds je Budget. *Erledigt 04.12.: Standard 34, 38, 37, 37;
     Basis 28, 30, 35, 33 von 40 (15.000 bis 60.000 Schritte); bestätigt T46. Protokoll: `2026-12-04_t50.md`.*
-  - T51: 25×25 mit 40 Seeds
+  - [x] T51: 25×25 mit 40 Seeds. *Erledigt 04.12.: Standard 30/40, Basis 24/40 (p = 0.23); beide Hälften
+    der Seeds 15 gegen 12. Stabil, nicht gesichert. Protokoll: `2026-12-04_t51.md`.*
   - T52: MountainCar mit doppeltem Budget (100.000 Schritte)
   - T53: Testreihe Seeds 40 bis 59 (Kernzahl mit 60 Seeds)
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel

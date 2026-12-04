@@ -128,8 +128,14 @@ def plot(root: Path, sizes: list[int], out: Path, switch: str = "nach 30 % des B
         if half_x:
             right.plot(half_x, half_y, **style)
             ends.setdefault((half_x[-1], half_y[-1]), []).append(label.split(":")[0])
-    for (x, y), names in ends.items():
-        right.annotate(", ".join(names), (x, y), xytext=(8, 0), textcoords="offset points", va="center",
+    placed = sorted(ends.items(), key=lambda e: e[0][1])
+    for i, ((x, y), names) in enumerate(placed):
+        dy = 0
+        if len(placed) > 1:  # dicht beieinander (unter 25 % Abstand): nach unten und oben schieben
+            near_lo = i > 0 and placed[i - 1][0][0] == x and y / placed[i - 1][0][1] < 1.25
+            near_hi = i + 1 < len(placed) and placed[i + 1][0][0] == x and placed[i + 1][0][1] / y < 1.25
+            dy = 6 if near_lo else -6 if near_hi else 0
+        right.annotate(", ".join(names), (x, y), xytext=(8, dy), textcoords="offset points", va="center",
                        fontsize=9, color=INK)
     left.set_ylim(-0.03, 1.03)
     left.set_ylabel("Anteil der Seeds gelöst (Ende)", color=MUTED)

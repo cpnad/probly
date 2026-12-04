@@ -8,10 +8,10 @@ deepsea10 (Budget 30.000)
   Standard gegen Basis: p = 1.000
 
 deepsea15 (Budget 60.000)
-  Standard                 18/20  erste Lösung (Median)     24000  Hälfte gelöst bei     24000
-  Basis: ε → UCB + Prior   16/20  erste Lösung (Median)     22500  Hälfte gelöst bei     21000
+  Standard                 37/40  erste Lösung (Median)     24000  Hälfte gelöst bei     24000
+  Basis: ε → UCB + Prior   33/40  erste Lösung (Median)     24000  Hälfte gelöst bei     24000
   DQN                       1/20  erste Lösung (Median)       inf  Hälfte gelöst bei       inf
-  Standard gegen Basis: p = 0.661
+  Standard gegen Basis: p = 0.311
 
 deepsea20 (Budget 100.000)
   Standard                 17/20  erste Lösung (Median)     42500  Hälfte gelöst bei     40000
@@ -20,8 +20,8 @@ deepsea20 (Budget 100.000)
   Standard gegen Basis: p = 1.000
 
 deepsea25 (Budget 150.000)
-  Standard                 15/20  erste Lösung (Median)     71250  Hälfte gelöst bei     67500
-  Basis: ε → UCB + Prior   12/20  erste Lösung (Median)     78750  Hälfte gelöst bei     75000
+  Standard                 30/40  erste Lösung (Median)     75000  Hälfte gelöst bei     75000
+  Basis: ε → UCB + Prior   24/40  erste Lösung (Median)     82500  Hälfte gelöst bei     82500
   DQN                       0/20  erste Lösung (Median)       inf  Hälfte gelöst bei       inf
-  Standard gegen Basis: p = 0.501
+  Standard gegen Basis: p = 0.232
 

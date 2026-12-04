@@ -13,7 +13,7 @@ deepsea20            Ensemble ε → UCB + Prior      20        0.89 ± 0.30    
 deepsea20            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.84 ± 0.35        0.51       697s
 
 deepsea25            DQN ε-greedy                  20       -0.00 ± 0.00       -0.00       181s
-deepsea25            Ensemble ε → UCB + Prior      20        0.59 ± 0.49        0.33       922s
-deepsea25            Ensemble ε → UCB + Prior + Rainbow-Bausteine    20        0.74 ± 0.43        0.43      1305s
+deepsea25            Ensemble ε → UCB + Prior      40        0.59 ± 0.49        0.33       933s
+deepsea25            Ensemble ε → UCB + Prior + Rainbow-Bausteine    40        0.74 ± 0.43        0.43      1362s
 
 Ende = Return ohne Zufall am Schluss (Mittel ± Std. über Seeds); Ø Kurve = Mittel über alle Messpunkte
