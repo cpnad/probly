@@ -103,6 +103,20 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
+### 04.12., Abend
+
+**Änderungen**
+
+| Zeit | Änderung | Beleg |
+|---|---|---|
+| 18:00 | `ohne_probly.py`: SB3 DQN und PPO mit Zoo-Einstellungen, Zählbonus, unsere Agenten mit Zoo-Einstellungen; `run_nacht_0512.sh` | dieser Commit |
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T54 | Bringt probly etwas gegen die besten Verfahren ohne probly? | Gleiche Zoo-Einstellungen: Standard +0.16 [+0.00, +0.30] gegen DQN (3 von 4 Umgebungen besser, LunarLander schlechter), Basis −0.14. Standard bestes einzelnes Verfahren (0.67, PPO 0.55, SB3 DQN 0.39), aber −0.27 hinter dem Spezialisten je Umgebung; Zählbonus löst Deep Sea 18/20 (Standard 19/20). Unser DQN = SB3 DQN | Zoo-Budget in der Nacht; LunarLander, PPO + probly, Umgebung ohne Zählen | [t54](docs/versuche/2026-12-04_t54.md) |
+
 ### 04.12., Nacht und Vormittag (Nachtlauf 23:05 bis 10:19)
 
 **Änderungen**

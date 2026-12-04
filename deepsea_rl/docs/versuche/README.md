@@ -6,6 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-04 | [Mit probly gegen die besten ohne probly](2026-12-04_t54.md): SB3 DQN und PPO mit Zoo-Einstellungen, Zählbonus, unsere Agenten mit Zoo-Einstellungen (T54) | Gleiche Einstellungen: Standard +0.16 [+0.00, +0.30] gegen DQN ohne probly, Basis −0.14. Bestes einzelnes Verfahren über fünf Umgebungen, aber hinter dem Spezialisten je Umgebung (PPO auf MountainCar und CartPole, Zählbonus auf Deep Sea gleichauf). | `results/ohne_probly/kurz/summary_t54.txt` |
 | 2026-12-04 | [Testreihe mit 60 Seeds](2026-12-04_t53.md): Standard gegen Basis, neue Seeds 40 bis 59 (T53) | Kernzahl mit 60 Seeds: IQM 0.66 gegen 0.55, +0.11 [+0.06, +0.17], schadet nirgends. Auf den neuen Seeds allein kleiner (+0.06, nicht gesichert); MountainCar in jedem Block deutlich vorn. | `results/suite/short/summary_t53_60seeds.txt` |
 | 2026-12-04 | [MountainCar mit doppeltem Budget](2026-12-04_t52.md): Standard und Basis mit 100.000 Schritten, 20 Seeds (T52) | Standard 20/20 oben, Basis 10/20 (p < 0.001); mit 50.000 Schritten 15 gegen 4. Anders als auf Deep Sea holt die Basis nicht auf. | `results/budget_mountaincar/100000/` |
 | 2026-12-04 | [Deep Sea 25×25 mit 40 Seeds](2026-12-04_t51.md): Standard und Basis, langes Budget (T51) | Standard 30/40, Basis 24/40 (p = 0.23); die neuen Seeds wiederholen genau 15 gegen 12. Stabil, aber nicht gesichert. | `results/skalierung/deepsea25/` |

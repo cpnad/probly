@@ -215,6 +215,17 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     Basis 10/20 (mit 50.000: 15 gegen 4). Der Abstand bleibt, anders als auf Deep Sea. Protokoll: `2026-12-04_t52.md`.*
   - [x] T53: Testreihe Seeds 40 bis 59 (Kernzahl mit 60 Seeds). *Erledigt 04.12.: IQM 0.66 gegen 0.55,
     +0.11 [+0.06, +0.17], schadet nirgends; auf Seeds 40 bis 59 allein +0.06 [−0.02, +0.16]. Protokoll: `2026-12-04_t53.md`.*
+- [ ] **T54** Mit probly gegen die besten Verfahren ohne probly: SB3 DQN und PPO mit Zoo-Einstellungen,
+  Zählbonus, unsere Agenten mit Zoo-Einstellungen (`ohne_probly.py`).
+  - [x] Kurzes Budget, 20 Seeds. *Erledigt 04.12.: gleiche Zoo-Einstellungen, Standard gegen DQN +0.16
+    [+0.00, +0.30] (besser auf MountainCar, Acrobot, CartPole, schlechter auf LunarLander), Basis −0.14.
+    Standard ist das beste einzelne Verfahren über fünf Umgebungen (0.67, PPO 0.55), verliert aber gegen
+    den Spezialisten je Umgebung (−0.27); Zählbonus auf Deep Sea gleichauf (18 gegen 19 von 20).
+    Protokoll: `2026-12-04_t54.md`.*
+  - [ ] Zoo-Budget (50.000 bis 120.000 Schritte), Nacht 04./05.12. (`run_nacht_0512.sh`).
+  - [ ] LunarLander: Standard mit Zoo-Einstellungen, aber späterem Wechsel zu UCB.
+  - [ ] probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.
+  - [ ] Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
