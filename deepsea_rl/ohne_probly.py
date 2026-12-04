@@ -9,6 +9,10 @@ Unsicherheitsmodell:
     sb3_dqn       SB3 DQN, Zoo-Einstellungen (Deep Sea 15x15 hat keinen Zoo-Eintrag: unsere DQN-Werte)
     sb3_ppo       SB3 PPO, Zoo-Einstellungen inklusive n_envs, Normierung und linearen Plänen
     sb3_zaehler   wie sb3_dqn, plus Zählbonus β/√N(s) (nur Deep Sea 15x15 und MountainCar)
+    dqn_zoo, basis_zoo, standard_zoo
+                  unsere Agenten mit den Zoo-Einstellungen für DQN (ohne Deep Sea); nur probly verschieden
+    standard_zoo_spaet
+                  wie standard_zoo, aber ε-Phase und Wechsel zu UCB erst nach 30 % des Budgets
     dqn           unser DQN ohne probly (aus der Testreihe)
     basis         ens_switch_prior (mit probly)
     standard      ens_rainbow-Einstellung der Testreihe (mit probly)
@@ -27,11 +31,13 @@ bis 102 abgestimmt (``--beta-wahl``), getrennt von den Seeds der Auswertung.
     python ohne_probly.py --budget kurz --seeds $(seq 0 19)
     python ohne_probly.py --budget zoo --seeds $(seq 0 19)
     python ohne_probly.py --budget kurz --seeds $(seq 0 19) --report-only
+    python ohne_probly.py --budget zoo --seeds $(seq 20 39) --bis 10:45     # ab 10:45 kein neuer Lauf
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -52,9 +58,11 @@ SUITE_OUT = Path("results/suite/short")
 STANDARD = "ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0"  # Ordner der Testreihe
 OURS = {"dqn": "dqn", "basis": "ens_switch_prior", "standard": STANDARD}
 # unsere Agenten mit den Zoo-Einstellungen für DQN (Netz, Lernrate, Batch, Puffer, Target, Trainingstakt, ε)
-OURS_ZOO = {"dqn_zoo": "dqn", "basis_zoo": "ens_switch_prior", "standard_zoo": STANDARD}
+# Name -> (Einstellung, zusätzliche Werte); *_spaet: Wechsel zu UCB erst nach 30 % statt 12 bis 20 %
+OURS_ZOO = {"dqn_zoo": ("dqn", {}), "basis_zoo": ("ens_switch_prior", {}), "standard_zoo": (STANDARD, {}),
+            "standard_zoo_spaet": (STANDARD, {"eps_decay_frac": 0.3, "switch_frac": 0.3})}
 ZOO_ENVS = ("mountaincar", "acrobot", "cartpole", "lunarlander")
-WITH_PROBLY = ("basis", "standard", "basis_zoo", "standard_zoo")
+WITH_PROBLY = ("basis", "standard", "basis_zoo", "standard_zoo", "standard_zoo_spaet")
 SB3 = ("sb3_dqn", "sb3_ppo", "sb3_zaehler")
 COUNT_ENVS = ("deepsea15", "mountaincar")
 BUDGETS = {
@@ -261,8 +269,9 @@ def jobs_for(budget: str, setups: list[str], seeds: list[int]) -> list[tuple]:
                     beta = chosen_beta(env) if setup == "sb3_zaehler" else 0.0
                     jobs.append(("sb3", (env, setup, s, steps, str(path), beta), steps))
                 elif setup in OURS_ZOO:
-                    st = parse_setup(OURS_ZOO[setup])
-                    cfg = make_config(env, steps, "short", **{**dict(st.overrides), **zoo_overrides(env)})
+                    text, extra = OURS_ZOO[setup]
+                    st = parse_setup(text)
+                    cfg = make_config(env, steps, "short", **{**dict(st.overrides), **zoo_overrides(env), **extra})
                     jobs.append(("ours", (env, st.variant, s, cfg, str(path)), steps))
                 else:
                     st = parse_setup(OURS[setup])
@@ -271,19 +280,27 @@ def jobs_for(budget: str, setups: list[str], seeds: list[int]) -> list[tuple]:
     return sorted(jobs, key=lambda j: -j[2])
 
 
-def _dispatch(kind: str, args: tuple) -> str:
+def _dispatch(kind: str, args: tuple, deadline: float | None = None) -> str:
+    if deadline is not None and time.time() > deadline:
+        return ""  # nach --bis: nicht mehr anfangen, derselbe Befehl macht später weiter
     return sb3_run(*args) if kind == "sb3" else _job(args)
 
 
-def run_jobs(jobs: list[tuple], workers: int | None) -> None:
+def run_jobs(jobs: list[tuple], workers: int | None, deadline: float | None = None) -> None:
     print(f"{len(jobs)} Läufe offen", flush=True)
     start = time.perf_counter()
+    skipped = 0
     with ProcessPoolExecutor(workers) as pool:
-        futures = [pool.submit(_dispatch, kind, args) for kind, args, _ in jobs]
+        futures = [pool.submit(_dispatch, kind, args, deadline) for kind, args, _ in jobs]
         for i, f in enumerate(as_completed(futures), 1):
+            if not f.result():
+                skipped += 1
+                continue
             p = Path(f.result())
             print(f"  [{i}/{len(jobs)}] {p.parent.parent.name}/{p.parent.name}/{p.stem}"
                   f"  ({time.perf_counter() - start:.0f}s)", flush=True)
+    if skipped:
+        print(f"{skipped} Läufe wegen --bis nicht begonnen; derselbe Befehl macht weiter.", flush=True)
 
 
 # ---------------------------------------------------------------- β-Wahl
@@ -384,7 +401,8 @@ def report(budget: str, seeds: list[int]) -> str:
             if st in ends_of and "standard" in ends_of:
                 d, dlo, dhi = iqm_diff_interval(ends_of["standard"], ends_of[st])
                 lines.append(f"  standard − {st}: {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}]")
-    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "sb3_dqn") if all(e in data[st] for e in ZOO_ENVS)]
+    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "sb3_dqn")
+           if all(e in data[st] for e in ZOO_ENVS)]
     if "dqn_zoo" in zoo:
         lines += ["", "Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es keine): IQM über "
                   + ", ".join(ZOO_ENVS)]
@@ -393,8 +411,8 @@ def report(budget: str, seeds: list[int]) -> str:
             lo, hi = iqm_interval(z[st])
             mark = "*" if st in WITH_PROBLY else " "
             lines.append(f"  {mark} {st:12} {iqm(np.concatenate(z[st])):5.2f} [{lo:.2f}, {hi:.2f}]")
-        for a, b in (("basis_zoo", "dqn_zoo"), ("standard_zoo", "dqn_zoo"), ("standard_zoo", "sb3_dqn"),
-                     ("dqn_zoo", "sb3_dqn")):
+        for a, b in (("basis_zoo", "dqn_zoo"), ("standard_zoo", "dqn_zoo"), ("standard_zoo_spaet", "dqn_zoo"),
+                     ("standard_zoo_spaet", "standard_zoo"), ("standard_zoo", "sb3_dqn"), ("dqn_zoo", "sb3_dqn")):
             if a in z and b in z:
                 d, dlo, dhi = iqm_diff_interval(z[a], z[b])
                 lines.append(f"  {a} − {b}: {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}]")
@@ -414,13 +432,21 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--beta-wahl", action="store_true", help="β des Zählbonus auf den Seeds 100 bis 102 wählen")
     p.add_argument("--report-only", action="store_true")
+    p.add_argument("--bis", default=None, help="Uhrzeit HH:MM, ab der kein neuer Lauf mehr beginnt")
     args = p.parse_args()
+    deadline = None
+    if args.bis:
+        h, m = map(int, args.bis.split(":"))
+        now = dt.datetime.now()
+        target = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        deadline = (target if target > now else target + dt.timedelta(days=1)).timestamp()
     if args.beta_wahl:
         beta_selection(args.workers)
         return
     if not args.report_only:
-        setups = args.setups or ([*SB3, *OURS_ZOO] if args.budget == "kurz" else ["basis", "standard", *SB3, *OURS_ZOO])
-        run_jobs(jobs_for(args.budget, setups, args.seeds), args.workers)
+        main_zoo = ["dqn_zoo", "basis_zoo", "standard_zoo"]
+        setups = args.setups or ([*SB3, *main_zoo] if args.budget == "kurz" else ["basis", "standard", *SB3, *main_zoo])
+        run_jobs(jobs_for(args.budget, setups, args.seeds), args.workers, deadline)
     text = report(args.budget, args.seeds)
     print("\n" + text)
     (OUT / args.budget).mkdir(parents=True, exist_ok=True)

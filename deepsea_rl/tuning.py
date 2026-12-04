@@ -11,6 +11,7 @@ Skript keinen neuen Block mehr, wenn er voraussichtlich nicht vor dieser Uhrzeit
 
     python tuning.py --versuche 30 --bis 10:30      # rechnen
     python tuning.py --bericht                       # Rangliste je Variante -> results/tuning/summary_t16.txt
+    python tuning.py --bestaetigen                   # Beste je Variante auf den Seeds 0 bis 39 der Testreihe
 """
 
 from __future__ import annotations
@@ -34,6 +35,9 @@ BASES = {
     "basis": "ens_switch_prior",
     "standard": "ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0",
 }
+#: Ordnernamen der ungetunten Einstellungen in der Testreihe (results/suite/short)
+UNTUNED = ["dqn", "ens_switch_prior",
+           "ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0"]
 COMMON = ("lr", "batch_size", "target_update_steps", "eps_decay_frac")  # gelten für alle drei
 ENSEMBLE = ("switch_frac", "beta", "prior_scale")  # nur Ensemble mit UCB und Prior
 
@@ -108,6 +112,19 @@ def report() -> str:
     return "\n".join(lines)
 
 
+def confirm(seeds: list[int]) -> None:
+    """Rechnet den besten Versuch je Variante auf der Testreihe (Seeds der Auswertung) neben den ungetunten."""
+    best = {}
+    for v, rows in scores().items():
+        rows.sort(reverse=True)
+        best[v] = rows[0][1]
+    tuned = [setup(v, t) for v, t in best.items() if t != 0]
+    print("Bestätigung T16, beste Versuche: " + ", ".join(f"{v} {t}" for v, t in best.items()), flush=True)
+    cmd = [sys.executable, "suite.py", "--seeds", *map(str, seeds), "--basis", "ens_switch_prior",
+           "--name", "summary_t16_bestaetigung", "--setups", *UNTUNED, *tuned]
+    subprocess.run(cmd, check=True)
+
+
 def main() -> None:
     global OUT  # noqa: PLW0603
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -115,10 +132,15 @@ def main() -> None:
     p.add_argument("--block", type=int, default=3, help="Versuche, die zusammen gerechnet werden")
     p.add_argument("--bis", default=None, help="Uhrzeit HH:MM, ab der kein neuer Block mehr beginnt")
     p.add_argument("--bericht", action="store_true")
+    p.add_argument("--bestaetigen", action="store_true", help="Beste je Variante auf der Testreihe nachrechnen")
+    p.add_argument("--seeds", nargs="+", type=int, default=list(range(40)), help="für --bestaetigen")
     p.add_argument("--out", type=Path, default=OUT, help="nur zum Testen ändern")
     p.add_argument("--budget", default="short", help="nur zum Testen ändern (smoke)")
     args = p.parse_args()
     OUT = args.out
+    if args.bestaetigen:
+        confirm(args.seeds)
+        return
 
     if not args.bericht:
         deadline = None
