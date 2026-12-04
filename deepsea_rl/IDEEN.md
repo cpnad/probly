@@ -14,10 +14,10 @@ noch nicht eingeplant.
   auf 30 Seeds gelaufen. Betrifft genau den Teil, der als neu gilt. → T4
 - **I4 Mehrere Karten.** Deep Sea lief bisher immer mit `mapping_seed = 42`. → T9
 - **I5 Skalierung.** Deep Sea 20×20 und die Kurve „Schritte bis gelöst“ gegen N, die klassische
-  Abbildung für tiefe Exploration. → T12
+  Abbildung für tiefe Exploration. → T12, erledigt (dazu T48, T49, T51)
 - **I6 Ablationen.** β, Umschaltzeitpunkt, K, Bootstrap-Masken, Stärke des Priors, eigenes Target pro
   Mitglied. → T15
-- **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16
+- **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16, läuft (15 von 30 Versuchen)
 - **I8 Regret und IQM.** Kumulierter Regret wie in bsuite, IQM mit Konfidenzintervallen für Returns. → T18
 - **I39 Testreihe statt nur Deep Sea.** Der DQN-Baustein soll in vielen Umgebungen funktionieren. Jede
   Verbesserung muss den Gesamtwert über mehrere Umgebungen heben und darf keine deutlich verschlechtern.

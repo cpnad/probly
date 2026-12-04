@@ -147,10 +147,10 @@ ol.todo li a.ref:hover { text-decoration: underline; }
       <div class="stat"><b>1/30</b><span>Seeds gelöst mit normalem DQN, ε-greedy</span></div>
       <div class="stat"><b>18/30</b><span>Bootstrapped DQN + Prior, die bekannte Vergleichsbasis</span></div>
     </div>
-    <span class="eyebrow" style="margin-top:18px">Stand 03.12. · Testreihe aus sechs Umgebungen · 40 Seeds</span>
+    <span class="eyebrow" style="margin-top:18px">Stand 04.12. · Testreihe aus sechs Umgebungen · 60 Seeds</span>
     <div class="headline">
-      <div class="stat win"><b>+0.14</b><span>Gesamtwert des neuen Standards über der Basis, 95-%-Intervall [+0.08, +0.21]</span></div>
-      <div class="stat"><b>38/40</b><span>Seeds lösen Deep Sea 15×15 mit dem Standard, 30/40 mit der Basis</span></div>
+      <div class="stat win"><b>+0.11</b><span>Gesamtwert des neuen Standards über der Basis, 95-%-Intervall [+0.06, +0.17]</span></div>
+      <div class="stat"><b>49/60</b><span>Seeds kommen auf MountainCar mit dem Standard nach oben, 17/60 mit der Basis</span></div>
       <div class="stat"><b>0</b><span>Umgebungen, in denen der Standard schadet</span></div>
     </div>
   </section>
@@ -565,28 +565,43 @@ ol.todo li a.ref:hover { text-decoration: underline; }
   </section>
 
   <section id="standard">
-    <span class="eyebrow">Stand 03.12. · <code>ens_rainbow</code></span>
+    <span class="eyebrow">Stand 04.12. · <code>ens_rainbow</code></span>
     <h2>Der neue Standard</h2>
     <p>ε → UCB + Prior mit Dueling, Prioritized Replay nach TD-Fehler, Thompson + UCB nach der ε-Phase und εz-greedy. Als Variante <code>ens_rainbow</code> in <code>agents.py</code>.</p>
     <figure>
-      <div class="frame"><img src="img/testreihe.png" alt="Normierter Return je Umgebung, Basis gegen Standard über 40 Seeds: Deep Sea 0.74 gegen 0.94, MountainCar 0.06 gegen 0.48, Acrobot 0.92 gegen 0.99, CartPole, LunarLander und Glukose gleichauf"></div>
-      <figcaption>Normierter Return am Ende je Umgebung, Mittel über 40 Seeds mit 95-%-Intervall aus dem Bootstrap.</figcaption>
+      <div class="frame"><img src="img/testreihe.png" alt="Normierter Return je Umgebung, Basis gegen Standard über 60 Seeds: Deep Sea 0.78 gegen 0.91, MountainCar 0.11 gegen 0.45, Acrobot 0.90 gegen 1.00, CartPole, LunarLander und Glukose gleichauf"></div>
+      <figcaption>Normierter Return am Ende je Umgebung, Mittel über 60 Seeds mit 95-%-Intervall aus dem Bootstrap.</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>40 Seeds</th><th>Gesamtwert (IQM)</th><th>Deep Sea 15×15</th><th>MountainCar (oben)</th><th>Acrobot</th><th>CartPole</th><th>LunarLander</th><th>Glukose</th></tr></thead>
+        <thead><tr><th>60 Seeds</th><th>Gesamtwert (IQM)</th><th>Deep Sea 15×15</th><th>MountainCar (oben)</th><th>Acrobot</th><th>CartPole</th><th>LunarLander</th><th>Glukose</th></tr></thead>
         <tbody>
-          <tr><td>Basis: ε → UCB + Prior</td><td>0.53 [0.47, 0.58]</td><td>30/40</td><td>−194 (8)</td><td>−131</td><td>207</td><td>−9</td><td>445</td></tr>
-          <tr class="best"><td>Standard</td><td><b>0.67</b> [0.64, 0.70]</td><td><b>38/40</b></td><td><b>−156 (34)</b></td><td><b>−104</b></td><td>208</td><td>−9</td><td>447</td></tr>
+          <tr><td>Basis: ε → UCB + Prior</td><td>0.55 [0.50, 0.59]</td><td>47/60</td><td>−190 (17)</td><td>−140</td><td>203</td><td>−8</td><td>447</td></tr>
+          <tr class="best"><td>Standard</td><td><b>0.66</b> [0.63, 0.69]</td><td><b>55/60</b></td><td><b>−160 (49)</b></td><td><b>−100</b></td><td>212</td><td>−15</td><td>449</td></tr>
         </tbody>
       </table>
     </div>
     <ul>
-      <li><b>Gesichert besser:</b> IQM-Differenz +0.14 [+0.08, +0.21], schadet in keiner der sechs Umgebungen. Gesichert ist der Gewinn auf Deep Sea (p = 0.013) und MountainCar (p &lt; 0.001).</li>
-      <li><b>Kein Glückstreffer der Auswahl:</b> Die Bausteine wurden auf den Seeds 0 bis 9 ausgesucht. Auf den Seeds 20 bis 39, die dabei nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).</li>
+      <li><b>Gesichert besser:</b> IQM-Differenz +0.11 [+0.06, +0.17] über 60 Seeds (mit 40 Seeds waren es +0.14), schadet in keiner der sechs Umgebungen. Gesichert ist der Gewinn auf Deep Sea (Mann-Whitney p = 0.02) und MountainCar (p &lt; 0.001).</li>
+      <li><b>Kein Glückstreffer der Auswahl:</b> Die Bausteine wurden auf den Seeds 0 bis 9 ausgesucht. Auf den Seeds 20 bis 39, die dabei nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42); auf den Seeds 40 bis 59 kleiner (+0.06 [−0.02, +0.16], T53), dort lösen beide Deep Sea gleich oft.</li>
+      <li><b>Woher der Gewinn kommt:</b> Auf Deep Sea trägt Dueling (ohne Dueling löst der Standard 15×15 nur wie die Basis, T47). Auf Deep Sea hilft der Standard vor allem bei knappem Budget, mit mehr Schritten holt die Basis fast auf (T46, T50). Auf MountainCar bleibt der Vorsprung auch mit doppeltem Budget: 20/20 gegen 10/20 oben (T52).</li>
       <li><b>probly trägt den Gewinn:</b> Dieselben Bausteine auf einem DQN ohne probly-Ensemble kommen nur auf IQM 0.31 (mit probly 0.60) und lösen Deep Sea 15×15 in keinem Seed (T34, 10 Seeds).</li>
       <li><b>Wo es nichts bringt:</b> CartPole, LunarLander und Glukose liegen gleichauf. Dort gibt es wenig zu entdecken, gezielte Exploration kann also auch wenig gewinnen. Wichtig ist, dass sie dort nicht schadet.</li>
     </ul>
+  </section>
+
+  <section id="skalierung">
+    <span class="eyebrow">Stand 04.12. · T12, T48, T49, T51</span>
+    <h2>Größere Gitter: probly skaliert, DQN nicht</h2>
+    <p>Deep Sea von 10×10 bis 25×25, mit langem Budget (30.000 bis 150.000 Schritte). DQN löst ab 20×20 keinen Seed mehr, auch nicht mit fünffachem Budget (500.000 Schritte, 0/20). Standard und Basis lösen auch 25×25 in 60 bis 75 % der Seeds.</p>
+    <figure>
+      <div class="frame"><img src="img/skalierung.png" alt="Anteil gelöster Seeds gegen die Größe N: Standard und Basis bleiben zwischen 60 und 100 Prozent, DQN fällt von 45 Prozent auf 0"></div>
+      <figcaption>Links: Anteil der Seeds, die am Ende gelöst sind, mit 95-%-Intervall (20 Seeds, auf 15×15 und 25×25 40). Rechts: Schritte, bis die Hälfte der Seeds das Ziel gefunden hat; die ε-Phase ist hier 30 % des Budgets.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/skalierung_fest.png" alt="Mit fester ε-Phase von 5.000 Schritten: Schritte bis zur Lösung wachsen von 6.000 auf 67.500, bei Standard und Basis gleich"></div>
+      <figcaption>Mit fester ε-Phase (Wechsel zu UCB nach 5.000 Schritten), 30 Seeds: Die Schritte bis zur Lösung wachsen etwa mit N², bei Standard und Basis gleich. Der Standard löst mehr Seeds (107/120 gegen 98/120, nicht gesichert).</figcaption>
+    </figure>
   </section>
 
   <section id="sb3">

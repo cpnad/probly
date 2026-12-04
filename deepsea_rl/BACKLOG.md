@@ -27,15 +27,20 @@ Diese Datei verbindet sie in einer Zeitleiste.
   T42, T53; Gesamtwert ohne Glukose seit T44). Gesichert besser auf MountainCar (49/60 gegen 17/60 oben),
   auf Deep Sea 55/60 gegen 47/60 gelöst (p = 0.07). Mit 40 Seeds waren es +0.14 [+0.08, +0.21].
 - **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
-  nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42).
+  nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42). Auf den Seeds 40 bis 59
+  ist er kleiner (+0.06 [−0.02, +0.16], T53), dort lösen beide Deep Sea gleich oft.
 - **probly trägt den Gewinn:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf IQM 0.31
   und lösen Deep Sea nicht (T34).
-- **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35), Prioritized Replay für MountainCar
-  (ohne: 10/20 statt 17/20 oben, T43), εz-greedy für den Gesamtgewinn (T31). Überflüssig ist nur σ in
+- **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35; ohne Dueling löst der Standard 15×15
+  nur wie die Basis, T47), Prioritized Replay für MountainCar (ohne: 10/20 statt 17/20 oben, T43),
+  εz-greedy für den Gesamtgewinn (T31). εz-greedy verzögert auf Deep Sea 10×10 das Finden (T47). Überflüssig ist nur σ in
   der Priorität; mit σ kostet LunarLander gesichert etwas (T41, T42).
-- **probly skaliert, DQN nicht:** Auf Deep Sea 20×20 und 25×25 löst DQN 0/40, Standard 32/40, Basis
-  30/40 (T12). Der Standard hilft vor allem bei knappem Budget: Auf 15×15 löst er schon mit 15.000
-  Schritten 17/20, die Basis erst mit 45.000 (T46). Mit reichlich Budget holt die Basis fast auf.
+- **probly skaliert, DQN nicht:** Auf Deep Sea 20×20 und 25×25 löst DQN 0/40, auch mit fünffachem
+  Budget (T12, T48). Standard und Basis lösen 25×25 in 30/40 und 24/40 (T51, nicht gesichert). Mit
+  fester ε-Phase wachsen die Schritte bis zur Lösung etwa mit N², bei beiden gleich (T49).
+- **Budget:** Auf Deep Sea hilft der Standard vor allem bei knappem Budget: Auf 15×15 löst er schon mit
+  15.000 Schritten 34/40, die Basis braucht etwa 45.000 für 35/40 (T46, T50). Auf MountainCar bleibt der
+  Vorsprung auch mit doppeltem Budget: 20/20 gegen 10/20 oben (T52).
 - **Aktionswahl schlägt Bonus:** Im selben DQN löst UCB Deep Sea 10×10 in 30/30 und 15×15 in 21/30,
   der Weltmodell-Bonus auf die Belohnung nur 11/30 und 5/30 (T7). Der Bonus ist der Weg für PPO und
   SAC, nicht für DQN.
@@ -63,7 +68,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.14 gesichert über 40 Seeds, auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). **Entwurf steht** ([6 Folien](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)); Fragen an die Teilprojekte noch stellen. | T1, T5 |
+| 1 | Folie mit dem Endziel und den Belegen | Die Botschaft steht: probly trägt den Gewinn (T34), +0.11 gesichert über 60 Seeds (T53), auch auf frischen Seeds (T42), probly wirkt auch in PPO und SAC (T33), bei DQN gehört die Unsicherheit in die Aktionswahl (T7). Grundlage: Ergebnisseite (T45). **Entwurf steht** ([6 Folien](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3)); Fragen an die Teilprojekte noch stellen. | T1, T5 |
 | 2 | Mit dem Team `simglucose` abstimmen | `WorldModelBonus` deckt jetzt Bonus und Fallback ihres Wrappers ab (T7). Zu klären: Ihr Regler liefert eine Insulinrate, der Fallback erwartet eine Aktion; behalten sie die Gauß-Ausgabe mit aleatorisch und epistemisch getrennt? | T7, I37 |
 | 3 | Deciders als PR an probly vorbereiten | Der Prototyp hat jetzt auch IDS und Thompson + UCB; Thompson + UCB ist Teil des Standards. **Branch `decider-action` fertig, nicht gepusht** ([Issue und PR](docs/probly_beitrag/pr_decider_action.md)); Ziel-Repo klären. | T8, I31 |
 | 4 | Ablage von `probly_rl` klären | Voraussetzung, damit andere Teilprojekte den neuen Standard nutzen können. **Vorschlag steht** ([Ablage](docs/ablage_probly_rl.md)): eigenes Paket oben im Fork; Team entscheidet. Vorbereitet: `AgentConfig.standard()`, eigene Tests. | T2 |
@@ -72,8 +77,8 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 5 | Gleiches Tuning für alle Varianten (**läuft ab der Nacht 03./04.12.**, `tuning.py`, mehrere Nächte) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. | T16, I7 |
-| 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12)**; offen: ε-Phase in festen Schritten für eine saubere Kurve, mehr Seeds auf 25×25 | Dueling hat auf 15×15 den größten Einzeleffekt (T35); ob der mit N wächst, zeigt erst die Kurve. | T12, I5 |
+| 5 | Gleiches Tuning für alle Varianten (**läuft, 15 von 30 Versuchen**; weiter mit `caffeinate -i python tuning.py --versuche 30 --bis 10:30`) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. Zwischenstand: Die getunte Basis erreicht etwa den ungetunten Standard (0.62 gegen 0.63, 3 Seeds); danach die Besten auf 40 Seeds bestätigen. | T16, I7 |
+| 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12, T48, T49, T51)** | Kurve mit fester ε-Phase steht (`docs/seite/img/skalierung_fest.png`), DQN auch mit 500.000 Schritten bei 0. | T12, I5 |
 | 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
 | 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
 | 9 | Weltmodell-Bonus für MountainCar | PPO scheitert dort auch mit β = 1 (T33). | I48 |
@@ -98,6 +103,29 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
+### 04.12., Nacht und Vormittag (Nachtlauf 23:05 bis 10:19)
+
+**Änderungen**
+
+| Zeit | Änderung | Beleg |
+|---|---|---|
+| 00:30 | `plot_skalierung.py` mit `--name` und `--wechsel` für die feste ε-Phase | `d4a3a90` |
+| 06:10 | Abbildungen der Skalierung: Achse in Schritten, Beschriftungen überlappen nicht mehr | `02296eb` |
+| 10:30 | UEBERSICHT, README, IDEEN, dieses Backlog und die Ergebnisseite auf Stand 04.12. | dieser Commit |
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T16 | Gleiches Tuning für DQN, Basis, Standard (Zwischenstand) | 15 von 30 Versuchen: DQN bester 0.35 (Voreinstellung 0.27), Basis 0.62 (0.41), Standard 0.73 (0.63); 3 Seeds je Versuch, verrauscht | weiter in den nächsten Nächten, dann auf 40 Seeds bestätigen | `results/tuning/summary_t16.txt` |
+| T53 | Hält die Kernzahl mit 60 Seeds? | **+0.11 [+0.06, +0.17]**, schadet nirgends; auf Seeds 40 bis 59 allein +0.06 [−0.02, +0.16]. MountainCar in jedem Block vorn (49/60 gegen 17/60) | Kernzahl ab jetzt mit 60 Seeds | [t53](docs/versuche/2026-12-04_t53.md) |
+| T52 | Holt die Basis auf MountainCar mit doppeltem Budget auf? | Nein: Standard 20/20 oben, Basis 10/20 (mit 50.000 Schritten 15 gegen 4) | Vorsprung auf MountainCar ist nicht nur Tempo | [t52](docs/versuche/2026-12-04_t52.md) |
+| T51 | 25×25 mit 40 Seeds | Standard 30/40, Basis 24/40 (p = 0.23); beide Hälften 15 gegen 12 | stabil, nicht gesichert; nicht weiter verfolgen | [t51](docs/versuche/2026-12-04_t51.md) |
+| T50 | Budget-Kurve 15×15 mit 40 Seeds | Standard 34, 38, 37, 37; Basis 28, 30, 35, 33 von 40 (15.000 bis 60.000 Schritte) | bestätigt T46 | [t50](docs/versuche/2026-12-04_t50.md) |
+| T49 | Skalierung mit fester ε-Phase (5.000 Schritte), 30 Seeds | Hälfte gelöst nach 6.000, 15.000, 25.000, 67.500 Schritten (etwa N²), beide gleich schnell; Standard 107/120, Basis 98/120 (p = 0.14) | Abbildung `skalierung_fest.png` für „wie schnell?“ | [t49](docs/versuche/2026-12-04_t49.md) |
+| T48 | DQN auf 20×20 mit 500.000 Schritten | 0/20, keine Bewertung erreicht je das Ziel | Abstand liegt nicht am Budget | [t48](docs/versuche/2026-12-04_t48.md) |
+| T47 | Welcher Baustein trägt den Standard auf Deep Sea? | 15×15: ohne Dueling 15/20 (wie die Basis) statt 19/20; 10×10: ohne εz-greedy erste Lösung nach 4.500 statt 9.000 Schritten | Dueling trägt Deep Sea; εz-greedy kostet auf kleinen Gittern Zeit | [t47](docs/versuche/2026-12-04_t47.md) |
+
 ### 03.12., Abend (16:00 bis 23:00)
 
 **Änderungen**
@@ -110,8 +138,8 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 | 19:30 | `AgentConfig.standard()` und `STANDARD_SETTINGS` in `probly_rl`; `ens_rainbow` nutzt sie (bitgleich, CartPole und Deep Sea geprüft); `tests/test_probly_rl_standalone.py`: `probly_rl` ohne den Rest von `deepsea_rl` (T2) | `d7368b8` |
 | 19:40 | `deepsea25` in `envs.py`, `run_t12.sh` gestartet: Skalierung Deep Sea 10 bis 25 (T12) | `d7368b8` |
 | 20:00 | `plot_skalierung.py`: Bericht und Abbildung für T12 | `cffc647` |
-| 23:05 | `tuning.py` (T16, fortsetzbare Zufallssuche) und Nachtlauf `run_nacht_0412.sh` (T47 bis T53, danach T16) gestartet | dieser Commit |
-| 22:25 | `run_budget15.sh`: Budget-Kurve auf 15×15 (T46); T7-Protokoll korrigiert (Testreihe nutzt auf 15×15 30.000 Schritte, nicht 15.000) | dieser Commit |
+| 23:05 | `tuning.py` (T16, fortsetzbare Zufallssuche) und Nachtlauf `run_nacht_0412.sh` (T47 bis T53, danach T16) gestartet | `c3a78c7` |
+| 22:25 | `run_budget15.sh`: Budget-Kurve auf 15×15 (T46); T7-Protokoll korrigiert (Testreihe nutzt auf 15×15 30.000 Schritte, nicht 15.000) | `6b7a7c5` |
 
 **Tests und Ergebnisse**
 

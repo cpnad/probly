@@ -27,6 +27,11 @@ Deep Sea, 30 Seeds, gelöst = Ziel ohne Zufall erreicht:
 Der Vorsprung bleibt auch bei gleicher Rechenzeit. Auf 15×15 ist der Abstand zu Bootstrapped DQN +
 Prior mit 30 Seeds nicht signifikant (dafür bräuchte es etwa 200 Seeds pro Variante).
 
+Größere Gitter mit langem Budget (T12, T48, T51): DQN löst 20×20 und 25×25 in keinem Seed, auch nicht
+mit 500.000 Schritten. Der Standard löst 17/20 und 30/40, die Basis 18/20 und 24/40. Auf der Testreihe
+aus sechs Umgebungen ist der Standard über 60 Seeds gesichert besser als die Basis (+0.11 [+0.06, +0.17],
+T53).
+
 ## Wie es weitergeht
 
 - [`UEBERSICHT.md`](UEBERSICHT.md): **zuerst lesen.** Vorschlag für das Endziel (ein Baukasten mit drei
@@ -111,7 +116,7 @@ action = agent.act(obs)             # gierig, ohne Erkundung
 ```
 
 Der empfohlene Standard der Testreihe (Dueling, Prioritized Replay nur nach TD-Fehler,
-Thompson + UCB, εz-greedy; +0.14 gegen die Voreinstellung, T42/T44) ist eine Zeile. Er rechnet
+Thompson + UCB, εz-greedy; +0.11 [+0.06, +0.17] gegen die Voreinstellung über 60 Seeds, T53) ist eine Zeile. Er rechnet
 bitgleich wie die Variante `ens_rainbow`:
 
 ```python

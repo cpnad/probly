@@ -43,13 +43,15 @@ env = WorldModelBonus(env, beta=0.05, fallback=regler)   # Baustein 2 (Bonus) un
 agent = PPO("MlpPolicy", env).learn(500_000)              # Algorithmus bleibt unverändert
 ```
 
-**Wo der Branch `deepsea` steht (03.12.):** Baustein 1 ist als Blueprint `probly_rl` fertig, Baustein 0
+**Wo der Branch `deepsea` steht (04.12.):** Baustein 1 ist als Blueprint `probly_rl` fertig, Baustein 0
 hat drei Adapter. Deep Sea liefert die Belege, dass gezielte Exploration wirkt (30/30 gegen 6/30 auf
 10×10). Seit 02.12. wird jede Änderung auf einer Testreihe aus sechs Umgebungen gemessen (`suite.py`).
 Dort ist der neue Standard `ens_rainbow` (ε → UCB + Prior mit Dueling, Prioritized Replay,
-Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.61 gegen 0.46,
-Differenz +0.15 [+0.09, +0.21] über 40 Seeds, und er schadet in keiner Umgebung (T36, T42). Der Gewinn
-hält auch auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine nicht beteiligt waren. **Den Gewinn
+Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.66 gegen 0.55,
+Differenz +0.11 [+0.06, +0.17] über 60 Seeds, und er schadet in keiner Umgebung (T36, T42, T53). Auch
+auf den Seeds 20 bis 59, die bei der Auswahl der Bausteine nicht beteiligt waren, liegt er vorn.
+**probly skaliert, DQN nicht:** Ab Deep Sea 20×20 löst DQN keinen Seed mehr, auch nicht mit fünffachem
+Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Den Gewinn
 trägt die probly-Unsicherheit:** Dieselben Bausteine auf einem DQN ohne probly kommen nur auf
 IQM 0.31 und lösen Deep Sea nicht (T34). Für die Bausteine 2 und 3 gibt es erste Fassungen für
 stable-baselines3 (`probly_rl/sb3.py`, T33). Die Bausteine 2 und 3 aus dem Branch `simglucose`
@@ -109,7 +111,7 @@ die Einstellungen kaum (T36, T39).
 ## Ideen nach Bausteinen
 
 Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant** (hat ein Todo) oder
-**offen** (noch kein Todo). Stand 03.12.; Ergebnisse ausführlich in [`BACKLOG.md`](BACKLOG.md) und
+**offen** (noch kein Todo). Stand 04.12.; Ergebnisse ausführlich in [`BACKLOG.md`](BACKLOG.md) und
 [`docs/versuche/`](docs/versuche/README.md).
 
 ### Baustein 0: probly macht das Netz unsicher
@@ -129,7 +131,7 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 
 | Idee | Status | Todo |
 |---|---|---|
-| I50 Neuer Standard `ens_rainbow` (D + P + T + εz) | **erledigt: +0.15 [+0.09, +0.21] gegen die Basis über 40 Seeds, schadet nirgends; ohne σ in der Priorität, Prioritized Replay bleibt nötig** | T31, T36, T42, T43 |
+| I50 Neuer Standard `ens_rainbow` (D + P + T + εz) | **erledigt: +0.11 [+0.06, +0.17] gegen die Basis über 60 Seeds, schadet nirgends; ohne σ in der Priorität, Prioritized Replay bleibt nötig; auf Deep Sea trägt Dueling, auf MountainCar bleibt der Vorsprung auch mit doppeltem Budget** | T31, T36, T42, T43, T47, T52, T53 |
 | I3 Braucht es den Wechsel ε → UCB mit Prior noch? | erledigt: der Prior trägt den Großteil, die ε-Phase hilft UCB beim Start (10×10: 30/30 gegen 26/30) | T4 |
 | I13 Unsicherheit ins Target, damit der Agent in die Zukunft schaut | erledigt, negativ: großer Bonus schadet, kleiner ist neutral | T22 |
 | I14 n-Schritt-Returns | erledigt, negativ: kein klarer Gewinn | T23 |
@@ -171,8 +173,8 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 | I8 Regret und IQM | teilweise: IQM und IQM-Differenz mit Bootstrap-Intervall in `suite.py`; Regret offen | T18 |
 | I2 Größeres Budget auf 15×15 | geplant | T10 |
 | I4 Mehrere Karten | geplant | T9 |
-| I5 Skalierung bis 20×20 | geplant | T12 |
-| I7 Gleiches Tuning für alle | geplant | T16 |
+| I5 Skalierung bis 20×20 | **erledigt: probly skaliert bis 25×25, DQN ab 20×20 bei 0 (auch mit 500.000 Schritten); mit fester ε-Phase wachsen die Schritte bis zur Lösung etwa mit N²** | T12, T48, T49, T51 |
+| I7 Gleiches Tuning für alle | teilweise: läuft über mehrere Nächte, 15 von 30 Versuchen; Zwischenstand: getunte Basis etwa so gut wie der Standard ungetunt (3 Seeds, verrauscht) | T16 |
 | I9 σ mit dem echten Fehler vergleichen | geplant | T11 |
 | I10 Andere Kodierung der Eingabe | offen | – |
 | I11 Bandit-Test vorab | offen | – |
