@@ -257,7 +257,7 @@ Status: **erledigt** (gemessen, Ergebnis steht fest), **teilweise**, **geplant**
 | I2 Größeres Budget auf 15×15 | geplant | T10 |
 | I4 Mehrere Karten | geplant | T9 |
 | I5 Skalierung bis 20×20 | **erledigt: probly skaliert bis 25×25, DQN ab 20×20 bei 0 (auch mit 500.000 Schritten); mit fester ε-Phase wachsen die Schritte bis zur Lösung etwa mit N²** | T12, T48, T49, T51 |
-| I7 Gleiches Tuning für alle | teilweise: läuft über mehrere Nächte, 15 von 30 Versuchen; Zwischenstand: getunte Basis etwa so gut wie der Standard ungetunt (3 Seeds, verrauscht) | T16 |
+| I7 Gleiches Tuning für alle | teilweise: 30 von 30 Versuchen fertig (3 Seeds je Versuch, verrauscht); Bestätigung der Besten auf 40 Seeds läuft | T16 |
 | I9 σ mit dem echten Fehler vergleichen | geplant | T11 |
 | I10 Andere Kodierung der Eingabe | offen | – |
 | I11 Bandit-Test vorab | offen | – |

@@ -252,6 +252,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   DQN bester 0.35 (Voreinstellung 0.27), Basis bester 0.62 (Voreinstellung 0.41; Versuch 10: β = 4, Prior 1,
   Batch 32), Standard bester 0.73 (Voreinstellung 0.63). Die getunte Basis erreicht etwa den Standard mit
   Voreinstellungen. Nur 3 Seeds je Versuch, also stark verrauscht; erst die Bestätigung auf 40 Seeds zählt.*
+  *Alle 30 Versuche fertig 04.12., 22:35: DQN bester 0.38 (Versuch 21), Basis 0.63 (Versuch 15), Standard 0.76
+  (Versuch 23). Wie verrauscht das ist, zeigt Versuch 15 der Basis: fast die Voreinstellungen (Lernrate 6e-4 statt
+  5e-4, sonst gleich), aber 0.63 statt 0.41. Bestätigung der drei Besten auf den Seeds 0 bis 39 läuft
+  (`python tuning.py --bestaetigen`, Nacht 04./05.12.).*
 - [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
 - [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33

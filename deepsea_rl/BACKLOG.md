@@ -80,7 +80,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 5 | Gleiches Tuning für alle Varianten (**läuft, 15 von 30 Versuchen**; weiter mit `caffeinate -i python tuning.py --versuche 30 --bis 10:30`) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. Zwischenstand: Die getunte Basis erreicht etwa den ungetunten Standard (0.62 gegen 0.63, 3 Seeds); danach die Besten auf 40 Seeds bestätigen. | T16, I7 |
+| 5 | Gleiches Tuning für alle Varianten (**30 von 30 Versuchen fertig, Bestätigung auf 40 Seeds läuft**: `python tuning.py --bestaetigen`) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. Zwischenstand: Die getunte Basis erreicht etwa den ungetunten Standard (0.62 gegen 0.63, 3 Seeds); danach die Besten auf 40 Seeds bestätigen. | T16, I7 |
 | 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12, T48, T49, T51)** | Kurve mit fester ε-Phase steht (`docs/seite/img/skalierung_fest.png`), DQN auch mit 500.000 Schritten bei 0. | T12, I5 |
 | 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
 | 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
@@ -135,7 +135,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Test | Frage | Ergebnis | Folge | Protokoll |
 |---|---|---|---|---|
-| T16 | Gleiches Tuning für DQN, Basis, Standard (Zwischenstand) | 15 von 30 Versuchen: DQN bester 0.35 (Voreinstellung 0.27), Basis 0.62 (0.41), Standard 0.73 (0.63); 3 Seeds je Versuch, verrauscht | weiter in den nächsten Nächten, dann auf 40 Seeds bestätigen | `results/tuning/summary_t16.txt` |
+| T16 | Gleiches Tuning für DQN, Basis, Standard (Zwischenstand) | 15 von 30 Versuchen: DQN bester 0.35 (Voreinstellung 0.27), Basis 0.62 (0.41), Standard 0.73 (0.63); 3 Seeds je Versuch, verrauscht | weiter in den nächsten Nächten, dann auf 40 Seeds bestätigen (alle 30 fertig 04.12., 22:35: DQN 0.38, Basis 0.63, Standard 0.76; Bestätigung läuft) | `results/tuning/summary_t16.txt` |
 | T53 | Hält die Kernzahl mit 60 Seeds? | **+0.11 [+0.06, +0.17]**, schadet nirgends; auf Seeds 40 bis 59 allein +0.06 [−0.02, +0.16]. MountainCar in jedem Block vorn (49/60 gegen 17/60) | Kernzahl ab jetzt mit 60 Seeds | [t53](docs/versuche/2026-12-04_t53.md) |
 | T52 | Holt die Basis auf MountainCar mit doppeltem Budget auf? | Nein: Standard 20/20 oben, Basis 10/20 (mit 50.000 Schritten 15 gegen 4) | Vorsprung auf MountainCar ist nicht nur Tempo | [t52](docs/versuche/2026-12-04_t52.md) |
 | T51 | 25×25 mit 40 Seeds | Standard 30/40, Basis 24/40 (p = 0.23); beide Hälften 15 gegen 12 | stabil, nicht gesichert; nicht weiter verfolgen | [t51](docs/versuche/2026-12-04_t51.md) |
