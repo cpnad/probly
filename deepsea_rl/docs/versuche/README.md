@@ -6,6 +6,7 @@ wie man es nachrechnet. Neueste oben. Frühere Versuche stehen ausführlich auf 
 
 | Datum | Versuch | Ergebnis in einem Satz | Rohdaten |
 |---|---|---|---|
+| 2026-12-04 | [MountainCar mit doppeltem Budget](2026-12-04_t52.md): Standard und Basis mit 100.000 Schritten, 20 Seeds (T52) | Standard 20/20 oben, Basis 10/20 (p < 0.001); mit 50.000 Schritten 15 gegen 4. Anders als auf Deep Sea holt die Basis nicht auf. | `results/budget_mountaincar/100000/` |
 | 2026-12-04 | [Deep Sea 25×25 mit 40 Seeds](2026-12-04_t51.md): Standard und Basis, langes Budget (T51) | Standard 30/40, Basis 24/40 (p = 0.23); die neuen Seeds wiederholen genau 15 gegen 12. Stabil, aber nicht gesichert. | `results/skalierung/deepsea25/` |
 | 2026-12-04 | [Budget-Kurve mit 40 Seeds](2026-12-04_t50.md): Deep Sea 15×15, 15.000 bis 60.000 Schritte (T50) | Bestätigt T46: Standard 34, 38, 37, 37 von 40, Basis 28, 30, 35, 33; gesichert nur bei 30.000 (p = 0.025). Die neuen Seeds 20 bis 39 ergeben fast dieselben Zahlen. | `results/budget15/` |
 | 2026-12-04 | [Skalierung mit fester ε-Phase](2026-12-04_t49.md): Standard und Basis, Deep Sea 10 bis 25, Wechsel zu UCB nach 5.000 Schritten, 30 Seeds (T49) | Hälfte gelöst nach 6.000, 15.000, 25.000, 67.500 Schritten, etwa N²; Standard und Basis gleich schnell, Standard löst mehr (107/120 gegen 98/120, p = 0.14). Kurze ε-Phase schadet nicht. | `results/skalierung_fest/summary_t49.txt` |
