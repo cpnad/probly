@@ -1,73 +1,197 @@
-# robotic_arm_rl
+# Robotic Arm — Ball Catching
 
-A MuJoCo robotic arm learns to catch falling balls with DQN. This project compares random scenario selection with epistemic uncertainty-guided scenario selection under matched candidate and probing budgets.
+An experimental study of uncertainty-guided scenario selection in reinforcement learning using MuJoCo, DQN ensembles and probly.
 
-## Quick start
+The central question is whether an agent learns more effectively by training on scenarios where its predictions are most uncertain.
 
-Install [uv](https://docs.astral.sh/uv/) and Python 3.13, then from the project directory:
+## Getting started
+
+The project includes six trained models. No training is required to run the simulation.
+
+Install [uv](https://docs.astral.sh/uv/) and Python 3.13, then run:
 
 ```sh
 uv sync
 ./viewer.sh
 ```
 
-The first command installs the pinned probly fork and other dependencies into `.venv`. The viewer uses the six included 750,000-step checkpoints. On macOS `viewer.sh` uses MuJoCo's `mjpython`; on Linux it uses Python and requires a working graphical display and OpenGL. Headless evaluation does not require the viewer.
+### Viewer controls
 
-## Viewer controls
+| Key | Action |
+|---|---|
+| `1` | Random scenario selection |
+| `2` | Uncertainty-guided scenario selection |
+| `N` | Generate a new scenario |
+| `C` | Switch physics conditions |
+| Mouse | Camera controls |
 
-Press **1** for random scenario selection, **2** for uncertainty-guided scenario selection, **N** for a new scenario, and **C** to cycle nominal, familiar and unseen physics. Switching methods replays the same scenario. MuJoCo's mouse camera controls also work. Run `./viewer.sh --seed 123` to choose a starting seed.
+Switching between policies replays the same scenario for direct comparison.
 
-## Research question and experiment
+## Experiment
 
-Does selecting training scenarios with higher ensemble epistemic uncertainty improve held-out catches compared with random selection, when scenario availability and probing are matched? Both methods train three DQNs from paired initial weights. At each selection they generate the same eight candidate specifications by member, stage and round, and probe each for up to 16 greedy ensemble decisions. The random method selects uniformly; the guided method selects the highest mean epistemic score. Ensembles are frozen during each stage and refreshed from their own method's checkpoint between stages. Each DQN receives 750,000 training transitions. Trailing rounds need not match when episode lengths differ. Simulator probing transitions are counted separately from learning transitions.
+Two DQN ensembles are trained under matched candidate and probing conditions. The learning algorithm remains identical; only the selection of training scenarios differs.
 
-## Environment and architecture
+| Configuration | Random | Uncertainty-guided |
+|---|---:|---:|
+| Candidates per round | 8 | 8 |
+| Probe horizon | 16 | 16 |
+| Ensemble members | 3 | 3 |
+| Training steps per member | 750,000 | 750,000 |
+| Selection criterion | Uniform random | Maximum epistemic uncertainty |
 
-The MuJoCo arm moves its cup around the full circle to intercept a free-flying ball. Its observation has 30 values; the seven discrete actions rotate clockwise or counterclockwise, extend, retract, raise, lower, or stay.
+Both ensembles are initialized from scratch with matching weights across corresponding members. The frozen ensembles used for probing are refreshed every 50,000 training transitions per member.
 
-## Project structure
+```mermaid
+flowchart TD
+    A[Eight shared candidates] --> B[Ensemble probing]
+    B --> C[Random selection]
+    B --> D[Epistemic uncertainty]
+    D --> E[Highest uncertainty]
+    C --> F[DQN training]
+    E --> G[DQN training]
+```
 
-- `viewer.py`, `evaluate.py`, `pilot.py`, `train.py`: entry points.
-- `environment/`: MuJoCo model, ball-catching dynamics and physics randomization.
-- `agents/`: DQN, replay, frozen ensemble inference and the probly adapter.
-- `scenario_selection/`: trajectory pool, paired candidates, probing, selection and held-out scenarios.
-- `checkpoints/`: the six final pretrained DQNs, grouped by method.
-- `analysis/`: reproducible selection, movement and Q-scale analyses.
-- `results/`: recorded evaluation data, accounting, logs and analysis inputs. `baseline` means random selection; `probly` means uncertainty-guided selection. `outputs/` is generated locally and ignored by Git.
+## Environment
+
+The robotic arm operates in a 360-degree workspace and attempts to intercept a free-flying ball with its cup.
+
+- **Observation space:** 30 values
+- **Action space:** 7 discrete actions
+- **Physics:** randomized friction, restitution, observation noise and actuator disturbance
+- **Learning algorithm:** Deep Q-Network
+
+Evaluation is performed under three conditions: nominal, familiar randomized and unseen physics.
 
 ## Probly integration
 
-`agents/uncertainty.py` softmaxes each ensemble member's Q-values into categorical action preferences, then calls the installed probly package's `quantify` for the uncertainty decomposition. These preferences are not calibrated return probabilities. Both methods use probly for evaluation; only uncertainty-guided selection uses it to select training scenarios. Q-value scale and softmax temperature affect the score. The dependency is pinned to fork commit `c17d796f33c64c6e859f90c41d9a067c3eea3649`; replace that source with the group's integrated package when integrating this project.
+The uncertainty adapter is implemented in `agents/uncertainty.py`.
 
-## Final results
-
-At 750,000 transitions, out of 100 paired scenarios per physics condition, random versus uncertainty-guided catches were **87 vs 80 nominal**, **79 vs 73 familiar**, and **76 vs 68 unseen**. Paired guided-minus-random catch differences were −7, −6 and −8 percentage points respectively; recorded paired bootstrap 95% intervals were [−13, −3], [−12, −1] and [−15, −1] points. See `results/matched_scenario_selection/evaluation_750000/` for the episode CSV, full metrics and figures. This compares one trained ensemble per method, not independent replications of the entire training run.
-
-The matched-selection analysis found guided selection concentrated 64.9% of matched selections in the highest trajectory-angle quartile, versus 24.9% for random selection. The effective number of selected pool indices was about 5,187 versus 9,456, indicating reduced trajectory diversity in this measure. Movement analysis found lower mean joint-velocity change for the guided policy in all three conditions. Scaling each method's initial Q-values by its own pooled centered action RMS changed mean epistemic scores from 0.0169 and 0.0305 to 0.0475 and 0.0485, respectively. This sensitivity does not establish that scale alone explains the original difference; preference geometry also differs.
-
-## Evaluation and analysis
-
-```sh
-.venv/bin/python evaluate.py --output outputs/evaluation
-.venv/bin/python -m analysis.selection_bias_analysis
-.venv/bin/python -m analysis.episode_analysis
-.venv/bin/python -m analysis.movement_and_q_scale
-.venv/bin/python -m analysis.summarize_movement
-.venv/bin/python -m analysis.q_scale_sensitivity
-.venv/bin/python -m analysis.selection_uncertainty_history
+```mermaid
+flowchart LR
+    A[Ensemble Q-values] --> B[Softmax]
+    B --> C[Categorical sample]
+    C --> D[probly.quantify]
+    D --> E[Epistemic uncertainty]
 ```
 
-Run from the project root. Evaluation uses the original 100 scenarios per condition and refuses to overwrite an existing `episodes.csv` or `summary.json`; choose a fresh output directory for another run. Analysis outputs are written to `outputs/analysis`; some summaries use the preserved original intermediate arrays and CSVs. The selection analysis reads the six losslessly compressed `.jsonl.gz` logs directly. For manual inspection, for example: `gzip -dc results/matched_scenario_selection/probly/member_0/selections.jsonl.gz | head`. Historical data retain their original labels and plots.
+The ensemble's Q-values are converted into categorical action preferences before uncertainty decomposition. The mean epistemic uncertainty across a candidate trajectory determines its selection score.
 
-## Training from scratch
+Probly is used for scenario selection before training, rather than modifying the DQN's action selection or reward function.
 
-```sh
-.venv/bin/python pilot.py
-.venv/bin/python train.py
+The project imports probly directly from the parent repository through an editable dependency.
+
+## Results
+
+Final evaluation after 750,000 training transitions per DQN, using 100 paired scenarios per physics condition.
+
+| Condition | Random | Uncertainty-guided |
+|---|---:|---:|
+| Nominal | **87%** | 80% |
+| Familiar | **79%** | 73% |
+| Unseen | **76%** | 68% |
+| Overall | **80.7%** | 73.7% |
+
+### Training budget
+
+| Metric | Random | Uncertainty-guided |
+|---|---:|---:|
+| Learning transitions | 2,250,000 | 2,250,000 |
+| Gradient updates | 2,248,203 | 2,248,203 |
+| Candidates probed | 711,360 | 726,976 |
+| Total simulator transitions | 13,631,760 | 13,881,616 |
+
+A total of 88,788 corresponding candidate batches were verified as identical.
+
+### Observations
+
+- **Learning performance:** Random selection learned faster and achieved higher final catch rates across all three conditions.
+- **Selection bias:** Uncertainty-guided selection concentrated 64.9% of its choices in the highest trajectory-angle quartile, compared with 24.9% for random selection.
+- **Trajectory diversity:** The effective number of selected trajectory IDs decreased from 9,456 to 5,187 under uncertainty-guided selection.
+- **Movement:** The uncertainty-guided policy exhibited smaller joint-velocity changes, including when comparing scenarios successfully caught by both policies.
+- **Uncertainty sensitivity:** Normalizing Q-value scale substantially reduced the measured epistemic uncertainty difference between ensembles.
+
+These observations suggest that maximizing epistemic uncertainty does not necessarily maximize the usefulness of training scenarios.
+
+Full evaluation data, learning curves and follow-up analyses are available in `results/`.
+
+## Project structure
+
+```text
+robotic_arm_ball_catching/
+├── environment/          MuJoCo model and physics
+├── agents/               DQN, ensembles and uncertainty
+├── scenario_selection/   Candidate generation and selection
+├── checkpoints/          Trained models
+├── analysis/             Experimental analyses
+├── results/              Recorded data and figures
+├── viewer.py
+├── viewer.sh
+├── evaluate.py
+├── pilot.py
+└── train.py
 ```
 
-The pilot trains six fresh agents for two 800-transition stages, evaluates them and audits matching, probing, accounting and resume behavior. It must pass before full training starts. The full command runs 15 stages of 50,000 transitions per agent and resumes from `outputs/training/`; it can require many hours and substantial disk space. `outputs/pilot/` is separate. To start over, move or remove the appropriate generated directory; neither command modifies published checkpoints or evidence. Training uses POSIX `fcntl` locks and is supported on macOS and Linux, not Windows as currently written.
+## Reproducing the experiment
 
-## Limitations and provenance
+### Evaluation
 
-The source experiment used Python 3.13.5, MuJoCo 3.17.0, NumPy 2.5.5, PyTorch 2.15.0 and the pinned probly revision. Exact floating-point and simulator results may vary by platform or dependency version. The final checkpoints and complete selection logs are included, but intermediate and initial model checkpoints and large resume files are excluded. Therefore, the original initialization weight equality is preserved as recorded hashes and audit results, but cannot be independently rechecked from initial weights; historical-stage inference and reconstruction of learning curves from models cannot be rerun without the original intermediate checkpoints. Saved stage summaries and final figures remain available. Historical analyses retain legacy labels in their input data and some textual output. Recorded data retain original labels and source identifiers for provenance; the directory `results/analysis` corresponds to the original follow-up analysis data.
+Evaluate the included checkpoints without retraining:
+
+```sh
+uv run python evaluate.py --output outputs/evaluation
+```
+
+Use a new output directory for subsequent evaluation runs.
+
+### Analysis
+
+```sh
+uv run python -m analysis.selection_bias_analysis
+uv run python -m analysis.episode_analysis
+uv run python -m analysis.movement_and_q_scale
+uv run python -m analysis.summarize_movement
+uv run python -m analysis.q_scale_sensitivity
+uv run python -m analysis.selection_uncertainty_history
+```
+
+The required experimental data and compressed selection logs are included.
+
+### Training
+
+Run the training sanity checks:
+
+```sh
+uv run python pilot.py
+```
+
+Train both ensembles from scratch:
+
+```sh
+uv run python train.py
+```
+
+The full experiment consists of 4.5 million learning transitions, excluding candidate probes. Checkpoint recovery is supported.
+
+Generated outputs are stored in `outputs/` and excluded from version control.
+
+## Limitations
+
+The experiment compares one trained ensemble per method. Independent training repetitions are required to establish whether the observed differences generalize across training seeds.
+
+Softmax-transformed Q-values represent action preferences rather than calibrated return probabilities. Their uncertainty estimates are sensitive to Q-value scale and temperature.
+
+Although candidate and learning budgets are matched, total simulator interactions differ slightly due to varying episode lengths.
+
+The repository includes final checkpoints and historical evaluation records, but excludes intermediate checkpoints and large resume files.
+
+Training is supported on macOS and Linux. Exact numerical reproducibility across platforms and dependency versions is not guaranteed.
+
+## Experimental setup
+
+| Dependency | Version |
+|---|---|
+| Python | 3.13.5 |
+| MuJoCo | 3.17.0 |
+| PyTorch | 2.15.0 |
+| NumPy | 2.5.5 |
+| Gymnasium | 1.4.0 |
