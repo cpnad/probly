@@ -4,6 +4,12 @@ An experimental study of uncertainty-guided scenario selection in reinforcement 
 
 The central question is whether an agent learns more effectively by training on scenarios where its predictions are most uncertain.
 
+## Ongoing research
+
+See the [December Research Plan](DECEMBER_PLAN.md)
+for proposed experiments and research directions
+leading up to the midterm presentation.
+
 ## Getting started
 
 The project includes six trained models. No training is required to run the simulation.
