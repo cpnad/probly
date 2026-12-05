@@ -1,0 +1,67 @@
+T54, Budget zoo, Seeds 0 bis 19 (20 je Umgebung)
+Normierter Return am Ende (Mittel), Rohwert im Median, Erfolg; * = mit probly
+
+deepsea15 (60000 Schritte)
+  * standard       0.89   Median      1.0   gelöst 18/20
+    sb3_dqn        0.10   Median      0.0   gelöst 2/20
+    sb3_ppo       -0.00   Median      0.0   gelöst 0/20
+    sb3_zaehler    0.99   Median      1.0   gelöst 20/20
+    standard gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.163, Fisher p = 0.487
+
+mountaincar (120000 Schritte)
+  * standard       0.73   Median   -127.7   oben 20/20
+    sb3_dqn        0.78   Median   -115.5   oben 19/20
+    sb3_ppo        0.73   Median   -138.7   oben 20/20
+    sb3_zaehler    0.86   Median   -110.0   oben 19/20
+    dqn_zoo        0.74   Median   -121.7   oben 19/20
+  * standard_zoo   1.04   Median   -102.0   oben 20/20
+    standard gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.005, Fisher p = 1.000
+    standard_zoo gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.012, Fisher p = 1.000
+
+acrobot (100000 Schritte)
+  * standard       1.03   Median    -78.5   gescheitert 0/20
+    sb3_dqn        1.01   Median    -74.0   gescheitert 1/20
+    sb3_ppo        1.04   Median    -83.5   gescheitert 0/20
+    dqn_zoo        1.06   Median    -77.8   gescheitert 0/20
+  * standard_zoo   1.07   Median    -70.7   gescheitert 0/20
+    standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.148
+    standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.064
+
+cartpole (50000 Schritte)
+  * standard       0.46   Median    162.5   
+    sb3_dqn        0.74   Median    500.0   
+    sb3_ppo        1.04   Median    500.0   
+    dqn_zoo        0.55   Median    243.0   
+  * standard_zoo   1.01   Median    500.0   
+    standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000
+    standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.574
+
+lunarlander (100000 Schritte)
+  * standard       0.47   Median     -8.6   
+    sb3_dqn        0.77   Median    169.0   
+    sb3_ppo        0.23   Median   -128.5   
+    dqn_zoo        0.80   Median    146.3   
+  * standard_zoo   0.36   Median    -36.6   
+    standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
+    standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.208
+
+Gesamtwert über die fünf Umgebungen (IQM der normierten Endwerte, 95-%-Intervall)
+  * standard      0.77 [0.71, 0.82]
+    sb3_dqn       0.83 [0.71, 0.93]
+    sb3_ppo       0.69 [0.64, 0.73]
+    bestes_ohne   1.02 [1.01, 1.03]
+  bestes_ohne = je Umgebung das beste Verfahren ohne probly, im Nachhinein gewählt (deepsea15: sb3_zaehler, mountaincar: sb3_zaehler, acrobot: dqn_zoo, cartpole: sb3_ppo, lunarlander: dqn_zoo); das bevorzugt die Gegenseite
+
+  standard − bestes_ohne: -0.25 [-0.31, -0.19]
+  standard − sb3_dqn: -0.06 [-0.17, +0.07]
+  standard − sb3_ppo: +0.08 [+0.00, +0.15]
+
+Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es keine): IQM über mountaincar, acrobot, cartpole, lunarlander
+    dqn_zoo       0.92 [0.83, 0.98]
+  * standard_zoo  1.06 [1.04, 1.07]
+    sb3_dqn       0.98 [0.89, 1.03]
+  standard_zoo − dqn_zoo: +0.14 [+0.08, +0.23]
+  standard_zoo − sb3_dqn: +0.08 [+0.03, +0.17]
+  dqn_zoo − sb3_dqn: -0.06 [-0.15, +0.04]
+
+Rechenzeit je Lauf im Mittel: standard 555 s, sb3_dqn 126 s, sb3_ppo 19 s, sb3_zaehler 91 s, dqn_zoo 148 s, standard_zoo 1205 s

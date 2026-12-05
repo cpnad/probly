@@ -222,7 +222,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     Standard ist das beste einzelne Verfahren über fünf Umgebungen (0.67, PPO 0.55), verliert aber gegen
     den Spezialisten je Umgebung (−0.27); Zählbonus auf Deep Sea gleichauf (18 gegen 19 von 20).
     Protokoll: `2026-12-04_t54.md`.*
-  - [ ] Zoo-Budget (50.000 bis 120.000 Schritte), Nacht 04./05.12. (`run_nacht_0512.sh`).
+  - [x] Zoo-Budget (50.000 bis 120.000 Schritte). *Erledigt 05.12.: gleiche Zoo-Einstellungen, Standard gegen DQN
+    +0.14 [+0.08, +0.23] gesichert (MountainCar, CartPole besser; LunarLander zweigeteilt). Mit unseren
+    Einstellungen ist der Standard nicht mehr vor SB3 DQN (−0.06, nicht unterscheidbar). Zählbonus Deep Sea 20/20.*
   - [ ] LunarLander: Standard mit Zoo-Einstellungen, aber späterem Wechsel zu UCB.
   - [ ] probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.
   - [ ] Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus.
