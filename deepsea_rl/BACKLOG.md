@@ -109,7 +109,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
-### 05.12., Nacht (Nachtlauf ab 20:12)
+### 05.12., Nacht (Nachtlauf 04.12., 20:12 bis 05.12., 11:10)
 
 **Tests und Ergebnisse**
 

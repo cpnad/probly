@@ -225,7 +225,7 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   - [x] Kurzes Budget mit 40 Seeds. *Erledigt 05.12.: standard_zoo − dqn_zoo +0.10 [−0.02, +0.21], knapp nicht
     gesichert (LunarLander verliert deutlich); Standard bestes einzelnes Verfahren (0.67, PPO 0.53, SB3 DQN 0.35);
     Zählbonus auf Deep Sea 38/40 wie der Standard.*
-  - [ ] Zoo-Budget mit den Seeds 20 bis 39 (angefangen 05.12.; `python ohne_probly.py --budget zoo --seeds $(seq 20 39)
+  - [ ] Zoo-Budget mit den Seeds 20 bis 39 (05.12.: 110 von 500 Läufen fertig, MountainCar fast ganz; `python ohne_probly.py --budget zoo --seeds $(seq 20 39)
     --setups standard sb3_dqn sb3_ppo sb3_zaehler dqn_zoo standard_zoo`).
   - [x] Zoo-Budget (50.000 bis 120.000 Schritte). *Erledigt 05.12.: gleiche Zoo-Einstellungen, Standard gegen DQN
     +0.14 [+0.08, +0.23] gesichert (MountainCar, CartPole besser; LunarLander zweigeteilt). Mit unseren
