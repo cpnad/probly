@@ -243,7 +243,7 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   *`switch_frac` gemessen 02.12. (mit `eps_decay_frac` gemeinsam): 10, 20, 30, 50 % schaden nirgends,
   10 % liegt vorn (IQM 0.47 gegen 0.39), nicht gesichert. Nächstes: 10 % gegen 30 % mit 10 Seeds,
   dann adaptiv umschalten (I15). Protokoll: `docs/versuche/2026-12-02_laenge_epsilon_phase.md`.*
-- [ ] **T16** Gleiches Tuning für alle Varianten, z. B. 20 Optuna-Versuche je Variante. → I7
+- [x] **T16** Gleiches Tuning für alle Varianten, z. B. 20 Optuna-Versuche je Variante. → I7
   *Stand 03.12.: `tuning.py`, Zufallssuche mit denselben 30 Versuchen für DQN, Basis und Standard (Lernrate,
   Batch, Target-Update, Länge der ε-Phase; für die Ensembles dazu β und Prior-Gewicht), Testreihe ohne Glukose,
   Seeds 100 bis 102. Läuft im Anschluss an den Nachtlauf bis 10:30; weiter mit `python tuning.py --versuche 30 --bis 10:30`,
@@ -256,6 +256,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   (Versuch 23). Wie verrauscht das ist, zeigt Versuch 15 der Basis: fast die Voreinstellungen (Lernrate 6e-4 statt
   5e-4, sonst gleich), aber 0.63 statt 0.41. Bestätigung der drei Besten auf den Seeds 0 bis 39 läuft
   (`python tuning.py --bestaetigen`, Nacht 04./05.12.).*
+  *Erledigt 05.12.: Bestätigung auf 40 Seeds, keine getunte Einstellung gesichert besser als ihre Voreinstellung
+  (DQN −0.06 gesichert schlechter, Basis +0.03, Standard +0.04); Standard − DQN bleibt +0.47. Der getunte Standard
+  schadet auf Acrobot und wird nicht übernommen. Protokoll: `docs/versuche/2026-12-05_t16.md`.*
 - [ ] **T17** Weitere Adapter: BatchEnsemble, Masksembles (gibt es in diesem Fork), Laplace. → I20
 - [ ] **T18** Regret-Kurven und IQM mit Konfidenzintervallen (`rliable`). → I8
 - [ ] **T19** Galerie-Beispiel für probly: kleines Deep Sea in NumPy mit Ensemble + UCB. → I33

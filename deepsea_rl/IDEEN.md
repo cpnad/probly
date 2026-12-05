@@ -17,7 +17,7 @@ noch nicht eingeplant.
   Abbildung für tiefe Exploration. → T12, erledigt (dazu T48, T49, T51)
 - **I6 Ablationen.** β, Umschaltzeitpunkt, K, Bootstrap-Masken, Stärke des Priors, eigenes Target pro
   Mitglied. → T15
-- **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16, 30 von 30 Versuchen fertig, Bestätigung auf 40 Seeds läuft
+- **I7 Gleiches Tuning für alle.** Bisher ist keine Variante getuned. → T16, erledigt 05.12.: gleiches Tuning ändert nichts, Standard − DQN bleibt +0.47
 - **I8 Regret und IQM.** Kumulierter Regret wie in bsuite, IQM mit Konfidenzintervallen für Returns. → T18
 - **I39 Testreihe statt nur Deep Sea.** Der DQN-Baustein soll in vielen Umgebungen funktionieren. Jede
   Verbesserung muss den Gesamtwert über mehrere Umgebungen heben und darf keine deutlich verschlechtern.

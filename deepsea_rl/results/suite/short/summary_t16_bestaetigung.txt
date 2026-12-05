@@ -1,0 +1,32 @@
+Normierter Return ohne Zufall am Ende (0 = untere, 1 = obere Referenz), Mittel ± Std. über Seeds
+Einstellung                                                                                                                                                                                                       deepsea15     mountaincar         acrobot        cartpole     lunarlander  glucose-adoles
+dqn                                                                                                                                                                                                            0.02 ± 0.15     0.02 ± 0.11     0.50 ± 0.48     0.39 ± 0.12     0.49 ± 0.09     0.06 ± 0.97 
+ens_switch_prior                                                                                                                                                                                               0.74 ± 0.43     0.06 ± 0.18     0.92 ± 0.26     0.41 ± 0.12     0.48 ± 0.07     0.18 ± 0.46 
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0                                                                                                                 0.94 ± 0.22     0.48 ± 0.28     0.99 ± 0.17     0.41 ± 0.12     0.48 ± 0.08     0.22 ± 0.63 
+dqn:lr=0.000127,batch_size=64,target_update_steps=500,eps_decay_frac=0.1                                                                                                                                       0.12 ± 0.33     0.01 ± 0.04     0.41 ± 0.39     0.21 ± 0.20     0.56 ± 0.19     0.25 ± 0.35 
+ens_switch_prior:lr=0.000615,batch_size=64,target_update_steps=500,eps_decay_frac=0.3,switch_frac=0.3,beta=2.0,prior_scale=3.0                                                                                 0.84 ± 0.35     0.16 ± 0.30     0.87 ± 0.32     0.37 ± 0.13     0.49 ± 0.05     0.18 ± 0.51 
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.00151,batch_size=64,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=4.0,prior_scale=3.0    0.92 ± 0.26     0.37 ± 0.37     0.69 ± 0.43     0.59 ± 0.31     0.62 ± 0.31     0.09 ± 0.73 
+
+Gesamtwert (IQM über alle Läufe, 95-%-Intervall aus geschichtetem Bootstrap); ohne glucose-adolescent1 (nur für „schadet“)
+Einstellung                                                                                                                                                                                                  IQM Ende        Intervall  IQM Kurve  Läufe
+dqn                                                                                                                                                                                                              0.20     [0.17, 0.24]       0.24    200
+ens_switch_prior                                                                                                                                                                                                 0.53     [0.47, 0.58]       0.40    200
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0                                                                                                                   0.67     [0.64, 0.70]       0.39    200
+dqn:lr=0.000127,batch_size=64,target_update_steps=500,eps_decay_frac=0.1                                                                                                                                         0.14     [0.11, 0.19]       0.09    200
+ens_switch_prior:lr=0.000615,batch_size=64,target_update_steps=500,eps_decay_frac=0.3,switch_frac=0.3,beta=2.0,prior_scale=3.0                                                                                   0.56     [0.51, 0.61]       0.37    200
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.00151,batch_size=64,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=4.0,prior_scale=3.0      0.71     [0.65, 0.77]       0.37    200
+
+Schadet nirgends? Vergleich mit der Basis ens_switch_prior: schadet = normierter Mittelwert mehr als 0.1 darunter und Mann-Whitney (einseitig) p < 0.05; Verdacht = nur der Abstand; dahinter IQM-Differenz zur Basis mit 95-%-Intervall
+dqn                                                                                                                                                                                                         nein: deepsea15 -0.72 (p = 0.000), acrobot -0.42 (p = 0.000); Verdacht: glucose-adolescent1 -0.12 (p = 0.69)   (gesichert besser in 0 von 6; IQM -0.33 [-0.39, -0.26])
+ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0                                                                                                              ja   (gesichert besser in 2 von 6; IQM +0.14 [+0.08, +0.21])
+dqn:lr=0.000127,batch_size=64,target_update_steps=500,eps_decay_frac=0.1                                                                                                                                    nein: deepsea15 -0.62 (p = 0.000), acrobot -0.51 (p = 0.000), cartpole -0.21 (p = 0.000)   (gesichert besser in 0 von 6; IQM -0.39 [-0.45, -0.31])
+ens_switch_prior:lr=0.000615,batch_size=64,target_update_steps=500,eps_decay_frac=0.3,switch_frac=0.3,beta=2.0,prior_scale=3.0                                                                              ja   (gesichert besser in 0 von 6; IQM +0.03 [-0.04, +0.11])
+ens_switch_prior:dueling=1,per_alpha=0.6,per_sigma=0.0,directed=thompson_ucb,eps_repeat_mu=2.0,lr=0.00151,batch_size=64,target_update_steps=500,eps_decay_frac=0.2,switch_frac=0.2,beta=4.0,prior_scale=3.0 nein: acrobot -0.23 (p = 0.022)   (gesichert besser in 4 von 6; IQM +0.18 [+0.10, +0.27])
+
+Referenzen (unten / oben):
+  deepsea15                  0.0 / 1.0     0 = Ziel nie erreicht, 1 = Ziel
+  mountaincar             -200.0 / -110.0  nie oben / Gymnasium-Schwelle „gelöst“
+  acrobot                 -500.0 / -100.0  nie oben / Gymnasium-Schwelle „gelöst“
+  cartpole                  20.0 / 475.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  lunarlander             -200.0 / 200.0   etwa Zufall / Gymnasium-Schwelle „gelöst“
+  glucose-adolescent1      437.6 / 480.0   feste Grundrate (1.0×) / jeder Schritt ohne Risiko

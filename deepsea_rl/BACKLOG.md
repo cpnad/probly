@@ -80,7 +80,7 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 
 | # | Schritt | Warum (Ergebnis) | Bezug |
 |---|---|---|---|
-| 5 | Gleiches Tuning für alle Varianten (**30 von 30 Versuchen fertig, Bestätigung auf 40 Seeds läuft**: `python tuning.py --bestaetigen`) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. Zwischenstand: Die getunte Basis erreicht etwa den ungetunten Standard (0.62 gegen 0.63, 3 Seeds); danach die Besten auf 40 Seeds bestätigen. | T16, I7 |
+| 5 | Gleiches Tuning für alle Varianten (**erledigt 05.12.**: auf 40 Seeds keine getunte Einstellung gesichert besser, Standard − DQN bleibt +0.47, T16) | `ens_rainbow` wurde auf der Testreihe ausgewählt, DQN nicht abgestimmt. Ohne gleiches Budget ist der Vergleich mit DQN angreifbar. Zwischenstand: Die getunte Basis erreicht etwa den ungetunten Standard (0.62 gegen 0.63, 3 Seeds); danach die Besten auf 40 Seeds bestätigen. | T16, I7 |
 | 6 | ~~Deep Sea 20×20 und Skalierungskurve mit `ens_rainbow`~~ **erledigt (T12, T48, T49, T51)** | Kurve mit fester ε-Phase steht (`docs/seite/img/skalierung_fest.png`), DQN auch mit 500.000 Schritten bei 0. | T12, I5 |
 | 7 | σ mit dem echten Fehler vergleichen | Erklärt, warum Prior und Dueling helfen; Abbildung für die Abgabe. | T11, I9 |
 | 8 | OAC: σ aus vielen Critics, Lernziel aus zwei (REDQ) | 5 Critics machen das Lernziel zu pessimistisch (T33, nicht gesichert). | I47 |
@@ -105,6 +105,14 @@ python plot_testreihe.py --seeds $(seq 0 39) --out docs/seite/img/testreihe.png
 ## Verlauf
 
 Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
+
+### 05.12., Nacht (Nachtlauf ab 20:12)
+
+**Tests und Ergebnisse**
+
+| Test | Frage | Ergebnis | Folge | Protokoll |
+|---|---|---|---|---|
+| T16 | Ändert gleiches Tuning den Vergleich? | Beste der 30 Versuche auf 40 Seeds: DQN −0.06 (gesichert schlechter), Basis +0.03, Standard +0.04 gegen die Voreinstellungen; Standard − DQN bleibt +0.47. Getunter Standard: CartPole und LunarLander besser, Acrobot schadet | Voreinstellungen bleiben; Suche mit 3 Seeds je Versuch wählt vor allem Rauschen | [t16](docs/versuche/2026-12-05_t16.md) |
 
 ### 04.12., Abend
 
