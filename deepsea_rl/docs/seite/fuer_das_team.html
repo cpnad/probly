@@ -305,9 +305,9 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
       <h3>4. Gegen gut eingestellte Verfahren ohne probly: hilft, aber kein Allheilmittel</h3>
       <p>Bisher war der Gegner unser eigener DQN mit unseren Voreinstellungen. Gegen den sieht probly sehr gut aus: Dieselben Bausteine ohne probly kommen nur auf 0.31 statt 0.60 (T34). Deshalb haben wir gegen Verfahren getestet, die <strong>andere</strong> für genau diese Umgebungen eingestellt haben: DQN und PPO aus stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo. Dazu kam ein Zählbonus, der Orte belohnt, an denen man selten war, ganz ohne Unsicherheitsmodell.</p>
       <ul>
-        <li><strong>Bei gleichen Einstellungen hilft probly noch.</strong> Unser DQN mit den Zoo-Einstellungen, einmal mit Standard und einmal ohne probly: 0.75 gegen 0.59. Besser auf MountainCar, Acrobot und CartPole, aber schlechter auf LunarLander. Die Basis allein bringt hier nichts mehr.</li>
-        <li><strong>Bestes einzelnes Verfahren.</strong> Wer für alle fünf Umgebungen dasselbe Verfahren nimmt, fährt mit dem Standard am besten (0.67, PPO 0.55, DQN 0.39).</li>
-        <li><strong>Aber nicht gegen den Spezialisten.</strong> PPO löst MountainCar in 20 von 20 Seeds und ist auf CartPole viel besser. Auf Deep Sea löst der einfache Zählbonus 18 von 20, der Standard 19 von 20. Zählen geht allerdings nur, wenn man die Zustände abzählen kann, also nicht bei vielen Dimensionen oder Bildern.</li>
+        <li><strong>Bei gleichen Einstellungen hilft probly noch.</strong> Unser DQN mit den Zoo-Einstellungen, einmal mit Standard und einmal ohne probly: Mit probly besser auf MountainCar, Acrobot und CartPole, aber schlechter auf LunarLander. Insgesamt +0.14, gesichert, mit dem Budget, für das die Einstellungen gemacht sind; mit unserem kurzen Budget +0.10, knapp nicht gesichert. Die Basis allein bringt hier nichts mehr.</li>
+        <li><strong>Bestes einzelnes Verfahren, solange das Budget knapp ist.</strong> Wer für alle fünf Umgebungen dasselbe Verfahren nimmt, fährt mit dem Standard am besten (0.67, PPO 0.53, DQN 0.35). Mit mehr Budget holt DQN mit Zoo-Einstellungen auf.</li>
+        <li><strong>Aber nicht gegen den Spezialisten.</strong> PPO löst MountainCar in allen Seeds und ist auf CartPole viel besser. Auf Deep Sea löst der einfache Zählbonus genauso oft wie der Standard (38 von 40). Zählen geht allerdings nur, wenn man die Zustände abzählen kann, also nicht bei vielen Dimensionen oder Bildern.</li>
       </ul>
     </article>
 
@@ -376,8 +376,8 @@ agent = PPO("MlpPolicy", env).learn(500_000)   # PPO selbst bleibt unverändert<
     <h3>Bis zur Vorstellung am 21.12.</h3>
     <ul>
       <li>Folien mit Endziel und Belegen (Entwurf steht).</li>
-      <li>Tuning für alle drei Agenten zu Ende rechnen und die Besten auf 40 Seeds bestätigen.</li>
-      <li>Vergleich mit den besten Verfahren ohne probly auch mit längerem Budget; probly auf PPO gegen PPO.</li>
+      <li>Klären, warum probly auf LunarLander schadet (jedes Ensemble-Mitglied sieht nur die Hälfte der Daten? Thompson zu riskant?).</li>
+      <li>probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.</li>
       <li>Mit dem Glukose-Teil abstimmen, wie Weltmodell-Bonus und Fallback zusammenpassen.</li>
     </ul>
     <h3>Fragen an das Team</h3>

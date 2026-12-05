@@ -32,11 +32,12 @@ mit 500.000 Schritten. Der Standard löst 17/20 und 30/40, die Basis 18/20 und 2
 aus sechs Umgebungen ist der Standard über 60 Seeds gesichert besser als die Basis (+0.11 [+0.06, +0.17],
 T53).
 
-Gegen starke Verfahren ohne probly (T54, stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo):
-Mit denselben Einstellungen verbessert der Standard DQN auf drei von vier Umgebungen (IQM 0.75 gegen 0.59,
-+0.16 [+0.00, +0.30]), auf LunarLander ist er schlechter. Über fünf Umgebungen ist er das beste einzelne
-Verfahren, vor PPO und DQN. Den Spezialisten je Umgebung schlägt er nicht: PPO ist auf MountainCar und
-CartPole besser, ein einfacher Zählbonus löst Deep Sea genauso oft.
+Gleiches Tuning für alle drei ändert den Abstand nicht (T16). Gegen starke Verfahren ohne probly (T54,
+stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo): Mit denselben Einstellungen verbessert der
+Standard DQN auf drei von vier Umgebungen, gesichert mit dem passenden Budget (+0.14 [+0.08, +0.23]); auf
+LunarLander ist er schlechter. Mit knappem Budget ist er das beste einzelne Verfahren über fünf Umgebungen,
+vor PPO und DQN. Den Spezialisten je Umgebung schlägt er nicht: PPO ist auf MountainCar und CartPole besser,
+ein einfacher Zählbonus löst Deep Sea genauso oft.
 
 ## Wie es weitergeht
 

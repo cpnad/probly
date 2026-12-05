@@ -29,10 +29,13 @@ Diese Datei verbindet sie in einer Zeitleiste.
 - **Keine Auswahl-Verzerrung erkennbar:** Auf den Seeds 20 bis 39, die bei der Auswahl der Bausteine
   nicht beteiligt waren, ist der Gewinn genauso groß (+0.19 [+0.12, +0.27], T42). Auf den Seeds 40 bis 59
   ist er kleiner (+0.06 [−0.02, +0.16], T53), dort lösen beide Deep Sea gleich oft.
-- **Gegen starke Verfahren ohne probly (T54):** Mit denselben Zoo-Einstellungen ist der Standard besser
-  als DQN ohne probly (+0.16 [+0.00, +0.30]; LunarLander schlechter), die Basis nicht (−0.14). Der
-  Standard ist das beste einzelne Verfahren über fünf Umgebungen, verliert aber gegen den Spezialisten
-  je Umgebung (−0.27): PPO auf MountainCar und CartPole, Zählbonus auf Deep Sea gleichauf. Mit unseren
+- **Gleiches Tuning ändert nichts (T16):** Keine getunte Einstellung auf 40 Seeds gesichert besser als ihre
+  Voreinstellung; Standard − DQN bleibt +0.47.
+- **Gegen starke Verfahren ohne probly (T54):** Mit denselben Zoo-Einstellungen ist der Standard besser als
+  DQN ohne probly: +0.14 [+0.08, +0.23] mit Zoo-Budget (gesichert), +0.10 [−0.02, +0.21] mit kurzem Budget
+  (40 Seeds); LunarLander schlechter. Die Basis allein bringt dort nichts. Bestes einzelnes Verfahren mit
+  kurzem Budget (0.67, PPO 0.53), mit Zoo-Budget gleichauf mit SB3 DQN. Gegen den Spezialisten je Umgebung
+  −0.26: PPO auf MountainCar und CartPole, Zählbonus auf Deep Sea gleichauf (38/40). Mit unseren
   DQN-Voreinstellungen sah es deutlicher aus (T34: Bausteine ohne probly IQM 0.31).
 - **Jeder Baustein hat seine Aufgabe:** Dueling für Deep Sea (T35; ohne Dueling löst der Standard 15×15
   nur wie die Basis, T47), Prioritized Replay für MountainCar (ohne: 10/20 statt 17/20 oben, T43),
@@ -112,6 +115,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Test | Frage | Ergebnis | Folge | Protokoll |
 |---|---|---|---|---|
+| T54 | Zoo-Budget, später Wechsel, kurzes Budget mit 40 Seeds | Zoo-Budget: gleiche Einstellungen +0.14 [+0.08, +0.23] gesichert, mit unseren Einstellungen gleichauf mit SB3 DQN, Zählbonus Deep Sea 20/20. Später Wechsel hilft LunarLander nicht. 40 Seeds kurz: +0.10 [−0.02, +0.21], Standard bestes einzelnes Verfahren (0.67) | LunarLander-Ursache offen (`mask_prob`, UCB); Zoo-Budget Seeds 20 bis 39 angefangen | [t54](docs/versuche/2026-12-04_t54.md) |
 | T16 | Ändert gleiches Tuning den Vergleich? | Beste der 30 Versuche auf 40 Seeds: DQN −0.06 (gesichert schlechter), Basis +0.03, Standard +0.04 gegen die Voreinstellungen; Standard − DQN bleibt +0.47. Getunter Standard: CartPole und LunarLander besser, Acrobot schadet | Voreinstellungen bleiben; Suche mit 3 Seeds je Versuch wählt vor allem Rauschen | [t16](docs/versuche/2026-12-05_t16.md) |
 
 ### 04.12., Abend

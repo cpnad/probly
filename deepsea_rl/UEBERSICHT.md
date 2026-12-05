@@ -54,15 +54,17 @@ Thompson + UCB und εz-greedy) gesichert besser als die bisherige Basis: IQM 0.6
 Differenz +0.11 [+0.06, +0.17] über 60 Seeds, und er schadet in keiner Umgebung (T36, T42, T53). Auch
 auf den Seeds 20 bis 59, die bei der Auswahl der Bausteine nicht beteiligt waren, liegt er vorn.
 **probly skaliert, DQN nicht:** Ab Deep Sea 20×20 löst DQN keinen Seed mehr, auch nicht mit fünffachem
-Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Gegen starke
-Verfahren ohne probly (T54):** Mit denselben, extern abgestimmten Einstellungen (rl-baselines3-zoo) ist der
-Standard besser als DQN ohne probly: IQM 0.75 gegen 0.59, +0.16 [+0.00, +0.30]. Er ist besser auf
-MountainCar, Acrobot und CartPole, schlechter auf LunarLander. Die Basis allein bringt auf diesen
-Einstellungen nichts (−0.14); ihr früherer Vorsprung gegen DQN kam zum Teil von schwachen
-DQN-Voreinstellungen (T34: dort IQM 0.31 ohne probly). Über fünf Umgebungen ist der Standard das beste
-einzelne Verfahren (0.67, PPO 0.55, SB3 DQN 0.39). Den Spezialisten je Umgebung schlägt er nicht: PPO ist
-auf MountainCar und CartPole besser, und auf Deep Sea löst ein einfacher Zählbonus ohne probly genauso
-oft (18 gegen 19 von 20). Für die Bausteine 2 und 3 gibt es erste Fassungen für
+Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Gleiches
+Tuning ändert nichts (T16):** Keine getunte Einstellung ist auf 40 Seeds gesichert besser als ihre
+Voreinstellung, Standard − DQN bleibt +0.47. **Gegen starke Verfahren ohne probly (T54):** Mit denselben,
+extern abgestimmten Einstellungen (rl-baselines3-zoo) ist der Standard besser als DQN ohne probly, gesichert
+mit dem Budget, für das die Einstellungen gemacht sind (+0.14 [+0.08, +0.23]), knapp nicht gesichert mit dem
+kurzen Budget (+0.10 [−0.02, +0.21], 40 Seeds). Besser auf MountainCar, Acrobot und CartPole, schlechter auf
+LunarLander. Die Basis allein bringt auf diesen Einstellungen nichts; ihr früherer Vorsprung gegen DQN kam
+zum Teil von schwachen DQN-Voreinstellungen (T34). Mit knappem Budget ist der Standard das beste einzelne
+Verfahren (0.67, PPO 0.53, SB3 DQN 0.35), mit dem Zoo-Budget gleichauf mit SB3 DQN. Den Spezialisten je
+Umgebung schlägt er nicht: PPO ist auf MountainCar und CartPole besser, und auf Deep Sea löst ein einfacher
+Zählbonus ohne probly genauso oft (38 von 40). Für die Bausteine 2 und 3 gibt es erste Fassungen für
 stable-baselines3 (`probly_rl/sb3.py`, T33). Die Bausteine 2 und 3 aus dem Branch `simglucose`
 sollten damit zusammengeführt werden (T7). Verlauf und nächste Schritte: [`BACKLOG.md`](BACKLOG.md).
 
