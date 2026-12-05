@@ -201,3 +201,39 @@ Training is supported on macOS and Linux. Exact numerical reproducibility across
 | PyTorch | 2.15.0 |
 | NumPy | 2.5.5 |
 | Gymnasium | 1.4.0 |
+
+
+The independent decaying scenario epsilon experiment uses the same protocol and
+training budgets. Its scenario epsilon is based on each member's completed training
+transitions and is logged with every selection. From `robotic_arm_ball_catching/`,
+run the short pilot with `uv run python train_epsilon_decay.py --pilot`. The full
+run is `uv run python train_epsilon_decay.py`. Outputs are kept in
+`outputs/epsilon_decay_selection/` or `outputs/epsilon_decay_selection_pilot/`.
+
+For the independent fixed scenario epsilon experiment, run `uv run python
+train_epsilon.py --pilot` or `uv run python train_epsilon.py` from
+`robotic_arm_ball_catching/`. The default scenario epsilon is 0.5 and can be
+changed with `--scenario-epsilon`; action exploration is separate. Outputs are
+stored in `outputs/epsilon_selection_pilot/` and `outputs/epsilon_selection/`.
+
+### Raw Q-variance scenario selection
+
+The independent `variance_selection` strategy ranks each candidate by probly's
+population variance across the three members' raw Q-values, averaged over the
+seven actions and the probe observations. It uses first-argmax ties and scenario
+epsilon 0.0. Evaluation keeps `early_uncertainty` as the original entropy and
+records `early_q_variance` separately; their values have different units.
+
+From `robotic_arm_ball_catching/`, run the short pilot and audit with:
+
+```sh
+uv run python train_variance.py --pilot
+uv run python -m analysis.audit_variance_pilot
+```
+
+The pilot is saved under `outputs/variance_selection/pilot/`. The full matched
+run is started explicitly with `uv run python train_variance.py` and saves to
+`outputs/variance_selection/`. Its configuration, checkpoints, per-candidate
+selection logs, evaluation episodes, and timing accounts remain separate from
+previous experiments. Resume files are trusted local Python pickle files and
+should only be restored from a trusted source.

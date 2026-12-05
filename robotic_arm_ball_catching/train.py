@@ -13,9 +13,11 @@ from datetime import datetime
 from pathlib import Path
 
 from scenario_selection.selection import (OUT, PILOT, CONFIG, GROUPS, SEED, ROOT, atomic_json, candidates, digest,
-                  folder, fresh, make_pool, paths, probe, reset, uniform_index,
-                  DQNEnsemble, ProblyUncertaintyEstimator, RandomizedBallCatch, np, torch)
+                  folder, fresh, make_pool, paths, probe, reset, uniform_index, epsilon_index, scenario_epsilon_decay,
+                  DQNEnsemble, ProblyUncertaintyEstimator, RandomizedBallCatch, diversity_index, np, torch)
 from agents import Transition
+from agents.variance import ProblyQVarianceEstimator
+from scenario_selection.trajectory_sampling import geometry
 
 
 def save_agent(agent, path):
@@ -110,20 +112,27 @@ def restore(path, env):
     return agent,s
 
 
-def train_member(out,g,m,stage,size,pool,ensemble):
+def train_member(out,g,m,stage,size,pool,ensemble,scenario_epsilon=0.5):
     dest = folder(out,g,m)
     target = (stage+1)*size
     final = paths(g,target,out)[m]
     if final.exists(): return
     resume = dest/'resume.pt'
     env, probe_env = RandomizedBallCatch(), RandomizedBallCatch()
-    estimator = ProblyUncertaintyEstimator() if g=='uncertainty_selection' else None
+    estimator = ProblyUncertaintyEstimator() if g in ('uncertainty_selection', 'epsilon_selection', 'epsilon_decay_selection', 'diversity_selection') else None
+    if g == 'variance_selection':
+        estimator = ProblyQVarianceEstimator()
     if resume.exists():
         a,s = restore(resume,env)
         stats, ep, offset = s['stats'],s['episode'],s['offset']
         round_id = s['round_id'] if stage==s['stage'] else 0
     else:
         a,stats,ep,offset,round_id = fresh(m,out==PILOT), counts(), None, 0, 0
+    if g == 'diversity_selection':
+        edges = np.quantile([geometry(p)[0] for p in pool], [.25, .5, .75])
+        stats.setdefault('quartile_counts', [0, 0, 0, 0])
+        stats.setdefault('quartile_counts_by_stage', {})
+        stats['quartile_counts_by_stage'].setdefault(str(stage), [0, 0, 0, 0])
     assert stage*size <= stats['training'] <= target
     last = stats['training']
     timer = time.monotonic()
@@ -135,10 +144,44 @@ def train_member(out,g,m,stage,size,pool,ensemble):
             if ep is None:
                 key = (m,stage,round_id)
                 specs = candidates(pool,key)
+                if g == 'variance_selection':
+                    probe_start = time.monotonic()
                 lengths,scores = probe(probe_env,ensemble,specs,estimator)
-                chosen = int(np.argmax(scores)) if estimator else uniform_index(key)
+                if g == 'variance_selection':
+                    probe_seconds = time.monotonic() - probe_start
+                if g == 'diversity_selection':
+                    quartiles = np.searchsorted(edges, [geometry(spec['release'])[0] for spec in specs], side='right').tolist()
+                    before = stats['quartile_counts'].copy()
+                    chosen, eligible = diversity_index(quartiles, scores, before)
+                    selected_quartile = quartiles[chosen]
+                    stats['quartile_counts'][selected_quartile] += 1
+                    stats['quartile_counts_by_stage'][str(stage)][selected_quartile] += 1
+                elif g in ('epsilon_selection', 'epsilon_decay_selection'):
+                    if g == 'epsilon_decay_selection':
+                        scenario_epsilon = scenario_epsilon_decay(stats['training'])
+                    chosen, random = epsilon_index(key, scores, scenario_epsilon)
+                else:
+                    chosen = int(np.argmax(scores)) if estimator else uniform_index(key)
                 record = dict(key=key, batch_sha256=hashlib.sha256(json.dumps(specs).encode()).hexdigest(),
                               selected=chosen, lengths=lengths,scores=scores)
+                if g in ('epsilon_selection', 'epsilon_decay_selection'):
+                    record.update(scenario_epsilon=scenario_epsilon,
+                                  decision='random' if random else 'uncertainty_guided',
+                                  selected_uncertainty=scores[chosen], max_uncertainty=max(scores),
+                                  selected_trajectory=specs[chosen]['release'],
+                                  selected_physics=specs[chosen]['physics'])
+                if g == 'diversity_selection':
+                    record.update(candidate_quartiles=quartiles, quartile_counts_before=before,
+                                  eligible_indices=eligible, selected_quartile=selected_quartile,
+                                  global_argmax_eligible=int(np.argmax(scores)) in eligible, candidates=specs)
+                if g == 'variance_selection':
+                    record.update(scenario_epsilon=0.0, decision='variance_argmax',
+                                  selected_index=specs[chosen]['index'],
+                                  selected_angle=float(geometry(specs[chosen]['release'])[0]),
+                                  selected_trajectory=specs[chosen]['release'],
+                                  selected_physics=specs[chosen]['physics'],
+                                  candidates=specs, probe_seconds=probe_seconds)
+                    stats['variance_probe_seconds'] = stats.get('variance_probe_seconds', 0.) + probe_seconds
                 log.write((json.dumps(record)+'\n').encode())
                 ep = dict(spec=specs[chosen],obs=reset(env,specs[chosen]))
                 round_id += 1

@@ -30,7 +30,7 @@ def atomic_json(path, value):
 
 
 def folder(out, group, member):
-    assert group in GROUPS and member in range(3)
+    assert group in (*GROUPS, 'epsilon_selection', 'epsilon_decay_selection', 'variance_selection', 'diversity_selection') and member in range(3)
     return out / group / f'member_{member}'
 
 
@@ -69,6 +69,40 @@ def uniform_index(key):
     return int(np.random.default_rng([SEED, 2, *key]).integers(8))
 
 
+def epsilon_index(key, scores, epsilon):
+    """Select a scenario using a separate deterministic exploration stream.
+
+    Args:
+        key: Member, stage, and round identifiers.
+        scores: Epistemic uncertainty for each of the eight candidates.
+        epsilon: Probability of drawing a uniformly random candidate.
+
+    Returns:
+        The selected index and whether the random branch was used.
+    """
+    if not 0 <= epsilon <= 1:
+        raise ValueError('Scenario epsilon must be between 0 and 1')
+    if len(scores) != 8 or not np.isfinite(scores).all():
+        raise ValueError('Expected eight finite uncertainty scores')
+    random = np.random.default_rng([SEED, 3, *key]).random() < epsilon
+    return (uniform_index(key) if random else int(np.argmax(scores))), random
+
+
+def scenario_epsilon_decay(transitions):
+    """Return the scenario epsilon for a member's completed transitions.
+
+    Args:
+        transitions: Number of training transitions completed by the member.
+
+    Returns:
+        Linearly interpolated scenario exploration probability.
+    """
+    if transitions < 0:
+        raise ValueError('Transitions must be nonnegative')
+    return float(np.interp(transitions, [0, 50000, 150000, 250000, 350000, 500000, 750000],
+                           [1., 1., .8, .6, .4, .25, .25]))
+
+
 def reset(env, spec):
     return env.reset(seed=spec['seed'], options={k:spec[k] for k in ('release', 'physics')})[0]
 
@@ -97,3 +131,13 @@ def probe(env, ensemble, specs, estimator):
         scores = [float(x.mean()) for x in np.split(u, np.cumsum(np.add(lengths, 1))[:-1])]
         assert np.isfinite(scores).all()
     return lengths, scores
+
+
+def diversity_index(quartiles, scores, counts):
+    """Choose the most uncertain candidate in the least represented available quartiles."""
+    quartiles = np.asarray(quartiles, dtype=int)
+    counts = np.asarray(counts, dtype=int)
+    available_min = counts[quartiles].min()
+    eligible = np.flatnonzero(counts[quartiles] == available_min)
+    chosen = int(eligible[np.argmax(np.asarray(scores)[eligible])])
+    return chosen, eligible.tolist()
