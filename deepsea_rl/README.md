@@ -80,7 +80,39 @@ angelegt, gymnasium, bsuite und simglucose waren danach weg.
 probly kommt aus diesem Fork selbst (`-e ..` in `requirements.txt`, also `../src/probly`).
 `requirements-nodeps.txt` installiert simglucose (Glukose-Simulation) und braucht `--no-deps`,
 weil simglucose veraltete gym-Versionen verlangt, die es für den Simulator-Kern nicht braucht.
-Für die JAXtari-Spiele einmalig `python -m jaxtari.install_sprites` ausführen.
+Für die JAXtari-Spiele einmalig `python -m jaxtari.install_sprites` ausführen, siehe [JAXtari nutzen](#jaxtari-nutzen).
+
+### JAXtari nutzen
+
+JAXtari (Paket `JAXtari==0.2.0`, schon in `requirements.txt`) sind Atari-Spiele in JAX mit objektbasierten
+Beobachtungen: Positionen und Größen der Objekte statt Pixel. `envs.JaxtariEnv` macht daraus dieselbe
+Schnittstelle wie bei Deep Sea. Der Agent bleibt torch, die JAX-Arrays werden in NumPy umgewandelt;
+`probly_rl` braucht also keine JAX-Fassung.
+
+1. **Sprites installieren** (einmalig, interaktiv): `python -m jaxtari.install_sprites`. Das Programm fragt,
+   ob man eine Lizenz für die Original-Atari-ROMs besitzt. Diese Frage muss jede und jeder selbst beantworten.
+   Ohne Lizenz mit **N** antworten, dann werden Ersatz-Sprites geladen. Für objektbasierte Beobachtungen reicht
+   das.
+2. **Prüfen:** `python jaxtari_pruefen.py` baut Freeway, Pong und Breakout und misst Tempo, Return einer
+   Zufallsstrategie und jeder festen Aktion (`results/jaxtari/pruefung.txt`). Daraus kommen die Bezugswerte
+   für `suite.py`. Bisher hat nur Freeway welche, und die sind geschätzt.
+3. **Rechnen:** `caffeinate -i sh run_jaxtari.sh > results/jaxtari_log.txt 2>&1`. Das Skript macht erst
+   einen Probelauf und rechnet dann Freeway mit DQN, Basis und Standard, 50.000 Schritte, 10 Seeds.
+
+Namen in `envs.py`: `jaxtari-freeway`, `jaxtari-pong`, `jaxtari-breakout`. Weitere der rund 70 Spiele
+(`jaxtari.list_available_games()`) lassen sich dort mit einer Zeile ergänzen.
+
+Einstellungen in `envs.py`:
+- 2 Frames gestapelt, 4 Frames je Schritt, Belohnung auf −1, 0, +1 begrenzt.
+- Höchstens 2.000 Schritte je Episode.
+- Netz mit 2 Schichten à 256, ein Training alle 4 Schritte.
+
+Voreinstellungen von JAXtari:
+- Klebrige Aktionen mit Wahrscheinlichkeit 0.25.
+- Wer ein Leben verliert, beendet die Episode. Bei Breakout endet also jede Bewertung nach dem ersten Leben.
+
+Freeway passt am besten zu probly: Die Belohnung kommt erst nach einer ganzen Überquerung, gezielte
+Exploration kann also helfen. Pong und Breakout lernen in 50.000 Schritten kaum etwas.
 
 Entstanden ist das Projekt in einem eigenen Repo mit probly v0.9.1 als Submodule; die Ergebnisse
 unter `results/` stammen von dort.

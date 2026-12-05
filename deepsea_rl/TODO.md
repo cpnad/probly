@@ -235,6 +235,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   - [ ] LunarLander: `mask_prob` 1.0 (jedes Mitglied sieht alle Daten) und UCB statt Thompson + UCB.
   - [ ] probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.
   - [ ] Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus.
+- [ ] **T55** JAXtari: Sprites installieren (`python -m jaxtari.install_sprites`, Lizenzfrage selbst beantworten),
+  `python jaxtari_pruefen.py` (Tempo, Bezugswerte), Bezugswerte in `suite.py` setzen, dann `sh run_jaxtari.sh`
+  (Freeway mit DQN, Basis, Standard, 10 Seeds). Vorbereitet 05.12., siehe README, Abschnitt „JAXtari nutzen“.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
