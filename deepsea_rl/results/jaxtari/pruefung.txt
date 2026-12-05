@@ -1,0 +1,30 @@
+JAXtari: Prüfung je Spiel (Bewertung wie in der Testreihe: Startzustände 10000 ff.)
+
+freeway: Beobachtung 176 Werte, 3 Aktionen, höchstens 2000 Schritte je Episode
+  Tempo 5587 Schritte/s (Aufbau mit JIT 1 s); 50.000 Schritte Umgebung allein etwa 0.1 min
+  Zufall:       Return     0.0 (0 bis 0), Länge 2000
+  feste Aktion 0: Return     0.0, Länge 2000
+  feste Aktion 1: Return    21.0, Länge 2000
+  feste Aktion 2: Return     0.0, Länge 2000
+  Vorschlag untere Referenz: max(Zufall, beste feste Aktion) = 21.0
+
+pong: Beobachtung 52 Werte, 6 Aktionen, höchstens 2000 Schritte je Episode
+  Tempo 6621 Schritte/s (Aufbau mit JIT 0 s); 50.000 Schritte Umgebung allein etwa 0.1 min
+  Zufall:       Return   -19.4 (-20 bis -18), Länge 1016
+  feste Aktion 0: Return   -21.0, Länge 750
+  feste Aktion 1: Return   -21.0, Länge 750
+  feste Aktion 2: Return   -21.0, Länge 750
+  feste Aktion 3: Return   -21.0, Länge 750
+  feste Aktion 4: Return   -21.0, Länge 750
+  feste Aktion 5: Return   -21.0, Länge 750
+  Vorschlag untere Referenz: max(Zufall, beste feste Aktion) = -19.4
+
+breakout: Beobachtung 1764 Werte, 4 Aktionen, höchstens 2000 Schritte je Episode
+  Tempo 1907 Schritte/s (Aufbau mit JIT 0 s); 50.000 Schritte Umgebung allein etwa 0.4 min
+  Zufall:       Return     0.0 (0 bis 0), Länge 22
+  feste Aktion 0: Return     0.0, Länge 22
+  feste Aktion 1: Return     0.0, Länge 22
+  feste Aktion 2: Return     0.2, Länge 28
+  feste Aktion 3: Return     0.4, Länge 34
+  Vorschlag untere Referenz: max(Zufall, beste feste Aktion) = 0.4
+

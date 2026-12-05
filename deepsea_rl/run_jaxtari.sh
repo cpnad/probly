@@ -15,7 +15,7 @@ python suite.py --envs jaxtari-freeway --budget smoke --seeds 0 --out results/ja
 echo "Probelauf fertig $(date +%H:%M)"
 
 # 3. Freeway mit 50.000 Schritten, 10 Seeds: DQN, Basis, Standard.
-#    Die Bezugswerte von Freeway in suite.py vorher mit pruefung.txt abgleichen (untere = beste feste Aktion).
+#    Bezugswerte in suite.py: 0 (Zufall) bis 21 (immer hoch), gesetzt nach pruefung.txt vom 05.12.
 python suite.py --envs jaxtari-freeway --seeds $(seq 0 9) --out results/jaxtari/short --name summary_freeway \
   --basis ens_switch_prior --setups dqn ens_switch_prior "$STD15"
 echo "Freeway fertig $(date +%H:%M)"

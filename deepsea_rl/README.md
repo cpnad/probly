@@ -95,7 +95,7 @@ Schnittstelle wie bei Deep Sea. Der Agent bleibt torch, die JAX-Arrays werden in
    das.
 2. **Prüfen:** `python jaxtari_pruefen.py` baut Freeway, Pong und Breakout und misst Tempo, Return einer
    Zufallsstrategie und jeder festen Aktion (`results/jaxtari/pruefung.txt`). Daraus kommen die Bezugswerte
-   für `suite.py`. Bisher hat nur Freeway welche, und die sind geschätzt.
+   für `suite.py` (gesetzt am 05.12., siehe unten).
 3. **Rechnen:** `caffeinate -i sh run_jaxtari.sh > results/jaxtari_log.txt 2>&1`. Das Skript macht erst
    einen Probelauf und rechnet dann Freeway mit DQN, Basis und Standard, 50.000 Schritte, 10 Seeds.
 
@@ -111,8 +111,18 @@ Voreinstellungen von JAXtari:
 - Klebrige Aktionen mit Wahrscheinlichkeit 0.25.
 - Wer ein Leben verliert, beendet die Episode. Bei Breakout endet also jede Bewertung nach dem ersten Leben.
 
-Freeway passt am besten zu probly: Die Belohnung kommt erst nach einer ganzen Überquerung, gezielte
-Exploration kann also helfen. Pong und Breakout lernen in 50.000 Schritten kaum etwas.
+Prüfung vom 05.12. (Ersatz-Sprites, `results/jaxtari/pruefung.txt`):
+
+| Spiel | Beobachtung | Aktionen | Tempo der Umgebung | Zufall | beste feste Aktion | Bezugswerte in `suite.py` |
+|---|---|---|---|---|---|---|
+| Freeway | 176 | 3 | 5.600 Schritte/s | 0 | **21** (immer hoch) | 0 / 21 |
+| Pong | 52 | 6 | 6.600 Schritte/s | −19.4 | −21 | −21 / 21 |
+| Breakout | 1.764 | 4 | 1.900 Schritte/s | 0 (Episode 22 Schritte) | 0.4 | 0 / 30 (grob) |
+
+Freeway passt am besten zu probly: Zufall kommt nie über die Straße, die Belohnung gibt es erst nach einer
+ganzen Überquerung. Aber Achtung: „immer hoch“ schafft schon 21 Überquerungen. Ein normierter Wert über 1
+heißt also, dass der Agent Autos ausweicht, statt nur zu laufen. Pong und Breakout lernen in 50.000 Schritten
+kaum etwas; bei Breakout endet eine Episode mit dem ersten verlorenen Leben (nach etwa 22 Schritten).
 
 Entstanden ist das Projekt in einem eigenen Repo mit probly v0.9.1 als Submodule; die Ergebnisse
 unter `results/` stammen von dort.

@@ -238,6 +238,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [ ] **T55** JAXtari: Sprites installieren (`python -m jaxtari.install_sprites`, Lizenzfrage selbst beantworten),
   `python jaxtari_pruefen.py` (Tempo, Bezugswerte), Bezugswerte in `suite.py` setzen, dann `sh run_jaxtari.sh`
   (Freeway mit DQN, Basis, Standard, 10 Seeds). Vorbereitet 05.12., siehe README, Abschnitt „JAXtari nutzen“.
+  *05.12.: Ersatz-Sprites installiert, Prüfung und Probelauf auf Freeway, Pong und Breakout laufen durch,
+  Bezugswerte gesetzt (Freeway 0 bis 21: „immer hoch“ schafft schon 21).*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

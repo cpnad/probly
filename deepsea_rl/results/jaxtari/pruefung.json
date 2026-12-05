@@ -1,0 +1,128 @@
+[
+  {
+    "game": "freeway",
+    "obs_dim": 176,
+    "n_actions": 3,
+    "max_episode_steps": 2000,
+    "build_seconds": 0.6961589999846183,
+    "steps_per_second": 5587.055826498778,
+    "random": {
+      "return_mean": 0.0,
+      "return_min": 0.0,
+      "return_max": 0.0,
+      "length_mean": 2000.0
+    },
+    "fixed": {
+      "0": {
+        "return_mean": 0.0,
+        "return_min": 0.0,
+        "return_max": 0.0,
+        "length_mean": 2000.0
+      },
+      "1": {
+        "return_mean": 21.0,
+        "return_min": 20.0,
+        "return_max": 23.0,
+        "length_mean": 2000.0
+      },
+      "2": {
+        "return_mean": 0.0,
+        "return_min": 0.0,
+        "return_max": 0.0,
+        "length_mean": 2000.0
+      }
+    }
+  },
+  {
+    "game": "pong",
+    "obs_dim": 52,
+    "n_actions": 6,
+    "max_episode_steps": 2000,
+    "build_seconds": 0.3643431249947753,
+    "steps_per_second": 6620.596517598522,
+    "random": {
+      "return_mean": -19.4,
+      "return_min": -20.0,
+      "return_max": -18.0,
+      "length_mean": 1016.2
+    },
+    "fixed": {
+      "0": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      },
+      "1": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      },
+      "2": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      },
+      "3": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      },
+      "4": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      },
+      "5": {
+        "return_mean": -21.0,
+        "return_min": -21.0,
+        "return_max": -21.0,
+        "length_mean": 749.8
+      }
+    }
+  },
+  {
+    "game": "breakout",
+    "obs_dim": 1764,
+    "n_actions": 4,
+    "max_episode_steps": 2000,
+    "build_seconds": 0.4566341250028927,
+    "steps_per_second": 1906.8783126954982,
+    "random": {
+      "return_mean": 0.0,
+      "return_min": 0.0,
+      "return_max": 0.0,
+      "length_mean": 22.0
+    },
+    "fixed": {
+      "0": {
+        "return_mean": 0.0,
+        "return_min": 0.0,
+        "return_max": 0.0,
+        "length_mean": 22.0
+      },
+      "1": {
+        "return_mean": 0.0,
+        "return_min": 0.0,
+        "return_max": 0.0,
+        "length_mean": 22.0
+      },
+      "2": {
+        "return_mean": 0.2,
+        "return_min": 0.0,
+        "return_max": 1.0,
+        "length_mean": 27.8
+      },
+      "3": {
+        "return_mean": 0.4,
+        "return_min": 0.0,
+        "return_max": 1.0,
+        "length_mean": 33.6
+      }
+    }
+  }
+]

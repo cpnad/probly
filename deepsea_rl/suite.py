@@ -95,7 +95,10 @@ REFERENCES = {
                                      fixed_action=2, in_total=False),
     "glucose-adult1": Reference(None, 480.0, "feste Grundrate (1.0×) / jeder Schritt ohne Risiko", fixed_action=2,
                                 in_total=False),
-    "jaxtari-freeway": Reference(0.0, 20.0, "grob: nie drüben / 20 Überquerungen, noch nachprüfen"),
+    # JAXtari: Bezugswerte aus jaxtari_pruefen.py (05.12., Ersatz-Sprites, 2.000 Schritte je Episode)
+    "jaxtari-freeway": Reference(0.0, 21.0, "Zufall, nie drüben / immer nur hoch (21 Überquerungen)"),
+    "jaxtari-pong": Reference(-21.0, 21.0, "jeden Punkt verloren / jeden Punkt gewonnen (Zufall −19.4)"),
+    "jaxtari-breakout": Reference(0.0, 30.0, "kein Stein / 30 Steine im ersten Leben (grob)"),
 }
 
 
