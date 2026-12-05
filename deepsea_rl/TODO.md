@@ -225,7 +225,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   - [x] Zoo-Budget (50.000 bis 120.000 Schritte). *Erledigt 05.12.: gleiche Zoo-Einstellungen, Standard gegen DQN
     +0.14 [+0.08, +0.23] gesichert (MountainCar, CartPole besser; LunarLander zweigeteilt). Mit unseren
     Einstellungen ist der Standard nicht mehr vor SB3 DQN (−0.06, nicht unterscheidbar). Zählbonus Deep Sea 20/20.*
-  - [ ] LunarLander: Standard mit Zoo-Einstellungen, aber späterem Wechsel zu UCB.
+  - [x] LunarLander: Standard mit Zoo-Einstellungen, aber späterem Wechsel zu UCB. *Erledigt 05.12.: hilft nicht
+    (LunarLander 0.16 statt 0.46, MountainCar 10 statt 15 oben). Ursache offen.*
+  - [ ] LunarLander: `mask_prob` 1.0 (jedes Mitglied sieht alle Daten) und UCB statt Thompson + UCB.
   - [ ] probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.
   - [ ] Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
