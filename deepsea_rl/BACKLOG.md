@@ -115,6 +115,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Test | Frage | Ergebnis | Folge | Protokoll |
 |---|---|---|---|---|
+| T55 | JAXtari nutzbar? Freeway mit DQN, Basis, Standard | Läuft mit Ersatz-Sprites; alle lernen etwa „immer hoch“, Standard am verlässlichsten (0.98 ± 0.07), nicht gesichert | längeres Budget, schweres Explorationsspiel | [t55](docs/versuche/2026-12-05_t55.md) |
 | T54 | Zoo-Budget, später Wechsel, kurzes Budget mit 40 Seeds | Zoo-Budget: gleiche Einstellungen +0.14 [+0.08, +0.23] gesichert, mit unseren Einstellungen gleichauf mit SB3 DQN, Zählbonus Deep Sea 20/20. Später Wechsel hilft LunarLander nicht. 40 Seeds kurz: +0.10 [−0.02, +0.21], Standard bestes einzelnes Verfahren (0.67) | LunarLander-Ursache offen (`mask_prob`, UCB); Zoo-Budget Seeds 20 bis 39 angefangen | [t54](docs/versuche/2026-12-04_t54.md) |
 | T16 | Ändert gleiches Tuning den Vergleich? | Beste der 30 Versuche auf 40 Seeds: DQN −0.06 (gesichert schlechter), Basis +0.03, Standard +0.04 gegen die Voreinstellungen; Standard − DQN bleibt +0.47. Getunter Standard: CartPole und LunarLander besser, Acrobot schadet | Voreinstellungen bleiben; Suche mit 3 Seeds je Versuch wählt vor allem Rauschen | [t16](docs/versuche/2026-12-05_t16.md) |
 

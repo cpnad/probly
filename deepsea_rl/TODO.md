@@ -240,6 +240,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   (Freeway mit DQN, Basis, Standard, 10 Seeds). Vorbereitet 05.12., siehe README, Abschnitt „JAXtari nutzen“.
   *05.12.: Ersatz-Sprites installiert, Prüfung und Probelauf auf Freeway, Pong und Breakout laufen durch,
   Bezugswerte gesetzt (Freeway 0 bis 21: „immer hoch“ schafft schon 21).*
+  *Freeway gerechnet 05.12.: alle lernen etwa „immer hoch“ (Median 19 bis 21), keiner weicht aus. Standard am
+  verlässlichsten (0.98 ± 0.07, kein Seed unter 17.7; DQN 3 und Basis 4 von 10 unter 15), mit 10 Seeds nicht
+  gesichert. Protokoll: `docs/versuche/2026-12-05_t55.md`. Weiter: Freeway mit Budget `long`, ein schweres
+  Explorationsspiel (Montezuma's Revenge, Venture).*
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

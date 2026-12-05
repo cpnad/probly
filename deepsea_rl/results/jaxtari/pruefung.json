@@ -4,8 +4,8 @@
     "obs_dim": 176,
     "n_actions": 3,
     "max_episode_steps": 2000,
-    "build_seconds": 0.6961589999846183,
-    "steps_per_second": 5587.055826498778,
+    "build_seconds": 0.6404767920030281,
+    "steps_per_second": 5498.441139700879,
     "random": {
       "return_mean": 0.0,
       "return_min": 0.0,
@@ -38,8 +38,8 @@
     "obs_dim": 52,
     "n_actions": 6,
     "max_episode_steps": 2000,
-    "build_seconds": 0.3643431249947753,
-    "steps_per_second": 6620.596517598522,
+    "build_seconds": 0.3520855829992797,
+    "steps_per_second": 6664.2971311425135,
     "random": {
       "return_mean": -19.4,
       "return_min": -20.0,
@@ -90,8 +90,8 @@
     "obs_dim": 1764,
     "n_actions": 4,
     "max_episode_steps": 2000,
-    "build_seconds": 0.4566341250028927,
-    "steps_per_second": 1906.8783126954982,
+    "build_seconds": 0.4549886669847183,
+    "steps_per_second": 1907.99391014694,
     "random": {
       "return_mean": 0.0,
       "return_min": 0.0,

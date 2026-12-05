@@ -1,36 +1,24 @@
 {
   "envs": [
-    "jaxtari-freeway",
-    "jaxtari-pong",
-    "jaxtari-breakout"
+    "jaxtari-freeway"
   ],
   "total_envs": [
-    "jaxtari-freeway",
-    "jaxtari-pong",
-    "jaxtari-breakout"
+    "jaxtari-freeway"
   ],
   "references": {
     "jaxtari-freeway": [
       0.0,
       21.0
-    ],
-    "jaxtari-pong": [
-      -21.0,
-      21.0
-    ],
-    "jaxtari-breakout": [
-      0.0,
-      30.0
     ]
   },
   "setups": {
     "dqn": {
-      "iqm_end": 0.05132275132275132,
+      "iqm_end": 0.14285714285714285,
       "iqm_end_interval": [
-        0.05132275132275132,
-        0.05132275132275132
+        0.14285714285714285,
+        0.14285714285714285
       ],
-      "iqm_curve": 0.07555555555555554,
+      "iqm_curve": 0.22222222222222218,
       "per_env": {
         "jaxtari-freeway": {
           "end": [
@@ -39,22 +27,6 @@
           "curve": [
             4.666666666666666
           ]
-        },
-        "jaxtari-pong": {
-          "end": [
-            -21.0
-          ],
-          "curve": [
-            -21.0
-          ]
-        },
-        "jaxtari-breakout": {
-          "end": [
-            0.3333333333333333
-          ],
-          "curve": [
-            0.13333333333333333
-          ]
         }
       },
       "vs_basis": {
@@ -62,39 +34,33 @@
         "harm": 0.1,
         "alpha": 0.05,
         "diff": {
-          "jaxtari-freeway": -0.5079365079365079,
-          "jaxtari-pong": 0.0,
-          "jaxtari-breakout": 0.01111111111111111
+          "jaxtari-freeway": -0.5079365079365079
         },
         "p_less": {
-          "jaxtari-freeway": 0.5,
-          "jaxtari-pong": 1.0,
-          "jaxtari-breakout": 1.0
+          "jaxtari-freeway": 0.5
         },
         "p_greater": {
-          "jaxtari-freeway": 1.0,
-          "jaxtari-pong": 1.0,
-          "jaxtari-breakout": 0.5
+          "jaxtari-freeway": 1.0
         },
         "harms": [],
         "suspect": [
           "jaxtari-freeway"
         ],
         "better": [],
-        "iqm_diff": -0.16560846560846562,
+        "iqm_diff": -0.5079365079365079,
         "iqm_diff_interval": [
-          -0.16560846560846562,
-          -0.16560846560846562
+          -0.5079365079365079,
+          -0.5079365079365079
         ]
       }
     },
     "ens_switch_prior": {
-      "iqm_end": 0.21693121693121695,
+      "iqm_end": 0.6507936507936508,
       "iqm_end_interval": [
-        0.21693121693121695,
-        0.21693121693121695
+        0.6507936507936508,
+        0.6507936507936508
       ],
-      "iqm_curve": 0.02708994708994708,
+      "iqm_curve": 0.06507936507936508,
       "per_env": {
         "jaxtari-freeway": {
           "end": [
@@ -103,32 +69,16 @@
           "curve": [
             1.3666666666666667
           ]
-        },
-        "jaxtari-pong": {
-          "end": [
-            -21.0
-          ],
-          "curve": [
-            -20.6
-          ]
-        },
-        "jaxtari-breakout": {
-          "end": [
-            0.0
-          ],
-          "curve": [
-            0.2
-          ]
         }
       }
     },
     "ens_switch_prior:dueling=1,per_alpha=0.6,directed=thompson_ucb,eps_repeat_mu=2.0,per_sigma=0.0": {
-      "iqm_end": 0.3280423280423281,
+      "iqm_end": 0.9841269841269842,
       "iqm_end_interval": [
-        0.3280423280423281,
-        0.3280423280423281
+        0.9841269841269842,
+        0.9841269841269842
       ],
-      "iqm_curve": 0.15904761904761902,
+      "iqm_curve": 0.4682539682539682,
       "per_env": {
         "jaxtari-freeway": {
           "end": [
@@ -137,22 +87,6 @@
           "curve": [
             9.833333333333332
           ]
-        },
-        "jaxtari-pong": {
-          "end": [
-            -21.0
-          ],
-          "curve": [
-            -21.0
-          ]
-        },
-        "jaxtari-breakout": {
-          "end": [
-            0.0
-          ],
-          "curve": [
-            0.26666666666666666
-          ]
         }
       },
       "vs_basis": {
@@ -160,27 +94,21 @@
         "harm": 0.1,
         "alpha": 0.05,
         "diff": {
-          "jaxtari-freeway": 0.33333333333333337,
-          "jaxtari-pong": 0.0,
-          "jaxtari-breakout": 0.0
+          "jaxtari-freeway": 0.33333333333333337
         },
         "p_less": {
-          "jaxtari-freeway": 1.0,
-          "jaxtari-pong": 1.0,
-          "jaxtari-breakout": 1.0
+          "jaxtari-freeway": 1.0
         },
         "p_greater": {
-          "jaxtari-freeway": 0.5,
-          "jaxtari-pong": 1.0,
-          "jaxtari-breakout": 1.0
+          "jaxtari-freeway": 0.5
         },
         "harms": [],
         "suspect": [],
         "better": [],
-        "iqm_diff": 0.11111111111111113,
+        "iqm_diff": 0.33333333333333337,
         "iqm_diff_interval": [
-          0.11111111111111113,
-          0.11111111111111113
+          0.33333333333333337,
+          0.33333333333333337
         ]
       }
     }
