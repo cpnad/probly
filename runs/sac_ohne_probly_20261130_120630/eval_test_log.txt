@@ -1,0 +1,18 @@
+Evaluiere auf 6 Patienten: ['child#002', 'child#005', 'adolescent#003', 'adolescent#006', 'adult#002', 'adult#005']
+                mean_bg  tir_70_180  time_below_70  time_below_54  time_above_180  time_above_250  fallback_rate  epistemic_mean  aleatoric_mean
+mode                                                                                                                                            
+agent           147.131       0.825           0.00          0.000           0.175             0.0          0.000           0.001            0.02
+agent+fallback  144.136       0.846           0.00          0.000           0.154             0.0          0.029           0.001            0.02
+bb              122.114       0.892           0.07          0.026           0.037             0.0          0.000           0.001            0.02
+
+TIR pro Patient:
+mode            agent  agent+fallback     bb
+patient                                     
+adolescent#003  0.798           0.826  0.884
+adolescent#006  0.878           0.888  0.957
+adult#002       0.925           0.921  1.000
+adult#005       0.881           0.881  0.978
+child#002       0.689           0.695  0.795
+child#005       0.778           0.865  0.740
+
+Details/Plots in runs/sac_ohne_probly_20261130_120630/eval

@@ -1,0 +1,65 @@
+run_name: sac_ensemble_24p72h
+seed: 0
+total_timesteps: 3000000
+n_envs: 1
+device: cpu
+tensorboard_details: true
+eval_patients:
+- child#002
+- child#005
+- adolescent#003
+- adolescent#006
+- adult#002
+- adult#005
+env:
+  patients:
+  - all
+  - -child#002
+  - -child#005
+  - -adolescent#003
+  - -adolescent#006
+  - -adult#002
+  - -adult#005
+  episode_hours: 72
+  history_len: 12
+  reward: tir
+  learn_bolus: true
+  meal_announcement: true
+  patient_features: true
+  max_basal_multiplier: 5.0
+  max_bolus_carbs: 50
+  bolus_deadzone: 0.8
+  hypo_terminate: 40
+  hyper_terminate: 500
+  termination_penalty: -10.0
+agent:
+  algo: SAC
+  policy_kwargs:
+    net_arch:
+    - 128
+    - 128
+  hyperparams:
+    learning_rate: 0.0003
+    gamma: 0.99
+uncertainty:
+  method: ensemble
+  num_members: 5
+  dropout_p: 0.1
+  num_samples: 20
+  decomposition: variance
+  hidden: 64
+  lr: 0.001
+  batch_size: 256
+  buffer_size: 300000
+  train_freq: 1000
+  gradient_steps: 200
+influence:
+  warmup_steps: 5000
+  exploration_bonus: true
+  bonus_beta: 0.05
+  bonus_clip: 3.0
+  bonus_decay_steps: 0
+  safety_fallback: true
+  fallback_quantile: 0.95
+  fallback_threshold: null
+  fallback_penalty: 0.0

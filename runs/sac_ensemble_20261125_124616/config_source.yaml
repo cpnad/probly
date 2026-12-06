@@ -1,0 +1,64 @@
+# Standard-Konfiguration für RL-Training mit probly-Unsicherheit
+# Start: python train.py --config configs/default.yaml
+#
+# Patientenangaben: Namen ("adult#001"), Gruppen ("adult", "child", "adolescent"),
+# "all", Bereiche ("adult#001-005") und Ausschlüsse ("-adult#003").
+
+run_name: sac_ensemble
+seed: 0
+total_timesteps: 500000
+n_envs: 1
+tensorboard_details: true         # false = nur die wichtigen Kurven in TensorBoard (CSV hat immer alles)
+
+# Testpatienten, die im Training NIE vorkommen (evaluate.py nutzt sie standardmäßig)
+eval_patients: ["child#002", "child#005", "adolescent#003", "adolescent#006", "adult#002", "adult#005"]
+
+env:
+  # die 10 Patienten aus run_batch.py
+  patients: ["child#001", "child#004", "child#007",
+             "adolescent#002", "adolescent#005", "adolescent#008",
+             "adult#001", "adult#003", "adult#006", "adult#009"]
+  episode_hours: 24
+  history_len: 12                  # 12 Schritte à 3 min = 36 min Verlauf
+  reward: tir                      # tir (Zeit im Zielbereich) | risk
+  learn_bolus: true                # Agent steuert Basal UND Bolus
+  meal_announcement: true          # Agent sieht aktuelle Kohlenhydrate
+  patient_features: true           # Agent sieht CR, CF, TDI, Alter des Patienten
+  max_basal_multiplier: 5.0        # Basal zwischen 1/5 und 5x der Patienten-Basalrate
+  max_bolus_carbs: 50              # max. Bolus pro Schritt (3 min) = 50 g KH / CR
+  bolus_deadzone: 0.8              # Bolus erst ab a[1] > 0.8 (verhindert Zufalls-Boli am Anfang)
+  hypo_terminate: 40
+  hyper_terminate: 500
+  termination_penalty: -10.0
+
+agent:
+  algo: SAC                        # SAC | PPO
+  policy_kwargs:
+    net_arch: [128, 128]
+  hyperparams:                     # direkt an SB3 übergeben
+    learning_rate: 0.0003
+    gamma: 0.99
+
+uncertainty:
+  method: ensemble                 # ensemble | dropout
+  num_members: 5
+  dropout_p: 0.1
+  num_samples: 20
+  decomposition: variance          # variance | entropy
+  hidden: 64
+  lr: 0.001
+  batch_size: 256
+  buffer_size: 300000
+  train_freq: 1000                 # alle N Env-Schritte nachtrainieren
+  gradient_steps: 200
+
+influence:
+  warmup_steps: 5000
+  exploration_bonus: true
+  bonus_beta: 0.05
+  bonus_clip: 3.0
+  bonus_decay_steps: 0
+  safety_fallback: true
+  fallback_quantile: 0.95
+  fallback_threshold: null
+  fallback_penalty: 0.0

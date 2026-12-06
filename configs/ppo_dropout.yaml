@@ -6,20 +6,20 @@
 
 run_name: ppo_dropout
 seed: 0
-total_timesteps: 500000
+total_timesteps: 3000000
 n_envs: 1
-device: auto                      # auto (mps > cuda > cpu) | mps | cpu | cuda
+device: cpu                       # cpu (bei kleinen Netzen schneller) | auto (mps > cuda > cpu) | mps | cuda
 tensorboard_details: true         # false = nur die wichtigen Kurven in TensorBoard (CSV hat immer alles)
 
 # Testpatienten, die im Training NIE vorkommen (evaluate.py nutzt sie standardmäßig)
 eval_patients: ["child#002", "child#005", "adolescent#003", "adolescent#006", "adult#002", "adult#005"]
 
 env:
-  # die 10 Patienten aus run_batch.py
-  patients: ["child#001", "child#004", "child#007",
-             "adolescent#002", "adolescent#005", "adolescent#008",
-             "adult#001", "adult#003", "adult#006", "adult#009"]
-  episode_hours: 24
+  # alle 30 Patienten ohne die 6 Testpatienten (eval_patients) = 24 Trainingspatienten
+  patients: ["all",
+             "-child#002", "-child#005", "-adolescent#003",
+             "-adolescent#006", "-adult#002", "-adult#005"]
+  episode_hours: 72                # 3 Tage = 1440 Schritte à 3 min
   history_len: 12                  # 12 Schritte à 3 min = 36 min Verlauf
   reward: tir                      # tir (Zeit im Zielbereich) | risk
   learn_bolus: true                # Agent steuert Basal UND Bolus
