@@ -1,0 +1,195 @@
+UNCERTAINTY AGENT: PROGRESS AND MODEL OVERVIEW
+==============================================
+Status as of 2026-12-06. One agent, trained from pixels only, the same settings on every
+game. All numbers are 1 seed unless noted. Steps are agent steps; 1 step = 4 game frames
+(frame skip 4), so frames = 4 x steps. "Test" = 64 games played by the score network alone
+(no curiosity), averaged.
+
+Files in this folder
+--------------------
+  model.py              the whole agent (networks, curiosity, memories, update, training loop)
+  envs.py               the games as the agent sees them (pipeline + fixes of broken game files)
+  ale_env.py            the original Atari games through ale-py (used with --ale 1)
+  montezuma_maps.py     rebuilds JAXtari Montezuma rooms the replacement sprite pack breaks
+  venture_maps.py       draws playable JAXtari Venture maps (the pack's maps block the doors)
+  eval_suite.py         final test: 64 games with fixed seeds
+  scripts/              the exact command for each game (run_game.sh = the current recipe)
+                        and setup_sprites.sh (one-time sprite/map setup)
+
+
+PART 1: PROGRESS PER GAME
+=========================
+
+Current recipe, JAXtari (scripts/run_game.sh): train each game until a test reaches the
+human score (human scores from the Agent57 paper), tests every 2.5M steps (10M frames),
+cap 50M steps.
+
+  Game        Human     Result                                            Steps (frames) to human
+  ----        -----     ------                                            -----------------------
+  Pong        14.6      REACHED. Test 20.0; final test 20.25 (min 18)     <= 2.5M  (10M frames)
+  Freeway     29.6      REACHED. Test 31.1; final test 31.08 (min 30)     <= 2.5M  (10M frames)
+  Kangaroo    3,035     REACHED. Test 8,264; final 8,770 (min 3,300)      <= 2.5M  (10M frames)
+  Surround    6.5       REACHED. Test 8.58; final test 7.92               <= 2.5M  (10M frames)
+  Skiing      -4,336.9  NOT reached. Stopped at 13.9M steps; best test    -
+                        -8,343 (plateau ~ -10,000 in training)
+  Venture     1,187.5   IN PROGRESS. Tests 0 / 0 / 45 / 286 / 264 at 0 /  -
+                        2.5 / 5 / 7.5 / 10M steps; first points at 3.5M
+  Beam Rider  16,926.5  TO DO (queued after Venture)                      -
+  Montezuma   4,753     TO DO: best test 342 (15M steps); see below       -
+  Pitfall!, Private Eye, Solaris: TO DO - not available in JAXtari (original game only).
+
+"<= 2.5M": the first test (at 2.5M steps) was already above human, so it got there somewhere
+in the first 2.5M steps (10M frames). For comparison, Agent57 trains for billions of frames.
+
+Notes per game
+--------------
+Pong, Freeway, Kangaroo, Surround: above human at the first test. Freeway 31.08 beats every
+  earlier version of our agent (best before 26.6). Kangaroo is ~3x the human score.
+  Surround's training games still looked poor when the test passed: curiosity-steered
+  training games understate the score network.
+
+Skiing: the agent learned to ski down fast (game length 942 -> 630 steps), then plateaued.
+  Structural reason: rewards are clipped to their sign, so the agent sees -1 per step and
+  also only -1 for the end-of-run penalty, whether it missed 2 gates or 15 (each missed gate
+  costs 500 points). The penalty also arrives ~600 steps after the decisions, far beyond what
+  gamma 0.99 sees (0.99^600 = 0.002). The human score needs passing most gates. To do: a
+  general fix would be unclipped, rescaled rewards with a longer horizon (Agent57 style;
+  --value_rescale exists) - a recipe change for all games, not done yet.
+  Also fixed: JAXtari's Skiing charged 500 points per gate PASSED instead of missed, and paid
+  the end penalty 4x (envs.apply_game_fixes).
+
+Venture (JAXtari, our own maps: the replacement sprites made the original maps unplayable,
+  so results are not comparable with the original game's human score): first points at
+  3.5M steps; tests 45 -> 286 -> 264 at 5 / 7.5 / 10M. Every earlier JAXtari Venture run (old
+  agent, no replay) tested 0 at 10M steps. Earlier on the ORIGINAL Venture (ale-py), the
+  simple 1-head agent with replay reached 681 at 10M steps.
+
+Beam Rider: to do with the current recipe. Earlier: original game, simple agent 7,251 at
+  10M steps (40M frames); plain PQN in our code 7,801; CleanRL's PQN 7,675. Note: JAXtari's
+  Beam Rider ends after sector 14, which may cap the score below the human 16,927.
+
+Montezuma's Revenge (JAXtari, our rebuilt maps; original-game human score 4,753):
+  Run with the current recipe, tests at 5/10/15/20/25/30/35M steps:
+      169 / 195 / 342 / 272 / 161 / 112 / 108   (paused at 35.0M)
+  Played to the end of the game, the 15M model scores 306 and the 25M model 225; the
+  maximum is always 400 (key 100 + one door 300). What we found:
+  - The rooms match the original game in layout (checked against the original ROM); the
+    agent sees the skulls, ladders and doors clearly in its 84x84 colour input.
+  - After the first door it shuttles back and forth through the doorway and never climbs
+    the next ladder (with or without the skulls).
+  - Its score values are inflated everywhere (predicted ~2.0-2.7, actually earned ~0.004).
+    Measured cause: each head bootstraps from its own maximum over 18 noisy action values
+    (+0.034 per step, ~3.4 compounded over the gamma-0.99 horizon).
+  - Model 3 cannot see that error (the targets are built from the same inflated values),
+    and head disagreement is even slightly higher at the doorway.
+  In progress: the same run continued from 35.0M with --double_q 2 (heads' mean picks the
+  next action, each head scores it). After 1.1M steps the values fell from 2.6 to 0.5.
+  Earlier, ORIGINAL Montezuma (ale-py, 1-head agent + reward memory): 162.5 at 10M steps.
+  First-key test (first points within 1M steps, original game, many tries per variant):
+      1 head + Model 3 bonus 2/4; 8 heads + Model 3 bonus 4/8;
+      8 heads + disagreement (no priors) 6/8; 8 heads + priors + disagreement 7/8;
+      8 heads + priors + disagreement + Model 3, separate networks 6/8, shared torso 6/8.
+  -> the heads' disagreement finds the first reward far more reliably than Model 3 alone.
+
+
+PART 2: THE MODEL, PART BY PART (and the practical problem each part addresses)
+================================================================================
+
+The agent acts on:  mean over heads of Q_score  +  strength x Q_curiosity
+Test games use Q_score only.
+
+1. One input pipeline for all games (envs.make_env)
+   84x84 screens (colour on JAXtari: in grayscale Montezuma's ladders vanish into the floor),
+   4 stacked frames, frame skip 4 with max pooling, all 18 actions, sticky actions 0.25,
+   rewards clipped to +1/0/-1, a lost life ends the learning episode.
+   Problem addressed: one agent, one set of settings, no game-specific knowledge.
+   Cost: clipping hides how big a reward is (Skiing; key vs door in Montezuma).
+   Games start at random points (--desync_steps): otherwise all 256 games run in lockstep
+   and the data is far less varied (seen on Freeway).
+
+2. Torso + LayerNorm (model.Torso)
+   The standard DQN convolution stack with LayerNorm after every layer.
+   Problem addressed: stable Q-learning WITHOUT a target network (as in PQN).
+
+3. PQN-style update loop (model.make_update, train)
+   Play 256 games x 8 steps (2,048 moves), compute Q(lambda) targets (lambda 0.65,
+   gamma 0.99), then 4 epochs x minibatches of 256 new moves (+768 replayed). One gradient
+   step per 64 moves, learning rate falling linearly to 0.
+   Problem addressed: learning enough per frame. Our earlier 1,024-game loop learned far
+   too little per frame (Beam Rider plateau ~1,700); the same code as plain PQN reached
+   7,801, matching CleanRL's PQN (7,675).
+
+4. Score network = sub-ensemble: 8 heads on one shared torso + fixed random priors
+   (model.QEnsemble, --num_heads 8 --prior_scale 0.5 --mask_prob 0.5)
+   Each head is a linear layer on the shared torso; each also gets a fixed, never-trained
+   random network added (prior), and each head trains on a random half of the data (mask).
+   Problem addressed: epistemic uncertainty ("have I seen this?"). Where the agent has
+   data, the heads learn to cancel their priors and agree; on unfamiliar screens the priors
+   keep them apart. The disagreement is a novelty signal that works BEFORE any reward
+   (first-key test: 7/8 vs about half for Model 3 alone). Built by hand because probly's
+   sub-ensemble transform does not work with Flax.
+
+5. Curiosity network (separate Q-network, model.setup: int_net)
+   Learns the value of future curiosity rewards, so the agent heads TOWARD unfamiliar places
+   many steps away, not just reacts to the current screen (as in NGU/Agent57). Kept separate
+   from the score network so curiosity never distorts the score values the tests use.
+   Strengths are mixed per game: a quarter of the training games act with strength 0 (pure
+   score network), the others 0.1-1.
+   Problem addressed: exploration far from rewards; keeping honest score values.
+
+6. Model 3: error predictor (model.setup: err_net)
+   A network that predicts how wrong the score network is on each screen (trained on the
+   score network's actual error). Its prediction is a curiosity reward: go where the score
+   estimate is wrong.
+   Problem addressed: once rewards exist, steer toward places where the value is uncertain
+   (aleatoric + epistemic error), not just unseen ones.
+   Limits found: inert before the first reward (no errors to learn from), and blind to
+   errors that are self-consistent under bootstrapping (Montezuma doorway).
+
+7. Combined curiosity bonus (--bonus both)
+   Disagreement (unfamiliar) and Model 3 (wrong) are each normalised by their own running
+   spread, then averaged, so neither dominates just by scale.
+   Problem addressed: novelty to find the first rewards, error to refine afterwards.
+   Optional: --shared 1 puts the curiosity and error heads on the score torso (one backbone);
+   first-key test 6/8, same as separate networks.
+
+8. Prioritised sequence replay (--replay 1, R2D2-style)
+   Every game's last 512 steps are kept; each update also learns from 3 replayed moves per
+   new one, in 8-step sequences drawn by the score network's error, targets recomputed with
+   the current network.
+   Problem addressed: rare rewards were seen once and forgotten. Original Venture: 0 without
+   replay, 681 with it.
+
+9. Reward memory (--reward_memory 64 --reward_memory_lead 256 --reward_memory_keep mixed)
+   A separate memory of stretches that led to a reward (256 steps before it + the rewarded
+   rollout); a quarter of the replayed sequences come from it.
+   Problem addressed: in sparse games the main replay soon holds no rewarded moves at all
+   (original Montezuma: the key was found, then replay held 0 rewards for 9M steps).
+   "mixed": half the slots keep the stretches with the most points (raw score, used only to
+   decide what to keep; learning stays clipped), half the rarest kinds of reward, so a few
+   valuable routes (a door) are not pushed out by many common ones (the key).
+
+10. Bootstrap rule (--double_q 0 / 1 / 2)
+   0: each head uses its own best next action - overestimates (picks out noise; measured
+      ~+0.034 per step on Montezuma, inflating values to ~2 with nothing earned; Venture
+      values ~7.5 before any reward).
+   1: a neighbouring head picks the action - removes about twice that, i.e. underestimates
+      (behind an earlier Beam Rider plateau with 8 heads).
+   2: the heads' mean picks the action (the test games' rule), each head scores it - removes
+      about the measured bias. Under test on Montezuma.
+
+11. Practical
+   Pause/resume snapshots every 10 minutes (PAUSE file), stop at a target score
+   (--stop_at_target 1 --target_score X), tests at checkpoints, colour/grayscale, original
+   Atari via ale-py (--ale 1).
+
+
+PART 3: TO DO
+=============
+- Venture, Beam Rider: finish the human-score runs (queued).
+- Montezuma: evaluate the --double_q 2 continuation (values, doorway shuttling, tests at 40M
+  and 45M); if confirmed, use --double_q 2 for all games (the four games above human were
+  trained with --double_q 0).
+- Skiing: needs unclipped, rescaled rewards and a longer horizon (general recipe change).
+- Pitfall!, Private Eye, Solaris: original game only (ale-py).
+- More seeds for the report (all results above are 1 seed).
