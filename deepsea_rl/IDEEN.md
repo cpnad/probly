@@ -82,6 +82,9 @@ von Unwissen. Daraus:
   unverfälscht. → T61
 - **I55 Mehr Prüfsteine.** MinAtar (kleine Atari-Spiele, schnell) und MiniGrid (seltene Belohnungen, Labyrinthe)
   in die Testreihe, damit „universell“ belegt ist. → T62
+- **I56 Subensemble mit normierter Uneinigkeit.** Unser Subensemble verlor σ, sobald UCB übernahm (T3). Der
+  Atari-Branch normiert die Uneinigkeit durch ihre laufende Streuung, dann bremst schrumpfendes σ die Erkundung
+  nicht. Mit großen Netzen (I52) wird das Subensemble der billige Weg zu vielen Köpfen. → T63
 - Rauschen und Unwissen trennen gibt es schon als I21 (→ T13).
 
 ## Unsicherheitsquellen aus probly

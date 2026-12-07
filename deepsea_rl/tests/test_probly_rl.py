@@ -482,8 +482,8 @@ def test_dueling_network_and_its_ensemble():
     assert isinstance(members[0].net, DuelingHead)
     assert not torch.equal(members[0].net.value.weight, members[1].net.value.weight)  # eigene Gewichte
     assert len(agent.learn().episode_returns) == 20
-    with pytest.raises(ValueError, match="dueling"):
-        UncertaintyDQN(**deepsea(), uncertainty="subensemble", config=_cfg(dueling=True), prior_scale=0.0)
+    with pytest.raises(ValueError, match="noisy"):  # Dueling kann das Subensemble seit T63, NoisyNets nicht
+        UncertaintyDQN(**deepsea(), uncertainty="subensemble", config=_cfg(noisy=True), prior_scale=0.0)
 
 
 def test_noisy_layers_are_random_in_training_and_fixed_in_evaluation():
@@ -587,3 +587,15 @@ def test_bandit_runs_and_records_one_choice_per_episode():
     result = UncertaintyDQN(**deepsea(), config=cfg).learn()
     assert len(result.bandit_choices) == len(result.episode_returns)
     assert set(result.bandit_choices) == {0, 1}
+
+
+def test_subensemble_with_dueling_heads_shares_the_backbone():
+    from probly_rl.adapters.subensemble import DuelingLinear
+
+    cfg = AgentConfig(total_steps=300, eval_points=1, eval_episodes=1, hidden=16, dueling=True, train_backbone=True)
+    agent = UncertaintyDQN(**deepsea(), uncertainty="subensemble", config=cfg)
+    members = agent.model.q.members
+    bodies = [m.net if hasattr(m, "net") else m for m in members]
+    assert all(isinstance(b[1], DuelingLinear) for b in bodies)
+    assert all(b[0] is bodies[0][0] for b in bodies)
+    agent.learn()

@@ -272,6 +272,10 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   prüfen, Zeit messen.
 - [ ] **T61** Neugier mit Weitblick (I54): eigener Wertkopf für die Unsicherheit, auf Deep Sea 20×20 und 25×25.
 - [ ] **T62** Mehr Prüfsteine (I55): MinAtar und MiniGrid in `envs.py` und die Testreihe.
+- [ ] **T63** Subensemble nachschärfen (`sh run_t63.sh`, Nacht 08./09.12.). Am 02.12. (T3) löste es 7 bis 8/10 statt
+  10/10, σ fiel auf ein Viertel. Der Atari-Branch macht dasselbe erfolgreich, normiert aber die Uneinigkeit.
+  Testreihe mit 20 Seeds: Subensemble wie am 02.12., mit normiertem σ (`ucb_scale=sigma`), mit dem Standard
+  (Dueling-Köpfe seit 07.12.) und mit Standard + größeren Voreinstellungen (B), dazu Rechenzeit gegen das Ensemble.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

@@ -53,6 +53,20 @@ class SharedBackboneQ(QEnsemble):
         return torch.stack(out)
 
 
+class DuelingLinear(nn.Module):
+    """Dueling head of a subensemble member: Q = V(h) + A(h, a) - mean_a A(h, a) (Wang et al., 2016)."""
+
+    def __init__(self, n_in: int, n_actions: int) -> None:
+        """Value stream (n_in -> 1) and advantage stream (n_in -> n_actions) on the shared features."""
+        super().__init__()
+        self.value, self.advantage = nn.Linear(n_in, 1), nn.Linear(n_in, n_actions)
+
+    def forward(self, h: torch.Tensor) -> torch.Tensor:
+        """Q-values (B, A) from the shared features h (B, n_in)."""
+        a = self.advantage(h)
+        return self.value(h) + a - a.mean(dim=-1, keepdim=True)
+
+
 def _unfreeze_backbone(members: nn.ModuleList) -> None:
     """Replace probly's frozen backbone wrapper by the plain backbone, shared by all members."""
     backbone = members[0][0].module  # probly wraps the backbone; the wrapper runs it under no_grad
@@ -75,14 +89,24 @@ def build_subensemble(
     ``cfg.train_backbone`` decides whether the shared backbone learns; ``prior_scale`` (default
     ``cfg.prior_scale``) adds a fixed random prior network per member.
     """
-    if cfg.dueling or cfg.noisy:
-        msg = "dueling and noisy networks are only supported by the ensemble adapter."
+    if cfg.noisy:
+        msg = "noisy networks are only supported by the ensemble adapter."
+        raise ValueError(msg)
+    if cfg.dueling and net is not None:
+        msg = "dueling in the subensemble needs the default network; build the dueling heads into your own net."
         raise ValueError(msg)
     make = net if net is not None else (lambda: mlp(obs_dim, cfg.hidden, n_actions, cfg.layers))
     k = cfg.num_members if num_members is None else num_members
     prior = cfg.prior_scale if prior_scale is None else prior_scale
     members = subensemble(make(), num_heads=k, head_layer=1, reset_params=True)
     shared = all(isinstance(m, nn.Sequential) and len(m) == 2 and m[0] is members[0][0] for m in members)
+    if cfg.dueling:  # every head becomes a value and an advantage stream on the shared features
+        if not shared:
+            msg = "dueling in the subensemble needs members of the form Sequential(backbone, head)."
+            raise ValueError(msg)
+        for m in members:
+            n_in = [layer for layer in m[1].modules() if isinstance(layer, nn.Linear)][0].in_features
+            m[1] = DuelingLinear(n_in, n_actions)
     if cfg.train_backbone:
         if not shared:
             msg = "train_backbone needs members of the form Sequential(backbone, head) with one shared backbone."
