@@ -253,7 +253,11 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   - [ ] LunarLander mit Zoo-Einstellungen: kleineres β (0.5) und `mask_prob` 1.0, um den Absturz zu verstehen.
   - [ ] Bootstrap-Regel wie im Atari-Branch (`--double_q 2`: das Mittel der Köpfe wählt die nächste Aktion) auf
     LunarLander und der Testreihe ausprobieren.
-  - [ ] probly: Subensemble mit Flax geht laut Atari-Branch nicht. Nachstellen, dann Issue oder Beitrag.
+  - [x] probly: Subensemble mit Flax geht laut Atari-Branch nicht. Nachstellen, dann Issue oder Beitrag.
+    *Nachgestellt 07.12.: probly kann Flax NNX, nicht Linen (der Atari-Agent ist Linen); auch über
+    `nnx.bridge` scheitert es. Issue-Entwurf: `docs/probly_beitrag/issue_flax_linen.md`. Absenden, sobald das
+    Ziel-Repo geklärt ist (wie T8).*
+  - [ ] T57: Sicherheits-Fallback auf LunarLander und Bootstrap nach dem Mittel (`sh run_t57.sh`, läuft 07.12.).
   - [ ] Gemeinsame Testumgebungen anbieten: LunarLander und Freeway gibt es jetzt in zwei Branches. Unser
     Bewertungsprotokoll (`suite.py`: 10 Punkte, 3 Episoden, Normierung, IQM) als Vorschlag für alle.
   - [ ] Fragen an die anderen Branches für den 21.12.: Atari ohne Unsicherheit (1 Kopf, ohne Neugier) als
