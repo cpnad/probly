@@ -123,10 +123,12 @@ agent = UncertaintyDQN(env, config=cfg)
 ```
 
 Es misst die Größe von Beobachtung und Aktionen, die Episodenlänge und wie oft Zufall auf eine deutlich bessere
-Belohnung stößt. Daraus folgen Netzgröße, Batch, Trainingstakt, Länge der ε-Phase (länger, wenn die Erkundung
+Belohnung stößt. Daraus folgen Takt des Zielnetzes, Start des Lernens, Puffergröße, Länge der ε-Phase (länger, wenn die Erkundung
 schwer ist) und die Zahl der Bewertungsepisoden. Eigene Werte gehen vor: `auto.config(env, 50_000, beta=1.0)`.
-Eine schnelle Suche über mehrere Kandidaten (Stufe 2) kommt, sobald die laufenden Versuche zu größeren Netzen und
-zum Banditen ausgewertet sind.
+Das Netz bleibt beim Standard (128 × 1). Ein großes Netz (256 × 2) war auf der Testreihe insgesamt nicht gesichert
+besser, half auf MountainCar und Acrobot und schadete CartPole (T59). Bei großen Beobachtungen schlägt `auto` es
+deshalb nur als Hinweis vor. Eine schnelle Suche über mehrere Kandidaten,
+zum Beispiel das große Netz, ist als Stufe 2 geplant (T64).
 
 ## Die wichtigsten Einstellungen
 
@@ -139,7 +141,7 @@ Alles steht in `AgentConfig` (`probly_rl/config.py`, jedes Feld mit Kommentar). 
 | `prior_scale` | 3.0 | Gewicht der festen Prior-Netze; **nicht abschalten** (siehe unten) |
 | `switch_frac` und `eps_decay_frac` | 0.3 | Anteil des Budgets mit ε-greedy, danach UCB bzw. Thompson + UCB |
 | `beta` | 2.0 | Gewicht der Unsicherheit in UCB: Q̄ + β·σ |
-| `hidden`, `layers` | 128, 1 | Netz; bei größeren Aufgaben 256 und 2 |
+| `hidden`, `layers` | 128, 1 | Netz; 256 und 2 hilft auf manchen Aufgaben (MountainCar, Acrobot), auf anderen nicht (CartPole, T59): ausprobieren |
 | `lr`, `batch_size`, `gamma`, `target_update_steps`, `train_every` | 5e-4, 64, 0.99, 500, 1 | wie bei DQN |
 
 Die Unsicherheitsquelle wählt `uncertainty=`: `"ensemble"` (Standard), `"subensemble"` (ein Rumpf, mehrere
@@ -251,7 +253,7 @@ Eine weitere probly-Methode kommt als Adapter dazu (`probly_rl.adapters.Uncertai
 | `ModuleNotFoundError: probly_contrib` | Nur den Ordner `probly_rl` kopiert. Besser das Paket installieren (siehe Einrichten). |
 | `Only discrete action spaces are supported` | Stufenlose Aktionen: `DiscretizeActions` davor, oder Andockstelle 2 mit PPO/SAC. |
 | `Observation space ... is not supported` | Beobachtung als `Dict` oder `Tuple`: vorher `gymnasium.wrappers.FlattenObservation`. |
-| Der Agent lernt nichts | Zu wenig Budget, oder die Belohnungen sind sehr groß oder sehr klein. Mit `num_members=1` (normaler DQN) gegenprüfen. Die Voreinstellungen sind auf kleine Netze ausgelegt; für größere Aufgaben `hidden=256, layers=2`. |
+| Der Agent lernt nichts | Zu wenig Budget, oder die Belohnungen sind sehr groß oder sehr klein. Mit `num_members=1` (normaler DQN) gegenprüfen. Die Voreinstellungen sind auf kleine Netze ausgelegt; für größere Aufgaben `hidden=256, layers=2` ausprobieren. |
 | Viel langsamer als DQN | Das Ensemble rechnet 5 Netze. `uncertainty="subensemble"` ist billiger (ein Rumpf, mehrere Köpfe). |
 | Die Unsicherheit schadet (z. B. Abstürze beim Landen) | Gezielte Erkundung lohnt nicht, wo Fehler teuer sind. `beta` kleiner oder normaler DQN (`num_members=1`). Ein Regler hilft im Test (Andockstelle 3, `fallback_eval=True`), im Training hat er dem Standard in T57 geschadet. |
 

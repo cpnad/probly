@@ -23,12 +23,14 @@ mountaincar (50000 Schritte)
   * standard_zoo   0.60   Median   -127.2   oben 15/20
   * standard_zoo_spaet   0.37   Median   -188.7   oben 10/20
   * standard_zoo_mittel   0.16   Median   -200.0   oben 4/20
+  * standard_zoo_bandit   0.39   Median   -183.2   oben 11/20
     basis gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
     standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.047
     basis_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
     standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.533, Fisher p = 0.047
     standard_zoo_spaet gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.003, Fisher p = 0.000
     standard_zoo_mittel gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
+    standard_zoo_bandit gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.049, Fisher p = 0.001
 
 acrobot (30000 Schritte)
     dqn            0.63   Median   -133.5   gescheitert 7/20
@@ -41,12 +43,14 @@ acrobot (30000 Schritte)
   * standard_zoo   1.05   Median    -78.0   gescheitert 0/20
   * standard_zoo_spaet   1.05   Median    -79.2   gescheitert 0/20
   * standard_zoo_mittel   1.05   Median    -81.3   gescheitert 0/20
+  * standard_zoo_bandit   1.04   Median    -79.5   gescheitert 0/20
     basis gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.705
     standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.850
     basis_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.189
     standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.008
     standard_zoo_spaet gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.019
     standard_zoo_mittel gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.042
+    standard_zoo_bandit gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.027
 
 cartpole (20000 Schritte)
     dqn            0.34   Median    169.5   
@@ -59,12 +63,14 @@ cartpole (20000 Schritte)
   * standard_zoo   0.46   Median    166.7   
   * standard_zoo_spaet   0.54   Median    194.5   
   * standard_zoo_mittel   0.64   Median    290.5   
+  * standard_zoo_bandit   0.30   Median    121.5   
     basis gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.026
     standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.038
     basis_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000
     standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.019
     standard_zoo_spaet gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.037
     standard_zoo_mittel gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.323
+    standard_zoo_bandit gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000
 
 lunarlander (50000 Schritte)
     dqn            0.49   Median     -9.3   
@@ -77,12 +83,14 @@ lunarlander (50000 Schritte)
   * standard_zoo   0.46   Median     17.1   
   * standard_zoo_spaet   0.16   Median    -26.2   
   * standard_zoo_mittel   0.61   Median     51.5   
+  * standard_zoo_bandit  -0.10   Median   -158.5   
     basis gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
     standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
     basis_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.003
     standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.024
     standard_zoo_spaet gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.002
     standard_zoo_mittel gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.164
+    standard_zoo_bandit gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
 
 Gesamtwert über die fünf Umgebungen (IQM der normierten Endwerte, 95-%-Intervall)
     dqn           0.22 [0.18, 0.28]
@@ -104,12 +112,15 @@ Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es k
   * standard_zoo  0.75 [0.63, 0.84]
   * standard_zoo_spaet  0.64 [0.53, 0.76]
   * standard_zoo_mittel  0.72 [0.59, 0.83]
+  * standard_zoo_bandit  0.49 [0.37, 0.60]
     sb3_dqn       0.54 [0.43, 0.65]
   basis_zoo − dqn_zoo: -0.14 [-0.30, +0.03]
   standard_zoo − dqn_zoo: +0.16 [+0.00, +0.30]
   standard_zoo_spaet − dqn_zoo: +0.05 [-0.10, +0.21]
   standard_zoo_spaet − standard_zoo: -0.10 [-0.26, +0.06]
   standard_zoo_mittel − standard_zoo: -0.03 [-0.19, +0.14]
+  standard_zoo_bandit − standard_zoo: -0.26 [-0.41, -0.10]
+  standard_zoo_bandit − dqn_zoo: -0.10 [-0.26, +0.06]
   standard_zoo − sb3_dqn: +0.20 [+0.05, +0.35]
   dqn_zoo − sb3_dqn: +0.05 [-0.11, +0.21]
 
@@ -123,4 +134,4 @@ T57: LunarLander mit Sicherheits-Fallback (Regler aus Gymnasium, Quantil 0.9)
   dqn_zoo_fb_zufall              0.83    189.5              10.0%              -   0.005 / 0.543
   dqn_zoo_fb_zufall_test         0.96    223.4              10.0%           9.8%   0.000 / 0.072
 
-Rechenzeit je Lauf im Mittel: dqn 25 s, basis 168 s, standard 207 s, sb3_dqn 35 s, sb3_ppo 7 s, sb3_zaehler 28 s, dqn_zoo 45 s, basis_zoo 355 s, standard_zoo 433 s, standard_zoo_spaet 478 s, standard_zoo_mittel 440 s
+Rechenzeit je Lauf im Mittel: dqn 25 s, basis 168 s, standard 207 s, sb3_dqn 35 s, sb3_ppo 7 s, sb3_zaehler 28 s, dqn_zoo 45 s, basis_zoo 355 s, standard_zoo 433 s, standard_zoo_spaet 478 s, standard_zoo_mittel 440 s, standard_zoo_bandit 394 s

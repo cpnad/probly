@@ -111,6 +111,15 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
   CartPole und LunarLander etwas besser, nicht gesichert.
 - [Protokoll](versuche/2026-12-07_t57.md).
 
+### T58 und T59 (fertig 07.12., 20:54): Bandit und großes Netz werden nicht Voreinstellung
+
+- **Bandit über β (T58):** Testreihe −0.06 (nicht gesichert), mit Zoo-Einstellungen −0.26 (gesichert). Er wählt
+  auf dichten Aufgaben meist β = 0, und es wird trotzdem nicht besser.
+- **Großes Netz (T59):** +0.07 nicht gesichert. Besser auf MountainCar und Acrobot, gesichert schlechter auf
+  CartPole, Deep Sea 16 statt 19 von 20. `auto` wählt es deshalb nicht mehr nach dem Budget.
+- probly gegen DQN mit großem Netz: 0.73 gegen 0.33. Der Gewinn durch probly hängt nicht an den kleinen Netzen.
+- [Protokoll](versuche/2026-12-07_t58_t59.md).
+
 ## Was gebaut wurde
 
 - **`probly_rl`** (der Baukasten):
@@ -156,7 +165,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 ## Offene Todos
 
 **Bis zur Vorstellung am 21.12.**
-- T58 und T59 auswerten (Nacht 07./08.12.): Bandit über β, größere Voreinstellungen.
+- T63 (Subensemble, Nacht 08./09.12.) und T64 Stufe 2 (Suche über Kandidaten, darunter das große Netz).
 - Folien auf die Geschichte über alle Branches umbauen, mit Querschnitt-Tabelle und LunarLander (T1, T5).
 - Mit dem Team klären:
   - Ablage von `probly_rl` (T2).

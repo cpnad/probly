@@ -71,9 +71,11 @@ von Unwissen. Daraus:
 - **I51 Erkundung, die sich selbst einstellt.** Ein kleiner Bandit wählt je Episode die Stärke der Erkundung
   (z. B. β ∈ {0, 0.5, 2}, β = 0 heißt dem Mittel folgen) und lernt aus den Returns, welche sich lohnt, wie der
   Meta-Controller in Agent57. Auf LunarLander sollte er die Erkundung herunterdrehen, auf Deep Sea hoch. → T58
+  *Geprüft 07.12.: wählt sinnvoll, hilft aber nicht (−0.06, mit Zoo-Einstellungen −0.26).*
 - **I52 Bessere Voreinstellungen.** Netz 256×256, Batch 128, Target alle 250 Schritte, Training alle 4 Schritte
   mit 4 Updates, wie im rl-baselines3-zoo für Acrobot und LunarLander, als ein Standard für alle Umgebungen.
   Später vielleicht automatisch nach Größe der Beobachtung und Budget. → T59
+  *Geprüft 07.12.: +0.07 nicht gesichert, je nach Aufgabe besser oder schlechter; Kandidat für die Suche in T64.*
 - **I53 Ensemble in einem Rechenschritt.** Die Mitglieder als ein Netz mit gestapelten Gewichten
   (`torch.func.stack_module_state` und `vmap`), dazu mehrere Umgebungen parallel wie bei PQN. Erwartet 3- bis
   5-mal schneller. → T60

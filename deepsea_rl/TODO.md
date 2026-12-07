@@ -271,11 +271,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     Bewertungsprotokoll (`suite.py`: 10 Punkte, 3 Episoden, Normierung, IQM) als Vorschlag für alle.
   - [ ] Fragen an die anderen Branches für den 21.12.: Atari ohne Unsicherheit (1 Kopf, ohne Neugier) als
     Vergleich; simglucose ein zweiter probly-Seed; Ball-Catching die Ergebnisdateien ins Repo.
-- [ ] **T58** Erkundung, die sich selbst einstellt: Bandit über β je Episode (I51). Bauen, auf LunarLander und
-  Deep Sea prüfen, dann die Testreihe (Nacht 07./08.12.).
-- [ ] **T59** Bessere Voreinstellungen (I52): Standard mit Netz 256×256, Batch 128, Target 250, Training alle 4
+- [x] **T58** Erkundung, die sich selbst einstellt: Bandit über β je Episode (I51). Bauen, auf LunarLander und
+  Deep Sea prüfen, dann die Testreihe (Nacht 07./08.12.). *Ausgewertet 07.12.: hilft nicht (Testreihe −0.06,
+  Zoo −0.26 gesichert, LunarLander −0.10 statt 0.46), obwohl er dort meist β = 0 wählt
+  ([Protokoll](docs/versuche/2026-12-07_t58_t59.md)).*
+- [x] **T59** Bessere Voreinstellungen (I52): Standard mit Netz 256×256, Batch 128, Target 250, Training alle 4
   Schritte mit 4 Updates auf der Testreihe, gegen den Standard; dazu DQN mit denselben Einstellungen, damit der
-  Gewinn durch probly ehrlich bleibt (Nacht 07./08.12.).
+  Gewinn durch probly ehrlich bleibt (Nacht 07./08.12.). *Ausgewertet 07.12.: +0.07 nicht gesichert; hilft
+  MountainCar und Acrobot, schadet CartPole (p < 0.001), Deep Sea 16 statt 19 von 20. Keine Voreinstellung;
+  `auto` wählt es nicht mehr nach dem Budget. probly gegen DQN mit B: 0.73 gegen 0.33.*
 - [ ] **T60** Ensemble in einem Rechenschritt (I53): `vmap` über gestapelte Gewichte, bitgleiche Ergebnisse
   prüfen, Zeit messen.
 - [ ] **T61** Neugier mit Weitblick (I54): eigener Wertkopf für die Unsicherheit, auf Deep Sea 20×20 und 25×25.
@@ -289,7 +293,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     *Gebaut 07.12.: unterscheidet schwere von leichter Erkundung richtig auf CartPole, MountainCar, LunarLander,
     Acrobot, Deep Sea, FrozenLake; Tests in `tests/test_probly_rl.py`.*
   - [ ] Stufe 2: schnelle Suche (Successive Halving) über wenige Kandidaten. Eine Einstellung ersetzt die
-    Voreinstellung nur, wenn sie mit mehreren Seeds klar besser ist (Lehre aus T16). Kandidaten nach T58/T59 festlegen.
+    Voreinstellung nur, wenn sie mit mehreren Seeds klar besser ist (Lehre aus T16). Kandidaten nach T58/T59:
+    das große Netz (B), weil es je nach Aufgabe hilft oder schadet; ε-Phase 0.15 oder 0.3. Nicht der Bandit.
   - [ ] Regeln prüfen: `auto.config` gegen den Standard auf der Testreihe (ehrlich, ob die Regeln helfen).
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
