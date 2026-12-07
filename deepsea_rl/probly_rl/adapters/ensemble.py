@@ -296,7 +296,12 @@ class EnsembleAdapter(UncertaintyAdapter):
         q = self.q(s).gather(2, idx).squeeze(2)  # (K, B)
         with torch.no_grad():
             q_next_target = target.q(s2)  # (K, B, A)
-            if cfg.double_dqn:
+            if cfg.double_dqn and cfg.bootstrap_action == "mean":
+                # the mean of the members chooses, every member scores it: picking the noisiest of each
+                # member's own maxima overestimates (measured in the Atari branch on Montezuma)
+                best = self.q(s2).mean(0, keepdim=True).argmax(dim=2, keepdim=True).expand(k, -1, -1)
+                q_next = q_next_target.gather(2, best).squeeze(2)
+            elif cfg.double_dqn:
                 best = self.q(s2).argmax(dim=2, keepdim=True)  # every member chooses itself
                 q_next = q_next_target.gather(2, best).squeeze(2)
             else:

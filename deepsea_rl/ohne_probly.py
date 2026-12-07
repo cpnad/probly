@@ -60,9 +60,20 @@ OURS = {"dqn": "dqn", "basis": "ens_switch_prior", "standard": STANDARD}
 # unsere Agenten mit den Zoo-Einstellungen für DQN (Netz, Lernrate, Batch, Puffer, Target, Trainingstakt, ε)
 # Name -> (Einstellung, zusätzliche Werte); *_spaet: Wechsel zu UCB erst nach 30 % statt 12 bis 20 %
 OURS_ZOO = {"dqn_zoo": ("dqn", {}), "basis_zoo": ("ens_switch_prior", {}), "standard_zoo": (STANDARD, {}),
-            "standard_zoo_spaet": (STANDARD, {"eps_decay_frac": 0.3, "switch_frac": 0.3})}
+            "standard_zoo_spaet": (STANDARD, {"eps_decay_frac": 0.3, "switch_frac": 0.3}),
+            # T57: Bootstrap-Regel aus dem Atari-Branch (das Mittel der Mitglieder wählt die nächste Aktion)
+            "standard_zoo_mittel": (STANDARD, {"bootstrap_action": "mean"}),
+            # T57: Sicherheits-Fallback auf LunarLander (Regler aus Gymnasium), 10 % der Schritte
+            "standard_zoo_fb": (STANDARD, {"fallback_controller": "lunar_heuristic"}),
+            "standard_zoo_fb_test": (STANDARD, {"fallback_controller": "lunar_heuristic", "fallback_eval": True}),
+            "standard_zoo_fb_zufall": (STANDARD, {"fallback_controller": "lunar_heuristic", "fallback_rule": "random"}),
+            "dqn_zoo_fb_zufall": ("dqn", {"fallback_controller": "lunar_heuristic", "fallback_rule": "random"}),
+            "dqn_zoo_fb_zufall_test": ("dqn", {"fallback_controller": "lunar_heuristic", "fallback_rule": "random",
+                                               "fallback_eval": True})}
+FALLBACK_SETUPS = [s for s in OURS_ZOO if "_fb" in s]  # nur LunarLander
 ZOO_ENVS = ("mountaincar", "acrobot", "cartpole", "lunarlander")
-WITH_PROBLY = ("basis", "standard", "basis_zoo", "standard_zoo", "standard_zoo_spaet")
+WITH_PROBLY = ("basis", "standard", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "standard_zoo_mittel",
+               "standard_zoo_fb", "standard_zoo_fb_test", "standard_zoo_fb_zufall")
 SB3 = ("sb3_dqn", "sb3_ppo", "sb3_zaehler")
 COUNT_ENVS = ("deepsea15", "mountaincar")
 BUDGETS = {
@@ -259,6 +270,8 @@ def jobs_for(budget: str, setups: list[str], seeds: list[int]) -> list[tuple]:
         for env in ENVS:
             if (setup == "sb3_zaehler" and env not in COUNT_ENVS) or (setup in OURS_ZOO and env not in ZOO_ENVS):
                 continue
+            if setup in FALLBACK_SETUPS and env != "lunarlander":
+                continue
             steps = BUDGETS[budget][env]
             for s in seeds:
                 path = path_for(budget, setup, env, s)
@@ -347,9 +360,37 @@ def success(env: str, ends: np.ndarray) -> str:
     return ""
 
 
+def fallback_report(budget: str, seeds: list[int], refs: dict) -> list[str]:
+    """T57: LunarLander mit Sicherheits-Fallback, gegen dieselben Läufe ohne."""
+    names = ["dqn_zoo", "standard_zoo", *FALLBACK_SETUPS]
+    rows = {}
+    for st in names:
+        paths = [path_for(budget, st, "lunarlander", s) for s in seeds]
+        if all(p.exists() for p in paths):
+            rows[st] = [json.loads(p.read_text()) for p in paths]
+    if len(rows) <= 2:
+        return []
+    lines = ["", "T57: LunarLander mit Sicherheits-Fallback (Regler aus Gymnasium, Quantil 0.9)",
+             f"  {'Einstellung':26} {'normiert':>8} {'Median':>8} {'Fallback Training':>18} {'Fallback Test':>14}"
+             "   p gegen standard_zoo / dqn_zoo"]
+    ends = {st: np.array([r["eval_returns"][-1] for r in rs]) for st, rs in rows.items()}
+    for st, rs in rows.items():
+        train = np.mean([r.get("fallback_steps", 0) / r["total_steps"] for r in rs])
+        test = [np.mean(r["fallback_eval_rate"][-1:]) for r in rs if r.get("fallback_eval_rate")]
+        ps = []
+        for other in ("standard_zoo", "dqn_zoo"):
+            if other in ends and other != st:
+                ps.append(f"{mannwhitneyu(ends[st], ends[other], alternative='two-sided').pvalue:.3f}")
+            else:
+                ps.append("-")
+        lines.append(f"  {st:26} {normalize(ends[st], refs['lunarlander']).mean():8.2f} {np.median(ends[st]):8.1f} "
+                     f"{100 * train:17.1f}% {(f'{100 * np.mean(test):.1f}%' if test else '-'):>14}   {' / '.join(ps)}")
+    return lines
+
+
 def report(budget: str, seeds: list[int]) -> str:
     refs = references(ENVS, SUITE_OUT)
-    setups = list(OURS) + list(SB3) + list(OURS_ZOO)
+    setups = [st for st in list(OURS) + list(SB3) + list(OURS_ZOO) if st not in FALLBACK_SETUPS]
     data = {st: {env: v for env in ENVS if (v := load(budget, st, env, seeds)) is not None} for st in setups}
     lines = [f"T54, Budget {budget}, Seeds {seeds[0]} bis {seeds[-1]} ({len(seeds)} je Umgebung)",
              "Normierter Return am Ende (Mittel), Rohwert im Median, Erfolg; * = mit probly", ""]
@@ -401,7 +442,7 @@ def report(budget: str, seeds: list[int]) -> str:
             if st in ends_of and "standard" in ends_of:
                 d, dlo, dhi = iqm_diff_interval(ends_of["standard"], ends_of[st])
                 lines.append(f"  standard − {st}: {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}]")
-    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "sb3_dqn")
+    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "standard_zoo_mittel", "sb3_dqn")
            if all(e in data[st] for e in ZOO_ENVS)]
     if "dqn_zoo" in zoo:
         lines += ["", "Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es keine): IQM über "
@@ -412,10 +453,12 @@ def report(budget: str, seeds: list[int]) -> str:
             mark = "*" if st in WITH_PROBLY else " "
             lines.append(f"  {mark} {st:12} {iqm(np.concatenate(z[st])):5.2f} [{lo:.2f}, {hi:.2f}]")
         for a, b in (("basis_zoo", "dqn_zoo"), ("standard_zoo", "dqn_zoo"), ("standard_zoo_spaet", "dqn_zoo"),
-                     ("standard_zoo_spaet", "standard_zoo"), ("standard_zoo", "sb3_dqn"), ("dqn_zoo", "sb3_dqn")):
+                     ("standard_zoo_spaet", "standard_zoo"), ("standard_zoo_mittel", "standard_zoo"),
+                     ("standard_zoo", "sb3_dqn"), ("dqn_zoo", "sb3_dqn")):
             if a in z and b in z:
                 d, dlo, dhi = iqm_diff_interval(z[a], z[b])
                 lines.append(f"  {a} − {b}: {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}]")
+    lines += fallback_report(budget, seeds, refs)
     secs = {st: np.mean([json.loads(p.read_text())["seconds"] for env in ENVS for s in seeds
                          if (p := path_for(budget, st, env, s)).exists()] or [np.nan]) for st in setups}
     lines += ["", "Rechenzeit je Lauf im Mittel: " + ", ".join(f"{st} {v:.0f} s" for st, v in secs.items()

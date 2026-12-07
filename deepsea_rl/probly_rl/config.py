@@ -61,6 +61,12 @@ class AgentConfig:
     updates_per_step: int = 1  # updates per training step; >1 = more compute, same experience
     learning_starts: int = 64
     double_dqn: bool = True
+    bootstrap_action: str = "own"  # ensemble, double DQN: "own" every member picks its next action, "mean" the mean does
+    fallback_controller: str = ""  # name of a safety controller the caller resolves (e.g. "lunar_heuristic"), "" = off
+    fallback_quantile: float = 0.9  # fallback acts when sigma of the chosen action is above this quantile of recent sigmas
+    fallback_rule: str = "sigma"  # "sigma", or "random": same rate, ignoring sigma (control)
+    fallback_window: int = 5000  # recent sigmas the quantile is taken over
+    fallback_eval: bool = False  # also hand uncertain steps of the greedy evaluation to the controller
     grad_clip: float = 10.0
     weighted_backup: float = 0.0  # ensemble: SUNRISE temperature T, 0 = off
     target_bonus: float = 0.0  # kappa: weight of sigma(s, a) in the learning target, 0 = off
@@ -108,6 +114,8 @@ class RunResult:
     sigma_mean: list[float] = field(default_factory=list)  # mean sigma of the visited states
     seconds: float = 0.0
     config: dict = field(default_factory=dict)
+    fallback_steps: int = 0  # training steps the safety controller acted
+    fallback_eval_rate: list[float] = field(default_factory=list)  # share of evaluation steps it acted, per eval point
 
     @property
     def final_eval(self) -> float:

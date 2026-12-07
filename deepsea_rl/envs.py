@@ -221,6 +221,23 @@ ENVS: dict[str, EnvSpec] = {
 }
 
 
+# ---------------------------------------------------------------- Sicherheits-Regler für den Fallback
+class _DiscreteLander:
+    class unwrapped:  # noqa: N801  (gymnasium.heuristic fragt env.unwrapped.continuous)
+        continuous = False
+
+
+def lunar_heuristic(obs: np.ndarray) -> int:
+    """Der fertige Regler aus Gymnasium für LunarLander (diskrete Aktionen)."""
+    from gymnasium.envs.box2d.lunar_lander import heuristic
+
+    return int(heuristic(_DiscreteLander, np.asarray(obs, dtype=np.float64)))
+
+
+#: Name in ``AgentConfig.fallback_controller`` -> Regler (Beobachtung -> Aktion)
+FALLBACKS = {"lunar_heuristic": lunar_heuristic}
+
+
 def make_env(name: str) -> Env:
     if name not in ENVS:
         raise KeyError(f"Unbekannte Umgebung {name!r}. Verfügbar: {', '.join(ENVS)}")

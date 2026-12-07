@@ -517,3 +517,45 @@ def test_prioritized_replay_samples_by_priority_and_trains():
     assert isinstance(agent.buffer, PrioritizedReplayBuffer)
     agent.learn()
     assert agent.buffer.max_priority > 1.0 or agent.buffer.priority[: agent.buffer.size].min() < 1.0
+
+
+# ---------------------------------------------------------------- Bootstrap-Regel und Sicherheits-Fallback (T57)
+def test_mean_bootstrap_equals_own_when_members_agree_and_differs_otherwise():
+    torch.manual_seed(0)
+    model = EnsembleAdapter.build(100, 2, AgentConfig(hidden=16))
+    batch = _batch()
+    own, mean = AgentConfig(hidden=16), AgentConfig(hidden=16, bootstrap_action="mean")
+    assert model.loss(batch, model, own) != model.loss(batch, model, mean)
+    same = EnsembleAdapter.build(100, 2, own)  # alle Mitglieder gleich: beide Regeln wählen dieselbe Aktion
+    for m in same.q.members[1:]:
+        m.load_state_dict(same.q.members[0].state_dict())
+    assert torch.equal(same.loss(batch, same, own), same.loss(batch, same, mean))
+
+
+def test_bootstrap_and_fallback_settings_are_checked():
+    with pytest.raises(ValueError, match="bootstrap_action"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, bootstrap_action="max"))
+    with pytest.raises(ValueError, match="fallback_rule"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, fallback_rule="sometimes"))
+    with pytest.raises(ValueError, match="needs an ensemble"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10), num_members=1, fallback=lambda obs: 0)
+
+
+def test_fallback_acts_and_is_counted():
+    calls = []
+
+    def controller(obs):
+        calls.append(obs)
+        return 1
+
+    cfg = AgentConfig(total_steps=300, eval_points=1, eval_episodes=1, hidden=16, learning_starts=50,
+                      fallback_rule="random", fallback_quantile=0.0, fallback_eval=True)
+    agent = UncertaintyDQN(**deepsea(), config=cfg, fallback=controller)
+    result = agent.learn()
+    assert result.fallback_steps == 300 - 50 + 1  # Zufallsregel mit Quantil 0: jeder Schritt ab learning_starts
+    assert result.fallback_eval_rate == [1.0]
+    sig = UncertaintyDQN(make_env("cartpole"), eval_env=make_env("cartpole"),
+                         config=AgentConfig(total_steps=400, eval_points=1, eval_episodes=1, hidden=16,
+                                            learning_starts=50, fallback_quantile=0.9),
+                         fallback=controller).learn()
+    assert 0 < sig.fallback_steps < 150  # sigma-Regel: nur die unsichersten Schritte (etwa 10 %)

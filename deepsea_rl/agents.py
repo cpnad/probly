@@ -27,7 +27,7 @@ from dataclasses import replace
 
 import torch
 
-from envs import ENVS, make_env
+from envs import ENVS, FALLBACKS, make_env
 from probly_rl import STANDARD_SETTINGS, AgentConfig, RunResult, UncertaintyDQN
 from probly_rl.adapters import backup_weight
 from probly_rl.replay import ReplayBuffer
@@ -75,6 +75,7 @@ def run(env_name: str, variant: str, seed: int, cfg: AgentConfig) -> RunResult:
         num_members=v.get("k"),  # None: Ensemble nimmt cfg.num_members, Dropout cfg.mc_samples
         prior_scale=cfg.prior_scale if v["prior"] else 0.0,
         name=variant,
+        fallback=FALLBACKS[cfg.fallback_controller] if cfg.fallback_controller else None,
     )
     result = agent.learn()
     result.env = env_name  # Registername (z. B. "cartpole"), nicht der Gymnasium-Name

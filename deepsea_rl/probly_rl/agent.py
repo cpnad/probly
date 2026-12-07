@@ -124,6 +124,7 @@ class UncertaintyDQN:
         prior_scale: float | None = None,
         name: str | None = None,
         device: torch.device | str = "cpu",
+        fallback: Callable[[np.ndarray], int] | None = None,
     ) -> None:
         """Build the model, target network, optimizer and replay buffer (see class docstring)."""
         if isinstance(explore, str) and explore not in EXPLORE_MODES:
@@ -188,6 +189,22 @@ class UncertaintyDQN:
             msg = (f"target_pessimism and per_alpha need an ensemble; {type(self.model).__name__} does not "
                    "support them. Use the ensemble or subensemble adapter.")
             raise ValueError(msg)
+        if self.cfg.bootstrap_action not in ("own", "mean"):
+            msg = f"bootstrap_action must be 'own' or 'mean', got {self.cfg.bootstrap_action!r}."
+            raise ValueError(msg)
+        if self.cfg.bootstrap_action == "mean" and not self.model.supports_target_bonus:
+            msg = f"bootstrap_action='mean' needs an ensemble; {type(self.model).__name__} does not support it."
+            raise ValueError(msg)
+        if self.cfg.fallback_rule not in ("sigma", "random"):
+            msg = f"fallback_rule must be 'sigma' or 'random', got {self.cfg.fallback_rule!r}."
+            raise ValueError(msg)
+        if fallback is not None and self.cfg.fallback_rule == "sigma" and self.model.num_members < 2:
+            msg = "fallback_rule='sigma' needs an ensemble (sigma); use fallback_rule='random' for a single network."
+            raise ValueError(msg)
+        self.fallback = fallback
+        self._fb_sigmas: deque[float] = deque(maxlen=max(1, self.cfg.fallback_window))
+        self._fb_threshold = float("inf")
+        self._fb_rng = np.random.default_rng(None if seed is None else seed + 7_777)
         if not 0.0 <= self.cfg.n_step_frac <= 1.0:
             msg = f"n_step_frac must lie in [0, 1], got {self.cfg.n_step_frac}."
             raise ValueError(msg)
@@ -292,6 +309,29 @@ class UncertaintyDQN:
         scale = 1.0 if cfg.ucb_scale == "sigma" else (self.gap_running or 0.0)
         return int((mean + cfg.beta * scale * rel).argmax())
 
+    # ------------------------------------------------------------------ safety fallback
+    def _chosen_sigma(self, obs: np.ndarray, action: int) -> float:
+        with torch.no_grad():
+            return float(sigma_of(self.model.sample(self._tensor(obs)))[0, action])
+
+    def _fallback_takes_over(self, obs: np.ndarray, action: int, learning: bool) -> bool:
+        """Whether the safety controller acts instead of ``action``.
+
+        ``fallback_rule="sigma"``: sigma of the chosen action is above the ``fallback_quantile`` of the last
+        ``fallback_window`` sigmas seen in training (the threshold is frozen for evaluation). ``"random"``:
+        with probability 1 - ``fallback_quantile``, as a control with the same rate but no information.
+        """
+        cfg = self.cfg
+        if cfg.fallback_rule == "random":
+            rng = self.rng if learning else self._fb_rng
+            return bool(rng.random() < 1.0 - cfg.fallback_quantile)
+        s = self._chosen_sigma(obs, action)
+        if learning:
+            self._fb_sigmas.append(s)
+            if len(self._fb_sigmas) >= 100:
+                self._fb_threshold = float(np.quantile(self._fb_sigmas, cfg.fallback_quantile))
+        return s > self._fb_threshold
+
     # ------------------------------------------------------------------ learning
     def bonus_now(self) -> float:
         """Current kappa of the optimistic target: falls linearly from ``target_bonus`` to 0.
@@ -325,18 +365,25 @@ class UncertaintyDQN:
     def evaluate(self) -> float:
         """Mean greedy return over ``eval_episodes`` episodes of the evaluation environment."""
         returns = []
+        use_fallback = self.fallback is not None and self.cfg.fallback_eval
+        steps = taken = 0
         self.model.train(False)  # noisy layers: evaluate with the mean weights
         for i in range(self.cfg.eval_episodes):
             obs, total = self.eval_env.reset(10_000 + i), 0.0
             for _ in range(self.eval_env.max_episode_steps):
                 with torch.no_grad():
                     a = self.model.greedy_action(self._tensor(obs))
+                if use_fallback and self._fallback_takes_over(obs, a, learning=False):
+                    a, taken = int(self.fallback(obs)), taken + 1
+                steps += 1
                 obs, r, term, trunc = self.eval_env.step(a)
                 total += r
                 if term or trunc:
                     break
             returns.append(total)
         self.model.train(True)
+        if use_fallback:
+            self.result.fallback_eval_rate.append(taken / max(1, steps))
         return float(np.mean(returns))
 
     def _start_episodes(self) -> dict[str, Any]:
@@ -386,6 +433,10 @@ class UncertaintyDQN:
         start = time.perf_counter()
         for step in range(first, last + 1):
             action, sig = self._act(ep["obs"], step, ep["member"])
+            if (self.fallback is not None and step >= cfg.learning_starts
+                    and self._fallback_takes_over(ep["obs"], action, learning=True)):
+                action = int(self.fallback(ep["obs"]))
+                result.fallback_steps += 1
             ep["sigmas"].append(sig)
             obs2, r, term, trunc = env.step(action)
             ep["pending"].append((ep["obs"], action, r, self.model.make_mask(rng)))  # mask every step, as before
