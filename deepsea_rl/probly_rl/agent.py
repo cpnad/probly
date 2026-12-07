@@ -108,6 +108,10 @@ class UncertaintyDQN:
         prior_scale: Overrides ``config.prior_scale`` (0 switches the prior networks off).
         name: Label stored in the result as ``variant``.
         device: Torch device for the networks, e.g. "cpu", "cuda" or "mps".
+        fallback: Safety controller ``obs -> action``. It acts instead of the agent when sigma of the
+            chosen action is above the ``config.fallback_quantile`` of recent sigmas (or at that rate at
+            random with ``config.fallback_rule="random"``), in training and, with ``config.fallback_eval``,
+            in the greedy evaluation. ``RunResult.fallback_steps`` counts its training steps.
     """
 
     def __init__(

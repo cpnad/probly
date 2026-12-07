@@ -16,7 +16,7 @@ STANDARD_SETTINGS: dict[str, Any] = {
 
 Dueling network, prioritized replay by TD error only, Thompson sampling with a UCB bonus after the
 epsilon phase and epsilon-z-greedy with mu = 2. Chosen on a test series of six environments, where it
-beat the defaults (ensemble with prior, epsilon-greedy then UCB) by +0.14 normalized IQM over 40 seeds
+beat the defaults (ensemble with prior, epsilon-greedy then UCB) by +0.11 normalized IQM over 60 seeds
 without hurting any environment.
 """
 

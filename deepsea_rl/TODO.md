@@ -17,6 +17,7 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   *Stand 03.12.: Vorschlag in [`docs/ablage_probly_rl.md`](docs/ablage_probly_rl.md): eigenes Paket
   `probly_rl/` oben im Fork. Geprüft: `probly_rl` läuft ohne den Rest von `deepsea_rl`. Entscheidung im Team.
   Vorbereitet: `AgentConfig.standard()` (bitgleich zu `ens_rainbow`) und `tests/test_probly_rl_standalone.py`.*
+  *07.12.: Anleitung für die anderen Teams in `docs/probly_rl_anleitung.md`, alle Codebeispiele ausgeführt.*
 - [x] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
   *Gemessen 02.12.: 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt beim

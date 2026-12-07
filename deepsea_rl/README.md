@@ -41,6 +41,8 @@ ein einfacher Zählbonus löst Deep Sea genauso oft.
 
 ## Wie es weitergeht
 
+- [`docs/probly_rl_anleitung.md`](docs/probly_rl_anleitung.md): **`probly_rl` im eigenen Projekt nutzen**, für die
+  anderen Teams: welche Andockstelle passt, Schnellstart, eigene Umgebung, Bonus für PPO/SAC, Sicherheits-Fallback.
 - [`docs/zusammenfassung_01_bis_07_12.md`](docs/zusammenfassung_01_bis_07_12.md): was vom 01. bis 07.12.
   passiert ist, alle Versuche mit Ergebnis, offene Todos.
 - [`docs/seite/fuer_das_team.html`](docs/seite/fuer_das_team.html): **für den Einstieg ohne RL-Vorwissen.**
