@@ -17,7 +17,7 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   *Stand 03.12.: Vorschlag in [`docs/ablage_probly_rl.md`](docs/ablage_probly_rl.md): eigenes Paket
   `probly_rl/` oben im Fork. Geprüft: `probly_rl` läuft ohne den Rest von `deepsea_rl`. Entscheidung im Team.
   Vorbereitet: `AgentConfig.standard()` (bitgleich zu `ens_rainbow`) und `tests/test_probly_rl_standalone.py`.*
-- [ ] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
+- [x] **T3** Adapter „Subensemble mit mitlernendem Rumpf“ bauen (3 Köpfe, ein Backbone, wie im Meeting)
   und auf Deep Sea 10×10 gegen das Ensemble vergleichen. → I19
   *Gemessen 02.12.: 7/10 (K = 5) und 8/10 (K = 3) statt 10/10, nicht signifikant; σ fällt beim
   Subensemble in der zweiten Hälfte auf ein Viertel. Protokoll: `docs/versuche/2026-12-02_subensemble.md`.
@@ -52,7 +52,7 @@ Nach Termin geordnet. Jedes Todo hat eine Nummer (T…) und verweist auf die Ide
   Aktionswahl (UCB) gegen Unsicherheit als Bonus auf die Belohnung. → I16, I35, I37
   *Stand 03.12.: Verallgemeinert und verglichen. `WorldModelBonus` hat jetzt den Fallback mit dem Regler
   als Parameter und einen Bewertungsmodus. Auf Deep Sea wirkt UCB viel stärker als der Bonus (30/30 und
-  21/30 gegen DQN + Bonus 11/30 und 5/30, `sh run_t7.sh`). Offen: mit dem Glukose-Team abstimmen
+  21/30 gegen DQN + Bonus 11/30 und 5/30, `sh run_t7.sh`). Offen nur noch: mit dem Glukose-Team abstimmen
   (Regler liefert eine Rate statt einer Aktion; Gauß-Ausgabe übernehmen?). Protokoll:
   `docs/versuche/2026-12-03_t7.md`.*
 
@@ -267,7 +267,9 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
   Belohnung voraus; seine Uneinigkeit wird zum Explorations-Bonus. Gemeinsam mit dem Glukose-Teil als
   allgemeine Fassung von dessen Dynamikmodell bauen. → I38, I37
-- [ ] **T14** LunarLander: normaler Agent gegen Agent mit probly, wie im Meeting besprochen. → I29
+- [x] **T14** LunarLander: normaler Agent gegen Agent mit probly, wie im Meeting besprochen. → I29
+  *Erledigt durch die Testreihe (LunarLander mit 40 bis 60 Seeds), T54 und T56: mit unseren Voreinstellungen
+  gleichauf (0.48 gegen 0.49), mit Zoo-Einstellungen schadet probly (0.26 gegen 0.77), der Lander stürzt ab.*
   ```sh
   python benchmark.py --envs lunarlander --variants dqn ens_eps ens_switch_prior --seeds 0 1 2 3 4 --budget long --out results/agents/lunarlander
   ```

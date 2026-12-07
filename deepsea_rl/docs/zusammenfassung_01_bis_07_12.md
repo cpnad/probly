@@ -183,5 +183,5 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 - Ablationen (T15).
 - Puffer für Schreiben und Präsentation (T21).
 
-**Aufräumen in `TODO.md`:** T3, T7 und T14 sind in der Sache erledigt (T3 gemessen, T7 gebaut und verglichen,
-T14 durch die Testreihe und T54), stehen aber noch offen. Bei T7 fehlt nur noch die Abstimmung mit dem Glukose-Team.
+**Aufgeräumt in `TODO.md` (07.12.):** T3 und T14 abgehakt (gemessen bzw. durch Testreihe, T54 und T56
+erledigt). Bei T7 fehlt nur noch die Abstimmung mit dem Glukose-Team.
