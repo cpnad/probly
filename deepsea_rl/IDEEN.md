@@ -62,6 +62,28 @@ noch nicht eingeplant.
   vorgestellten Übergängen zusätzlich lernen. Große Ansätze wie MuZero oder Dreamer sind bis Februar
   zu viel. → T26, T27
 
+### Universeller und schneller (07.12., nach T54, T56 und den neuen Branches)
+
+Der Agent weiß nicht, wann er nicht erkunden sollte (LunarLander, T54/T56). Die Einstellungen wiegen mehr als
+probly (T54). Er ist etwa 8-mal so langsam wie DQN. Er schaut nur einen Schritt voraus. Er trennt Rauschen nicht
+von Unwissen. Daraus:
+
+- **I51 Erkundung, die sich selbst einstellt.** Ein kleiner Bandit wählt je Episode die Stärke der Erkundung
+  (z. B. β ∈ {0, 0.5, 2}, β = 0 heißt dem Mittel folgen) und lernt aus den Returns, welche sich lohnt, wie der
+  Meta-Controller in Agent57. Auf LunarLander sollte er die Erkundung herunterdrehen, auf Deep Sea hoch. → T58
+- **I52 Bessere Voreinstellungen.** Netz 256×256, Batch 128, Target alle 250 Schritte, Training alle 4 Schritte
+  mit 4 Updates, wie im rl-baselines3-zoo für Acrobot und LunarLander, als ein Standard für alle Umgebungen.
+  Später vielleicht automatisch nach Größe der Beobachtung und Budget. → T59
+- **I53 Ensemble in einem Rechenschritt.** Die Mitglieder als ein Netz mit gestapelten Gewichten
+  (`torch.func.stack_module_state` und `vmap`), dazu mehrere Umgebungen parallel wie bei PQN. Erwartet 3- bis
+  5-mal schneller. → T60
+- **I54 Neugier mit Weitblick.** Ein eigener Wertkopf für die Unsicherheit als Belohnung, getrennt von den echten
+  Werten, wie im Atari-Branch (dort erster Schlüssel in Montezuma 7/8). Anders als I13: die echten Werte bleiben
+  unverfälscht. → T61
+- **I55 Mehr Prüfsteine.** MinAtar (kleine Atari-Spiele, schnell) und MiniGrid (seltene Belohnungen, Labyrinthe)
+  in die Testreihe, damit „universell“ belegt ist. → T62
+- Rauschen und Unwissen trennen gibt es schon als I21 (→ T13).
+
 ## Unsicherheitsquellen aus probly
 
 - **I19 Subensemble mit mitlernendem Rumpf.** probly's `subensemble` friert den Rumpf ein. Das Meeting

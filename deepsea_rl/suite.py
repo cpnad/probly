@@ -114,7 +114,7 @@ class Setup:
     @property
     def folder(self) -> str:
         """Ordnername ohne Sonderzeichen."""
-        return self.name.replace(":", "__").replace(",", "_").replace("=", "-")
+        return self.name.replace(":", "__").replace(",", "_").replace("=", "-").replace("/", "+")
 
 
 def parse_setup(text: str) -> Setup:

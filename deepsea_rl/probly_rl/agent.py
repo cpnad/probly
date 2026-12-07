@@ -209,6 +209,15 @@ class UncertaintyDQN:
         self._fb_sigmas: deque[float] = deque(maxlen=max(1, self.cfg.fallback_window))
         self._fb_threshold = float("inf")
         self._fb_rng = np.random.default_rng(None if seed is None else seed + 7_777)
+        self._arms = [float(x) for x in self.cfg.beta_arms.replace("/", ",").split(",") if x.strip()]
+        if self._arms and (len(self._arms) < 2 or min(self._arms) < 0):
+            msg = f"beta_arms needs at least two values >= 0, got {self.cfg.beta_arms!r}."
+            raise ValueError(msg)
+        if self._arms and self.model.num_members < 2:
+            msg = "beta_arms needs an ensemble (sigma)."
+            raise ValueError(msg)
+        self._arm_returns: list[deque[float]] = [deque(maxlen=max(1, self.cfg.bandit_window)) for _ in self._arms]
+        self._arm = 0
         if not 0.0 <= self.cfg.n_step_frac <= 1.0:
             msg = f"n_step_frac must lie in [0, 1], got {self.cfg.n_step_frac}."
             raise ValueError(msg)
@@ -259,6 +268,9 @@ class UncertaintyDQN:
             if self.model.num_members > 1:
                 sample = self.model.sample(x)  # probly sample, tensor (1, A, K)
                 sig = float(sigma_of(sample).mean())
+                beta = self.beta_now()
+                if mode == "ucb" and self._arms and beta == 0.0:  # bandit arm "no exploration": follow the mean
+                    return int(action_from_mean(sample)[0]), sig
                 if callable(mode):
                     return int(mode(sample)[0]), sig
                 if self.cfg.ucb_scale != "none":
@@ -268,9 +280,9 @@ class UncertaintyDQN:
                 if mode == "ucb" and self.cfg.directed == "ids":
                     return int(action_from_ids(sample, lam=self.cfg.ids_lambda)[0]), sig
                 if mode == "ucb" and self.cfg.directed == "thompson_ucb":
-                    return int(action_from_thompson_ucb(sample, beta=self.cfg.beta, member=member)[0]), sig
+                    return int(action_from_thompson_ucb(sample, beta=beta, member=member)[0]), sig
                 if mode == "ucb":
-                    return int(action_from_ucb(sample, beta=self.cfg.beta)[0]), sig
+                    return int(action_from_ucb(sample, beta=beta)[0]), sig
                 if mode == "thompson":
                     return int(action_from_thompson(sample, member=member)[0]), sig
                 greedy = int(action_from_mean(sample)[0])
@@ -311,7 +323,27 @@ class UncertaintyDQN:
         mean = sample.tensor.mean(dim=sample.sample_axis)[0]  # (A,)
         rel = (sigma_of(sample)[0] / max(self.sigma_running or 0.0, 1e-12)).clamp(max=cfg.ucb_scale_clip)
         scale = 1.0 if cfg.ucb_scale == "sigma" else (self.gap_running or 0.0)
-        return int((mean + cfg.beta * scale * rel).argmax())
+        return int((mean + self.beta_now() * scale * rel).argmax())
+
+    # ------------------------------------------------------------------ bandit over the exploration strength
+    def beta_now(self) -> float:
+        """beta of the current episode: the bandit's arm, or ``config.beta`` without a bandit."""
+        return self._arms[self._arm] if self._arms else self.cfg.beta
+
+    def _choose_arm(self) -> int:
+        """UCB over the arms of ``beta_arms`` on recent episode returns (as the meta-controller of Agent57).
+
+        Untried arms first. Returns are put in units of their standard deviation over all arms, so
+        ``bandit_c`` does not depend on the reward scale of the environment.
+        """
+        counts = [len(d) for d in self._arm_returns]
+        if min(counts) == 0:
+            return counts.index(0)
+        scale = max(float(np.std(np.concatenate([np.asarray(d) for d in self._arm_returns]))), 1e-8)
+        total = sum(counts)
+        scores = [float(np.mean(d)) / scale + self.cfg.bandit_c * np.sqrt(np.log(total) / n)
+                  for d, n in zip(self._arm_returns, counts, strict=True)]
+        return int(np.argmax(scores))
 
     # ------------------------------------------------------------------ safety fallback
     def _chosen_sigma(self, obs: np.ndarray, action: int) -> float:
@@ -402,6 +434,7 @@ class UncertaintyDQN:
             "return": 0.0,
             "sigmas": [],
             "pending": deque(),  # transitions waiting for their n-step return
+            "start_step": self.steps_done,
         }
 
     def _flush_one(self, pending: deque, last_obs: np.ndarray, term: bool) -> None:
@@ -466,6 +499,12 @@ class UncertaintyDQN:
                 ep["episode"] += 1
                 ep["obs"] = env.reset(ep["base"] + ep["episode"])
                 ep["member"] = int(rng.integers(k))  # Thompson: new member per episode
+                if self._arms:  # bandit: credit the arm with the return of an episode played after the switch
+                    if ep["start_step"] >= self.switch_step:
+                        self._arm_returns[self._arm].append(ep["return"])
+                    self._arm = self._choose_arm()
+                    result.bandit_choices.append(self._arm)
+                ep["start_step"] = step
                 self._repeat_left = 0  # epsilon-z-greedy: a repeat ends with the episode
                 ep["return"] = 0.0
 

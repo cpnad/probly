@@ -263,6 +263,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
     Bewertungsprotokoll (`suite.py`: 10 Punkte, 3 Episoden, Normierung, IQM) als Vorschlag für alle.
   - [ ] Fragen an die anderen Branches für den 21.12.: Atari ohne Unsicherheit (1 Kopf, ohne Neugier) als
     Vergleich; simglucose ein zweiter probly-Seed; Ball-Catching die Ergebnisdateien ins Repo.
+- [ ] **T58** Erkundung, die sich selbst einstellt: Bandit über β je Episode (I51). Bauen, auf LunarLander und
+  Deep Sea prüfen, dann die Testreihe (Nacht 07./08.12.).
+- [ ] **T59** Bessere Voreinstellungen (I52): Standard mit Netz 256×256, Batch 128, Target 250, Training alle 4
+  Schritte mit 4 Updates auf der Testreihe, gegen den Standard; dazu DQN mit denselben Einstellungen, damit der
+  Gewinn durch probly ehrlich bleibt (Nacht 07./08.12.).
+- [ ] **T60** Ensemble in einem Rechenschritt (I53): `vmap` über gestapelte Gewichte, bitgleiche Ergebnisse
+  prüfen, Zeit messen.
+- [ ] **T61** Neugier mit Weitblick (I54): eigener Wertkopf für die Unsicherheit, auf Deep Sea 20×20 und 25×25.
+- [ ] **T62** Mehr Prüfsteine (I55): MinAtar und MiniGrid in `envs.py` und die Testreihe.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die

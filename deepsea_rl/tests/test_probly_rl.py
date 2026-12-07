@@ -559,3 +559,31 @@ def test_fallback_acts_and_is_counted():
                                             learning_starts=50, fallback_quantile=0.9),
                          fallback=controller).learn()
     assert 0 < sig.fallback_steps < 150  # sigma-Regel: nur die unsichersten Schritte (etwa 10 %)
+
+
+# ---------------------------------------------------------------- Bandit über die Stärke der Erkundung (T58)
+def test_beta_arms_are_checked():
+    with pytest.raises(ValueError, match="beta_arms"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, beta_arms="2"))
+    with pytest.raises(ValueError, match="beta_arms"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, beta_arms="0,-1"))
+    with pytest.raises(ValueError, match="ensemble"):
+        UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, beta_arms="0,2"), num_members=1)
+
+
+def test_bandit_tries_every_arm_then_prefers_the_better_one():
+    agent = UncertaintyDQN(**deepsea(), config=AgentConfig(total_steps=10, beta_arms="0,0.5,2", bandit_c=0.1))
+    assert agent.beta_now() == 0.0
+    for arm in range(3):
+        assert agent._choose_arm() == arm  # noqa: SLF001
+        agent._arm_returns[arm].extend([1.0] if arm == 1 else [-1.0])  # noqa: SLF001
+    assert agent._choose_arm() == 1  # noqa: SLF001
+    agent._arm = 2  # noqa: SLF001
+    assert agent.beta_now() == 2.0
+
+
+def test_bandit_runs_and_records_one_choice_per_episode():
+    cfg = AgentConfig(total_steps=400, eval_points=1, eval_episodes=1, hidden=16, beta_arms="0,2", switch_frac=0.1)
+    result = UncertaintyDQN(**deepsea(), config=cfg).learn()
+    assert len(result.bandit_choices) == len(result.episode_returns)
+    assert set(result.bandit_choices) == {0, 1}

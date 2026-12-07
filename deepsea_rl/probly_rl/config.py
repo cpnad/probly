@@ -67,6 +67,9 @@ class AgentConfig:
     fallback_rule: str = "sigma"  # "sigma", or "random": same rate, ignoring sigma (control)
     fallback_window: int = 5000  # recent sigmas the quantile is taken over
     fallback_eval: bool = False  # also hand uncertain steps of the greedy evaluation to the controller
+    beta_arms: str = ""  # bandit over beta per episode after the switch, "0,0.5,2" or "0/0.5/2" (0 = follow the mean)
+    bandit_c: float = 1.0  # exploration weight of the bandit's UCB over arms (returns in units of their std)
+    bandit_window: int = 100  # most recent episode returns per arm the bandit remembers
     grad_clip: float = 10.0
     weighted_backup: float = 0.0  # ensemble: SUNRISE temperature T, 0 = off
     target_bonus: float = 0.0  # kappa: weight of sigma(s, a) in the learning target, 0 = off
@@ -116,6 +119,7 @@ class RunResult:
     config: dict = field(default_factory=dict)
     fallback_steps: int = 0  # training steps the safety controller acted
     fallback_eval_rate: list[float] = field(default_factory=list)  # share of evaluation steps it acted, per eval point
+    bandit_choices: list[int] = field(default_factory=list)  # arm (index into beta_arms) chosen for each episode
 
     @property
     def final_eval(self) -> float:

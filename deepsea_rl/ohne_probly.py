@@ -63,6 +63,8 @@ OURS_ZOO = {"dqn_zoo": ("dqn", {}), "basis_zoo": ("ens_switch_prior", {}), "stan
             "standard_zoo_spaet": (STANDARD, {"eps_decay_frac": 0.3, "switch_frac": 0.3}),
             # T57: Bootstrap-Regel aus dem Atari-Branch (das Mittel der Mitglieder wählt die nächste Aktion)
             "standard_zoo_mittel": (STANDARD, {"bootstrap_action": "mean"}),
+            # T58: Bandit über die Stärke der Erkundung (beta 0, 0.5 oder 2 je Episode)
+            "standard_zoo_bandit": (STANDARD, {"beta_arms": "0/0.5/2"}),
             # T57: Sicherheits-Fallback auf LunarLander (Regler aus Gymnasium), 10 % der Schritte
             "standard_zoo_fb": (STANDARD, {"fallback_controller": "lunar_heuristic"}),
             "standard_zoo_fb_test": (STANDARD, {"fallback_controller": "lunar_heuristic", "fallback_eval": True}),
@@ -73,7 +75,7 @@ OURS_ZOO = {"dqn_zoo": ("dqn", {}), "basis_zoo": ("ens_switch_prior", {}), "stan
 FALLBACK_SETUPS = [s for s in OURS_ZOO if "_fb" in s]  # nur LunarLander
 ZOO_ENVS = ("mountaincar", "acrobot", "cartpole", "lunarlander")
 WITH_PROBLY = ("basis", "standard", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "standard_zoo_mittel",
-               "standard_zoo_fb", "standard_zoo_fb_test", "standard_zoo_fb_zufall")
+               "standard_zoo_fb", "standard_zoo_fb_test", "standard_zoo_fb_zufall", "standard_zoo_bandit")
 SB3 = ("sb3_dqn", "sb3_ppo", "sb3_zaehler")
 COUNT_ENVS = ("deepsea15", "mountaincar")
 BUDGETS = {
@@ -442,7 +444,8 @@ def report(budget: str, seeds: list[int]) -> str:
             if st in ends_of and "standard" in ends_of:
                 d, dlo, dhi = iqm_diff_interval(ends_of["standard"], ends_of[st])
                 lines.append(f"  standard − {st}: {d:+.2f} [{dlo:+.2f}, {dhi:+.2f}]")
-    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "standard_zoo_mittel", "sb3_dqn")
+    zoo = [st for st in ("dqn_zoo", "basis_zoo", "standard_zoo", "standard_zoo_spaet", "standard_zoo_mittel",
+                         "standard_zoo_bandit", "sb3_dqn")
            if all(e in data[st] for e in ZOO_ENVS)]
     if "dqn_zoo" in zoo:
         lines += ["", "Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es keine): IQM über "
@@ -454,6 +457,7 @@ def report(budget: str, seeds: list[int]) -> str:
             lines.append(f"  {mark} {st:12} {iqm(np.concatenate(z[st])):5.2f} [{lo:.2f}, {hi:.2f}]")
         for a, b in (("basis_zoo", "dqn_zoo"), ("standard_zoo", "dqn_zoo"), ("standard_zoo_spaet", "dqn_zoo"),
                      ("standard_zoo_spaet", "standard_zoo"), ("standard_zoo_mittel", "standard_zoo"),
+                     ("standard_zoo_bandit", "standard_zoo"), ("standard_zoo_bandit", "dqn_zoo"),
                      ("standard_zoo", "sb3_dqn"), ("dqn_zoo", "sb3_dqn")):
             if a in z and b in z:
                 d, dlo, dhi = iqm_diff_interval(z[a], z[b])
