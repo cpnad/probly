@@ -107,6 +107,27 @@ from probly_rl.wrappers import DiscretizeActions
 env = DiscretizeActions(gym.make("MountainCarContinuous-v0"), 5)   # 5 gleichmäßige Werte je Dimension
 ```
 
+## Einstellungen automatisch wählen
+
+`probly_rl.auto` schaut sich deine Umgebung kurz an (ein paar Episoden mit Zufallsaktionen, wenige Sekunden) und
+wählt danach die Einstellungen, auf Basis des Standards. Zu jeder Wahl steht der Grund dabei:
+
+```python
+import gymnasium as gym
+
+from probly_rl import UncertaintyDQN, auto
+
+env = gym.make("LunarLander-v3")
+cfg = auto.config(env, total_steps=50_000, verbose=True)   # druckt Messung, Wahl mit Begründung, Hinweise
+agent = UncertaintyDQN(env, config=cfg)
+```
+
+Es misst die Größe von Beobachtung und Aktionen, die Episodenlänge und wie oft Zufall auf eine deutlich bessere
+Belohnung stößt. Daraus folgen Netzgröße, Batch, Trainingstakt, Länge der ε-Phase (länger, wenn die Erkundung
+schwer ist) und die Zahl der Bewertungsepisoden. Eigene Werte gehen vor: `auto.config(env, 50_000, beta=1.0)`.
+Eine schnelle Suche über mehrere Kandidaten (Stufe 2) kommt, sobald die laufenden Versuche zu größeren Netzen und
+zum Banditen ausgewertet sind.
+
 ## Die wichtigsten Einstellungen
 
 Alles steht in `AgentConfig` (`probly_rl/config.py`, jedes Feld mit Kommentar). Für den Anfang reichen diese:

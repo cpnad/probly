@@ -620,3 +620,24 @@ def test_predict_one_hot_encodes_discrete_observations():
     agent = UncertaintyDQN(gym.make("FrozenLake-v1"), config=TINY)
     action, _ = agent.predict(0)  # Gymnasium gibt den Zustand als Zahl; der Agent kodiert ihn selbst
     assert 0 <= action < 4
+
+
+# ---------------------------------------------------------------- Einstellungen automatisch wählen (T64, Stufe 1)
+def test_auto_probe_tells_hard_from_easy_exploration():
+    from probly_rl import auto
+
+    assert not auto.probe(gym.make("CartPole-v1")).sparse  # konstante Belohnung je Schritt, Returns streuen
+    assert auto.probe(gym.make("MountainCar-v0")).sparse  # Zufall kommt nie oben an
+    assert auto.probe(make_env("deepsea10")).sparse  # nur kleine Kosten, das Ziel nie erreicht
+
+
+def test_auto_config_builds_on_the_standard_and_overrides_win():
+    from probly_rl import STANDARD_SETTINGS, auto
+
+    cfg = auto.config(gym.make("CartPole-v1"), 300, eval_points=1, hidden=16)
+    assert all(getattr(cfg, k) == v for k, v in STANDARD_SETTINGS.items())
+    assert cfg.total_steps == 300 and cfg.hidden == 16 and cfg.eps_decay_frac == cfg.switch_frac == 0.15
+    profile = auto.probe(gym.make("CartPole-v1"))
+    text = auto.describe(profile, auto.choose(profile, 300))
+    assert "eps_decay_frac" in text and "budget covers only" in text  # Begründungen und Hinweise stehen dabei
+    UncertaintyDQN(gym.make("CartPole-v1"), config=cfg).learn()

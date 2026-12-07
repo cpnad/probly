@@ -279,6 +279,13 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   10/10, σ fiel auf ein Viertel. Der Atari-Branch macht dasselbe erfolgreich, normiert aber die Uneinigkeit.
   Testreihe mit 20 Seeds: Subensemble wie am 02.12., mit normiertem σ (`ucb_scale=sigma`), mit dem Standard
   (Dueling-Köpfe seit 07.12.) und mit Standard + größeren Voreinstellungen (B), dazu Rechenzeit gegen das Ensemble.
+- [ ] **T64** Einstellungen automatisch wählen (`probly_rl.auto`).
+  - [x] Stufe 1: kurze Messung mit Zufallsaktionen, Regeln mit Begründung (`auto.config(env, total_steps, verbose=True)`).
+    *Gebaut 07.12.: unterscheidet schwere von leichter Erkundung richtig auf CartPole, MountainCar, LunarLander,
+    Acrobot, Deep Sea, FrozenLake; Tests in `tests/test_probly_rl.py`.*
+  - [ ] Stufe 2: schnelle Suche (Successive Halving) über wenige Kandidaten. Eine Einstellung ersetzt die
+    Voreinstellung nur, wenn sie mit mehreren Seeds klar besser ist (Lehre aus T16). Kandidaten nach T58/T59 festlegen.
+  - [ ] Regeln prüfen: `auto.config` gegen den Standard auf der Testreihe (ehrlich, ob die Regeln helfen).
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
