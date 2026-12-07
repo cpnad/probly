@@ -317,6 +317,27 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
     </div>
   </section>
 
+  <section aria-labelledby="h-quer">
+    <h2 id="h-quer">Dieselben Fragen in mehreren Branches</h2>
+    <p>Einige Fragen wurden in mehreren Branches gestellt. Hier stehen die Befunde nebeneinander, links die anderen Branches, rechts deepsea.</p>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Frage</th><th>andere Branches</th><th class="deep">deepsea</th></tr></thead>
+        <tbody>
+          <tr><th>Hilft Unsicherheit auf LunarLander?</th><td><span class="chip neg">nein</span><br>Return 0.5 statt 129, 10 Seeds; der Lander schwebt (83 % Zeitlimit)</td><td><span class="chip neg">nein</span><br>mit Zoo-Einstellungen 0.26 statt 0.77, 40 Seeds; der Lander stürzt ab. Mit unseren Voreinstellungen kein Schaden.</td></tr>
+          <tr><th>Braucht es Prior-Netze?</th><td><span class="chip pos">ja</span><br>Atari: erster Schlüssel in Montezuma 7/8 mit, 6/8 ohne</td><td><span class="chip pos">ja</span><br>Deep Sea 15×15: 22/30 mit, 7/30 ohne; ohne Prior fällt σ zusammen</td></tr>
+          <tr><th>Köpfe auf einem gemeinsamen Rumpf?</th><td><span class="chip pos">trägt</span><br>Atari: 8 Köpfe mit Prior und Masken</td><td><span class="chip mix">schwächer</span><br>7 bis 8/10 statt 10/10, σ fällt viermal tiefer</td></tr>
+          <tr><th>Aktionswahl oder Belohnung?</th><td>Atari: Belohnung mit Neugier-Netz. simglucose: Bonus, 90.7 % statt 82.5 % im Zielbereich (1 Seed)</td><td>bei DQN Aktionswahl besser (21/30 gegen 5/30), bei PPO wirkt der Bonus (9/10 statt 2/10)</td></tr>
+          <tr><th>Auf dem Unsichersten üben?</th><td><span class="chip neg">nein</span><br>Ball-Catching: 73.7 % statt 80.7 %</td><td><span class="chip neg">nein</span><br>σ in der Replay-Priorität: +0.00 [−0.07, +0.08]</td></tr>
+          <tr><th>Erst zufällig, dann nach Unsicherheit?</th><td><span class="chip open">offen</span><br>Ball-Catching: Regeln gebaut, Ergebnisse fehlen</td><td><span class="chip pos">ja</span><br>28/30 mit ε-Phase, 19/30 mit UCB von Anfang an</td></tr>
+          <tr><th>Freeway</th><td>Atari: 31.08 aus Pixeln, 2,5 Mio. Schritte, 1 Seed</td><td>etwa 21 (nur hochlaufen) aus der Objektliste, 50.000 Schritte, 10 Seeds</td></tr>
+          <tr><th>Überschätzung beim Bootstrappen</th><td>Atari: gemessen und behoben (Mittel der Köpfe wählt)</td><td><span class="chip open">offen</span><br>nicht gemessen</td></tr>
+          <tr><th>Sicherheits-Fallback</th><td>simglucose: 92.3 % statt 90.7 % mit Fallback</td><td><span class="chip open">offen</span><br>eingebaut, nie getestet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section aria-labelledby="h-erg">
     <h2 id="h-erg">Die älteren Ergebnisse</h2>
     <div class="two">
@@ -359,7 +380,7 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
       <div class="finding lunar">
         <div>
           <h3>LunarLander: zwei Branches, derselbe Befund</h3>
-          <p>deepsea und der LunarLander-Branch haben unabhängig voneinander gemessen, dass Unsicherheit auf LunarLander schadet. In deepsea liegt der Standard mit probly bei gleichen Einstellungen klar hinter DQN ohne probly (0.26 gegen 0.77). Ein späterer Wechsel zu UCB hat das nicht behoben. Der LunarLander-Branch liefert eine Erklärung: Der Lander schwebt. Wer immer die unsicherste Aktion wählt, feuert die Triebwerke weiter und landet nicht. Das ist ein gemeinsames, ehrliches Ergebnis für die Vorstellung: Gezielte Exploration hilft nicht, wenn die Aufgabe vor allem verlangt, zur Ruhe zu kommen.</p>
+          <p>deepsea und der LunarLander-Branch haben unabhängig voneinander gemessen, dass Unsicherheit auf LunarLander schadet. In deepsea liegt der Standard mit probly bei gleichen Einstellungen klar hinter DQN ohne probly (0.26 gegen 0.77). Ein späterer Wechsel zu UCB hat das nicht behoben. Die Ursachen unterscheiden sich aber. Im LunarLander-Branch schwebt der Lander: Wer die unsicherste Aktion wählt, feuert weiter die Triebwerke. In deepsea stürzt er ab: 79 % der späten Trainingsepisoden enden nach weniger als 200 Schritten, ohne probly 37 %. Gemeinsame Lehre für die Vorstellung: Gezielte Exploration lohnt sich nicht, wo Fehler beim Erkunden teuer sind. Genau dafür ist der Sicherheits-Fallback gedacht, und LunarLander hat in Gymnasium schon einen fertigen Regler.</p>
         </div>
       </div>
       <div class="finding atari">

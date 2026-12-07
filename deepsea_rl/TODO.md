@@ -245,11 +245,19 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   gesichert. Protokoll: `docs/versuche/2026-12-05_t55.md`. Weiter: Freeway mit Budget `long`, ein schweres
   Explorationsspiel (Montezuma's Revenge, Venture).*
 - [ ] **T56** Aus den neuen Branches (07.12.):
-  - [ ] LunarLander: Läuft der Lander bei uns auch ins Zeitlimit (schweben)? Episodenlängen der Bewertung aus
-    T54 auslesen. Der LunarLander-Branch fand 83 % Zeitlimit mit probly.
+  - [x] LunarLander: Läuft der Lander bei uns auch ins Zeitlimit (schweben)? *Erledigt 07.12.: nein, er stürzt
+    ab (Standard mit Zoo-Einstellungen: 79 % der späten Trainingsepisoden unter 200 Schritten, Return um −427;
+    ohne probly 37 %, −75). Mit unseren Voreinstellungen schweben alle. Protokoll: `docs/versuche/2026-12-07_t56.md`.*
+  - [ ] LunarLander mit Sicherheits-Fallback (Andockstelle 3): bei großer Unsicherheit übernimmt der Regler aus
+    Gymnasium (`gymnasium.envs.box2d.lunar_lander.heuristic`). Erster echter Test des Fallbacks in `deepsea`.
+  - [ ] LunarLander mit Zoo-Einstellungen: kleineres β (0.5) und `mask_prob` 1.0, um den Absturz zu verstehen.
   - [ ] Bootstrap-Regel wie im Atari-Branch (`--double_q 2`: das Mittel der Köpfe wählt die nächste Aktion) auf
     LunarLander und der Testreihe ausprobieren.
   - [ ] probly: Subensemble mit Flax geht laut Atari-Branch nicht. Nachstellen, dann Issue oder Beitrag.
+  - [ ] Gemeinsame Testumgebungen anbieten: LunarLander und Freeway gibt es jetzt in zwei Branches. Unser
+    Bewertungsprotokoll (`suite.py`: 10 Punkte, 3 Episoden, Normierung, IQM) als Vorschlag für alle.
+  - [ ] Fragen an die anderen Branches für den 21.12.: Atari ohne Unsicherheit (1 Kopf, ohne Neugier) als
+    Vergleich; simglucose ein zweiter probly-Seed; Ball-Catching die Ergebnisdateien ins Repo.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
