@@ -1,10 +1,10 @@
 # Was seit Dienstag, 01.12., passiert ist
 
-Stand: Montag, 07.12.2026, 11 Uhr. Branch `deepsea`, 67 Commits seit dem 01.12. Ausführlich in
+Stand: Montag, 07.12.2026, 22 Uhr. Branch `deepsea`, 79 Commits seit dem 01.12. Ausführlich in
 [`BACKLOG.md`](../BACKLOG.md) (Zeitleiste), [`docs/versuche/`](versuche/README.md) (ein Protokoll je Versuch)
 und [`TODO.md`](../TODO.md).
 
-## In fünf Sätzen
+## In sechs Sätzen
 
 1. **probly hilft bei gezielter Exploration messbar.**
    - Der neue Standard (`ens_rainbow`) ist auf einer Testreihe aus sechs Umgebungen gesichert besser als die
@@ -23,6 +23,10 @@ und [`TODO.md`](../TODO.md).
 5. **Über alle sechs RL-Branches im Team hinweg:** Unsicherheit hilft beim Finden seltener Belohnungen
    (Deep Sea, Montezuma im Atari-Branch, Glukose-Bonus). Sie schadet, wo Fehler beim Erkunden teuer sind
    (LunarLander) oder Vielfalt zählt (Ball-Catching).
+6. **Fünf naheliegende Verbesserungen haben wir am 07.12. geprüft, keine hilft dem Standard.** Ein
+   Sicherheits-Regler auf LunarLander, die Bootstrap-Regel aus dem Atari-Branch, ein Bandit über die Stärke der
+   Erkundung, ein größeres Netz und beides zusammen. Der Standard bleibt, wie er ist. probly bleibt auch mit
+   großem Netz der größere Hebel (0.73 gegen 0.33 für DQN).
 
 ## Zeitleiste
 
@@ -36,7 +40,9 @@ und [`TODO.md`](../TODO.md).
 | **Fr 04.12.** | Dokument und Erklärseite für das Team. **T54:** Vergleich mit stable-baselines3 und Zählbonus. Danach alle Übersichten ehrlich nachgezogen. |
 | **Nacht 04./05.** | Tuning fertig und bestätigt (T16), T54 mit Zoo-Budget, späterem Wechsel und 40 Seeds. |
 | **Sa 05.12.** | JAXtari nutzbar gemacht (Prüfskript, Bezugswerte, Tests) und Freeway gerechnet (T55). |
-| **Mo 07.12.** | Neue Branches gelesen und verglichen (Atari, LunarLander, neue Läufe in simglucose und Ball-Catching). T56 (Absturz statt Schweben). T57 gebaut und gestartet (Sicherheits-Fallback, Bootstrap-Regel). Flax-Problem von probly nachgestellt. |
+| **Mo 07.12., Vormittag** | Neue Branches gelesen und verglichen (Atari, LunarLander, neue Läufe in simglucose und Ball-Catching). T56 (Absturz statt Schweben). T57 gebaut und gestartet (Sicherheits-Fallback, Bootstrap-Regel). Flax-Problem von probly nachgestellt. Diese Zusammenstellung. |
+| **Mo 07.12., Nachmittag** | Anleitung zum Einbauen von `probly_rl`. Ideen I51 bis I56, Todos T58 bis T64. `probly_rl` als installierbares Paket mit Selbsttest, `predict()` und `DiscretizeActions`. `probly_rl.auto` (Einstellungen nach kurzer Messung, T64 Stufe 1). Subensemble mit Dueling-Köpfen, T63 vorbereitet. **T57 ausgewertet.** |
+| **Mo 07.12., Abend** | T58 und T59 gerechnet (Bandit, großes Netz) und **ausgewertet**; `auto` danach angepasst. Füller mit Zoo-Budget bis 9:00 (Mac ab 10:00 weg). |
 
 ## Alle Versuche mit Ergebnis
 
@@ -99,7 +105,19 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 | JAXtari Freeway (T55) | Geht JAXtari? | Ja. Alle lernen „immer hoch“ (etwa 21), Standard am verlässlichsten | ~ |
 | Flax-Subensemble | Warum nutzt der Atari-Branch probly nicht? | probly kann Flax NNX, nicht Linen; Issue-Entwurf | – |
 
-### T57 (fertig 07.12., 14:23): Fallback und Bootstrap-Regel helfen nicht
+### Verbesserungen am Standard (07.12.)
+
+| Test | Frage | Ergebnis | |
+|---|---|---|---|
+| Sicherheits-Fallback (T57) | Rettet ein Regler den Standard auf LunarLander? | Nein: −0.07 statt 0.46; σ nicht besser als Zufall | ✗ |
+| Bootstrap nach dem Mittel (T57) | Hilft die Regel des Atari-Branchs? | Nein: Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben | ✗ |
+| Bandit über β (T58) | Stellt sich die Erkundung selbst ein? | Wählt sinnvoll, hilft aber nicht: −0.06, mit Zoo-Einstellungen −0.26 | ✗ |
+| Großes Netz (T59) | 256 × 2 mit Zoo-Werten als Voreinstellung? | +0.07 nicht gesichert; MountainCar und Acrobot besser, CartPole gesichert schlechter | ~ |
+| probly mit großem Netz (T59) | Hängt der Gewinn an kleinen Netzen? | Nein: 0.73 gegen 0.33 für DQN mit demselben Netz | ✓ |
+
+Die Einzelheiten:
+
+#### T57 (fertig 07.12., 14:23): Fallback und Bootstrap-Regel helfen nicht
 
 - **Sicherheits-Fallback auf LunarLander:** Bei großer Unsicherheit übernimmt der Regler aus Gymnasium.
   - Der Standard wird schlechter (−0.07 statt 0.46, p = 0.012; 12 statt 4 von 20 Seeds stürzen ab).
@@ -111,7 +129,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
   CartPole und LunarLander etwas besser, nicht gesichert.
 - [Protokoll](versuche/2026-12-07_t57.md).
 
-### T58 und T59 (fertig 07.12., 20:54): Bandit und großes Netz werden nicht Voreinstellung
+#### T58 und T59 (fertig 07.12., 20:54): Bandit und großes Netz werden nicht Voreinstellung
 
 - **Bandit über β (T58):** Testreihe −0.06 (nicht gesichert), mit Zoo-Einstellungen −0.26 (gesichert). Er wählt
   auf dichten Aufgaben meist β = 0, und es wird trotzdem nicht besser.
@@ -127,7 +145,17 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
   - Rainbow-Bausteine als Einstellungen (Dueling, Prioritized Replay, εz-greedy, Thompson + UCB, IDS, NoisyNets).
   - Subensemble mit Prior je Kopf.
   - `WorldModelBonus` mit Fallback und `OptimisticSAC` für stable-baselines3.
-  - Neu: Sicherheits-Fallback im DQN und die Bootstrap-Regel nach dem Mittel.
+  - Neu am 07.12.:
+    - Sicherheits-Fallback im DQN (`fallback=`, Regel nach σ oder zufällig, auch im Test), Bootstrap-Regel nach
+      dem Mittel, Bandit über β (`beta_arms`), Dueling-Köpfe im Subensemble. Alles abschaltbar, Voreinstellung
+      unverändert.
+    - **Installierbares Paket** (`pip install -e deepsea_rl`, enthält `probly_rl` und `probly_contrib`) mit
+      Selbsttest `python -m probly_rl` (etwa 30 Sekunden).
+    - `agent.predict(obs)` wie bei stable-baselines3, `DiscretizeActions` für stufenlose Aktionen.
+    - **`probly_rl.auto`:** misst die Umgebung mit ein paar Zufallsepisoden und wählt Einstellungen mit
+      Begründung (`auto.config(env, total_steps, verbose=True)`). Nach T59 bleibt das Netz beim Standard.
+    - **Anleitung** für andere Teams: [`probly_rl_anleitung.md`](probly_rl_anleitung.md), alle Beispiele
+      ausgeführt, mit häufigen Fehlern und den Lehren aus den Versuchen.
   - Läuft ohne den Rest von `deepsea_rl`.
 - **Werkzeuge:**
   - `suite.py`: Testreihe.
@@ -136,7 +164,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
   - `jaxtari_pruefen.py`.
   - `plot_skalierung.py`, `plot_testreihe.py`.
   - Nachtskripte `run_*.sh`.
-- **Tests:** 144 Tests, dazu End-to-End-Tests für alle Umgebungen, auch JAXtari.
+- **Tests:** 152 schnelle Tests, dazu 82 längere End-to-End-Tests für alle Umgebungen, auch JAXtari.
 - **Für probly selbst:**
   - Aktions-Decider (UCB, LCB, Thompson, Thompson + UCB, IDS) im lokalen Branch `decider-action`, bereit für den PR.
   - Issue-Entwürfe zu gewichteter Varianz und zu Flax Linen.
@@ -151,6 +179,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 | Dokument fürs Teamtreffen | [online](https://claude.ai/artifact/1W1btMVNtnz32LY8hoYNVK) |
 | Folien-Entwurf für den 21.12. | [online](https://claude.ai/artifact/YGVgPLiygZ1bM27or2GQm3) (privat) |
 | Endziel, Ideen, Branch-Vergleich | `UEBERSICHT.md` |
+| Anleitung zum Einbauen von `probly_rl` | [`probly_rl_anleitung.md`](probly_rl_anleitung.md) |
 
 ## Die anderen Branches (gelesen am 07.12.)
 
@@ -165,7 +194,10 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 ## Offene Todos
 
 **Bis zur Vorstellung am 21.12.**
-- T63 (Subensemble, Nacht 08./09.12.) und T64 Stufe 2 (Suche über Kandidaten, darunter das große Netz).
+- T63: Subensemble nachschärfen (`sh run_t63.sh`, braucht eine Nacht, etwa 10 Stunden).
+- T64 Stufe 2: schnelle Suche über wenige Kandidaten je Umgebung (großes Netz, Länge der ε-Phase); prüfen, ob
+  `auto` gegen den Standard hilft.
+- Schwelle des Fallbacks auf eine Stichprobe aus dem Puffer umstellen (T57).
 - Folien auf die Geschichte über alle Branches umbauen, mit Querschnitt-Tabelle und LunarLander (T1, T5).
 - Mit dem Team klären:
   - Ablage von `probly_rl` (T2).
@@ -179,7 +211,8 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 
 **Weitere Versuche, je ein paar Stunden**
 - LunarLander mit kleinerem β und `mask_prob` 1.0 (T56).
-- Zoo-Budget mit den Seeds 20 bis 39 zu Ende rechnen (110 von 500, T54).
+- Zoo-Budget mit den Seeds 20 bis 39 zu Ende rechnen (T54; läuft in der Nacht 07./08.12. bis 9:00 weiter).
+- T60 bis T62: Ensemble in einem Rechenschritt, Neugier mit Weitblick, MinAtar und MiniGrid als Prüfsteine.
 - probly auf PPO gegen PPO auf MountainCar und CartPole (T54).
 - Eine Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus (T54).
 - Freeway mit längerem Budget, ein schweres Explorationsspiel in JAXtari (T55).
@@ -197,4 +230,13 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 - Puffer für Schreiben und Präsentation (T21).
 
 **Aufgeräumt in `TODO.md` (07.12.):** T3 und T14 abgehakt (gemessen bzw. durch Testreihe, T54 und T56
-erledigt). Bei T7 fehlt nur noch die Abstimmung mit dem Glukose-Team.
+erledigt). Bei T7 fehlt nur noch die Abstimmung mit dem Glukose-Team. T57, T58 und T59 abgehakt.
+
+## Panne am 07.12.
+
+Ein `uv run` im Ordner `deepsea_rl` hat wegen der neuen `pyproject.toml` die Python-Umgebung angepasst: für etwa
+zehn Minuten probly von PyPI statt aus dem Team-Fork, und setuptools ohne `pkg_resources`.
+- Die laufenden Prozesse hatten das richtige probly schon geladen. probly ist wieder aus dem Fork installiert,
+  alle Tests laufen.
+- Wegen setuptools fehlte in T58/T59 zuerst Glukose. Die 80 Läufe wurden am Abend nachgerechnet.
+- Lehre: `uv run` nur im Repo-Wurzelordner; in `deepsea_rl` immer `.venv/bin/python`.
