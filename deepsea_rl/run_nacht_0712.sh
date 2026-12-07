@@ -18,7 +18,7 @@ python suite.py --seeds $(seq 0 19) --name summary_t58_t59 --basis "$STD15" \
   --setups "$STD15" "$STD15,$A" "$STD15,$B" "$STD15,$A,$B" dqn "dqn:$B"
 echo "T58 und T59 Testreihe fertig $(date +%H:%M)"
 
-# 3. Füller bis 10:30: Zoo-Budget mit den Seeds 20 bis 39 weiter (T54).
-python ohne_probly.py --budget zoo --seeds $(seq 20 39) --bis 10:30 \
+# 3. Füller: ab 10:00 kein neuer Lauf, damit um 10:30 alles beendet ist (Mac wird gebraucht). Zoo-Budget, Seeds 20 bis 39 (T54).
+python ohne_probly.py --budget zoo --seeds $(seq 20 39) --bis 10:00 \
   --setups standard sb3_dqn sb3_ppo sb3_zaehler dqn_zoo standard_zoo
 echo "Nacht fertig $(date +%H:%M)"
