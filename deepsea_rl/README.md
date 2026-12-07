@@ -41,6 +41,8 @@ ein einfacher Zählbonus löst Deep Sea genauso oft.
 
 ## Wie es weitergeht
 
+- [`docs/zusammenfassung_01_bis_07_12.md`](docs/zusammenfassung_01_bis_07_12.md): was vom 01. bis 07.12.
+  passiert ist, alle Versuche mit Ergebnis, offene Todos.
 - [`docs/seite/fuer_das_team.html`](docs/seite/fuer_das_team.html): **für den Einstieg ohne RL-Vorwissen.**
   Was gebaut wurde, die wichtigsten Ergebnisse einfach erklärt, offene Fragen an das Team
   ([online](https://claude.ai/artifact/DEffDHoxzaR5vsizN1v8ry)).
