@@ -9,17 +9,21 @@ Nicht ein einzelner fertiger Lernalgorithmus, sondern ein **kleiner Baukasten**,
 probly-Unsicherheit in RL-Algorithmen einbaut, die man ohnehin nutzt: mit wenig Code und mit jeder
 probly-Methode.
 
-Im Team gibt es vier Branches mit RL (Stand 04.12.):
+Im Team gibt es sechs Branches mit RL (Stand 07.12.):
 
-| | `deepsea` | `simglucose` | `RobotArm_SlideStop` | `robotic-arm-ball-catching` |
-|---|---|---|---|---|
-| RL-Algorithmus | eigener DQN | PPO und SAC aus stable-baselines3 | eigener DQN | eigener DQN |
-| Aktionen | diskret | stufenlos | diskret (45 Schüsse) | diskret (7) |
-| probly macht unsicher | das Q-Netz | ein Dynamikmodell (nächster Blutzucker) | das Q-Netz | das Q-Netz (3 getrennt trainierte DQNs) |
-| Unsicherheit wirkt | in der Aktionswahl (UCB) | über einen Wrapper: Bonus auf die Belohnung, Sicherheits-Fallback | in der Aktionswahl (ε → UCB) | in der Auswahl der Trainingsszenarien |
+| Branch | RL-Algorithmus | Aktionen | Was unsicher wird | Unsicherheit wirkt | Ergebnis mit Unsicherheit |
+|---|---|---|---|---|---|
+| `deepsea` | eigener DQN (dazu PPO, SAC) | diskret | Q-Netz (probly) | Aktionswahl (ε → UCB) | gesichert besser gegen dasselbe ohne probly; LunarLander schlechter |
+| `simglucose` | SAC, PPO (stable-baselines3) | stufenlos | Dynamikmodell (probly) | Bonus auf die Belohnung, Fallback | besser, 1 Seed: Zeit im Zielbereich 90.7 % statt 81 bis 82.5 % |
+| `RobotArm_SlideStop` | eigener DQN | 45 Schüsse | Q-Netz (probly) | Aktionswahl (ε → UCB) | gemischt, 3 Seeds |
+| `robotic-arm-ball-catching` | eigener DQN | 7 | 3 DQNs (probly) | Auswahl der Trainingsszenarien | schlechter: 73.7 % statt 80.7 % gefangen |
+| `atari-uncertainty-agent` | eigener Agent im Stil von PQN, JAX/Flax | 18, aus Pixeln | 8 Köpfe mit Prior-Netzen, **ohne probly** | Neugier-Belohnung | 4 Spiele über Menschen-Niveau; kein Vergleich ohne Unsicherheit |
+| `feature/lunarlander-risk-aware-exploration` | eigener DQN | 4 | 3 DQNs (probly) | ε-Zweig: unsicherste Aktion | schlechter: Return 0.5 statt 129, Lander schwebt |
 
-Die beiden Roboter-Branches sind unten unter [Vergleich mit den Roboter-Branches](#vergleich-mit-den-roboter-branches)
-beschrieben, als Seite für das Team in [`docs/seite/branches_vergleich.html`](docs/seite/branches_vergleich.html).
+Die anderen Branches sind unten unter [Vergleich mit den Roboter-Branches](#vergleich-mit-den-roboter-branches) und
+[Neue Branches und Ergebnisse (Stand 07.12.)](#neue-branches-und-ergebnisse-stand-0712) beschrieben, als Seite für
+das Team in [`docs/seite/branches_vergleich.html`](docs/seite/branches_vergleich.html)
+([online](https://claude.ai/artifact/Xv1ATqqgEm8horEHkxTLqe)).
 
 Daraus ergeben sich ein gemeinsamer Unterbau und drei Andockstellen:
 
@@ -192,6 +196,96 @@ Bezüge zu Deep Sea:
 - Nur dieser Branch zeigt bisher einen gesicherten Gewinn durch probly. Deep Sea ist aber genau für
   gezielte Exploration gebaut. Die Testreihe (`suite.py`) und Umgebungen aus den anderen Branches sind
   der bessere Maßstab, ob das allgemein gilt.
+
+## Neue Branches und Ergebnisse (Stand 07.12.)
+
+Gelesen am 07.12., nicht selbst ausgeführt. Die Zahlen stammen aus den Ergebnisdateien und Texten der Branches.
+
+### `atari-uncertainty-agent`: ein Agent für alle Atari-Spiele
+
+JAXtari aus Pixeln (84×84 in Farbe, 4 Bilder, alle 18 Aktionen), dieselben Einstellungen für jedes Spiel,
+in JAX/Flax. Aufbau (aus `PROGRESS.txt`):
+- PQN-artige Updates ohne Target-Netz (LayerNorm), 256 Spiele parallel.
+- **8 Köpfe auf einem gemeinsamen Faltungsnetz, jeder mit festem Prior-Netz und eigener Hälfte der Daten.** Das
+  ist dasselbe Rezept wie in `deepsea`, aber von Hand gebaut: Die Subensemble-Transformation von probly
+  funktioniert laut Branch nicht mit Flax.
+- Die Uneinigkeit der Köpfe wird zur Neugier-Belohnung. Ein eigenes Neugier-Netz lernt ihren Wert über viele
+  Schritte, also Andockstelle 2 mit Blick in die Zukunft.
+- Dazu ein Netz, das den Fehler der Wertschätzung vorhersagt, priorisiertes Replay von Abschnitten und ein
+  Gedächtnis für Abschnitte, die zu einer Belohnung geführt haben.
+
+| Spiel | Mensch | Test (64 Spiele, 1 Seed) | Schritte |
+|---|---|---|---|
+| Pong | 14.6 | 20.25 | ≤ 2,5 Mio. |
+| Freeway | 29.6 | 31.08 | ≤ 2,5 Mio. |
+| Kangaroo | 3.035 | 8.770 | ≤ 2,5 Mio. |
+| Surround | 6.5 | 7.92 | ≤ 2,5 Mio. |
+| Skiing | −4.337 | −8.343 | abgebrochen bei 13,9 Mio. |
+| Venture (eigene Karten) | 1.188 | 286 | läuft |
+| Montezuma (eigene Karten) | 4.753 | 342 | läuft |
+
+Erster Schlüssel in Montezuma (Original-Spiel, binnen 1 Mio. Schritte): 8 Köpfe + Prior + Uneinigkeit 7/8
+Versuche, nur Fehler-Netz 2/4.
+
+Bezüge zu `deepsea`:
+- **Gleiche Idee, gleicher Befund:** Prior-Netze halten die Köpfe auf Unbekanntem auseinander, die Uneinigkeit
+  findet die erste Belohnung (vgl. T4, T12).
+- **Überschätzung beim Bootstrappen:** Bootstrapt jeder Kopf von seinem eigenen Maximum, sind die Werte zu
+  hoch (gemessen in Montezuma). Deshalb wählt dort das Mittel der Köpfe die nächste Aktion (`--double_q 2`).
+  In `deepsea` lohnt sich ein Blick, ob das auf LunarLander mitspielt.
+- **Für probly:** Subensemble mit Flax ist ein konkreter Fehlerbericht oder Beitrag.
+- Freeway: mit Pixeln und 2,5 Mio. Schritten weicht ihr Agent aus (31). Unser Agent mit Objektliste und 50.000
+  Schritten läuft nur hoch (etwa 21, T55).
+- Es fehlen ein Vergleich ohne Unsicherheit (1 Kopf, ohne Neugier) und mehr als 1 Seed.
+
+### `feature/lunarlander-risk-aware-exploration`: Unsicherheit schadet auf LunarLander
+
+3 DQNs (8 → 64 → 64 → 4), gemeinsamer Replay-Puffer, ohne Masken und ohne Prior-Netze. probly liefert Mittel
+und Streuung (`quantify`). Im ε-Zweig wählt der Agent zufällig (Zufall), die Aktion mit der größten Streuung
+(probly) oder nach einem Risikomaß (probly + Risiko). 10 gepaarte Seeds, 200.000 Schritte, 50 Test-Starts.
+
+| Ohne Wind | Return | Landungen | schwebt bis Zeitlimit |
+|---|---|---|---|
+| Zufall | **129.0** | **61.0 %** | 25.2 % |
+| probly | 0.5 | 6.4 % | 83.2 % |
+| probly + Risiko | −36.6 | 3.0 % | 62.0 % |
+
+Mit Wind: 111.5, 13.6, −100.0. **Das bestätigt unabhängig T54:** Auch in `deepsea` schadet probly auf LunarLander
+(Standard mit Zoo-Einstellungen 0.26 gegen 0.77 ohne probly), und ein späterer Wechsel zu UCB hilft nicht. Ihr
+Befund liefert die wahrscheinliche Ursache: Der Lander schwebt, weil die unsicherste Aktion meist ein Triebwerk
+ist. Zu prüfen in `deepsea`: Läuft der Lander bei uns auch ins Zeitlimit?
+
+### `simglucose`: erste Läufe mit und ohne probly
+
+SAC, 1,5 Mio. Schritte, trainiert auf 10 Personen, getestet auf 6 andere. Die Einstellungen sind gleich, nur
+Bonus und Fallback sind an oder aus (`config.yaml` der Läufe verglichen).
+
+| Test, 6 neue Personen | Zeit im Zielbereich | unter 70 mg/dl |
+|---|---|---|
+| SAC + probly (Seed 0) | **90.7 %** | 2.2 % |
+| … mit Fallback beim Test | **92.3 %** | 2.3 % |
+| SAC ohne probly (Seed 0 / 1) | 82.5 / 81.0 % | 0.0 / 0.5 % |
+| Standardtherapie (Basal-Bolus) | 89.2 % | 7.0 % |
+
+Der erste Gewinn durch probly außerhalb von `deepsea`, und zwar an Andockstelle 2 (Bonus). probly ist nur mit
+1 Seed ausgewertet. Läufe mit 3 Mio. Schritten und 24 Personen liegen im Repo, aber ohne Auswertung.
+
+### `robotic-arm-ball-catching`: fünf Auswahlregeln
+
+Neu: feste und fallende ε-Anteile, reine Varianz der Q-Werte und eine Regel für Vielfalt. Im Repo liegen nur
+die Skripte, keine Ergebnisdateien. Im Bericht-Skript steht fest eingetragen: Die Varianz-Regel erreicht
+79.3 % nach 150.000 Schritten und endet bei 70.7 %. Die neuen Regeln entsprechen der ε-Phase und dem Maß in
+`deepsea` (geplante Experimente 2 und 3 von oben).
+
+### Was daraus folgt
+
+- **Mit Unsicherheit besser:** `deepsea` (gesichert, gegen dasselbe ohne probly) und `simglucose` (1 Seed).
+  **Schlechter:** LunarLander in zwei Branches und die Szenarienauswahl in Ball-Catching. Atari zeigt mit
+  derselben Idee ohne probly starke Ergebnisse, aber ohne Vergleich.
+- Gemeinsame Lesart für die Vorstellung: Unsicherheit hilft beim Finden seltener Belohnungen (Deep Sea,
+  Montezuma, Glukose-Bonus) und schadet, wo die Aufgabe vor allem Ruhe (LunarLander) oder Vielfalt
+  (Ball-Catching) verlangt.
+- LunarLander und Freeway gibt es jetzt in zwei Branches. Sie bieten sich für eine gemeinsame Testreihe an.
 
 ## Ideen nach Bausteinen
 

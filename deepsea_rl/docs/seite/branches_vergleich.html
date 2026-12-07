@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-/* Layout: one reading column, wide tables scroll in their own box; four branches share one colour key */
+/* Layout: one reading column, wide tables scroll in their own box; six branches share one colour key */
 :root {
   --bg: #f5f7f8;
   --surface: #ffffff;
@@ -21,6 +21,8 @@
   --b-glu: #7a4fa8;
   --b-slide: #b4651b;
   --b-ball: #3d7d2d;
+  --b-atari: #b8326b;
+  --b-lunar: #3559b5;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -31,7 +33,7 @@
     --accent: #5cc3d3; --accent-soft: #173238;
     --pos: #6fd39a; --pos-bg: #173326; --mix: #e8bf5c; --mix-bg: #352b12;
     --neg: #f08f80; --neg-bg: #3a1f1b; --open: #b3c1c8; --open-bg: #26323a;
-    --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74;
+    --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74; --b-atari: #ee8ab5; --b-lunar: #94acf2;
     color-scheme: dark;
   }
 }
@@ -40,7 +42,7 @@
   --accent: #5cc3d3; --accent-soft: #173238;
   --pos: #6fd39a; --pos-bg: #173326; --mix: #e8bf5c; --mix-bg: #352b12;
   --neg: #f08f80; --neg-bg: #3a1f1b; --open: #b3c1c8; --open-bg: #26323a;
-  --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74;
+  --b-deep: #5cc3d3; --b-glu: #b896e0; --b-slide: #eba05a; --b-ball: #8fcf74; --b-atari: #ee8ab5; --b-lunar: #94acf2;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -78,11 +80,13 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .branch .name { font-family: var(--font-mono); font-size: .85rem; color: var(--c); font-weight: 500; overflow-wrap: anywhere; }
 .branch .what { font-weight: 600; }
 .branch .where { font-size: .92rem; color: var(--muted); }
-.deep { --c: var(--b-deep); } .glu { --c: var(--b-glu); } .slide { --c: var(--b-slide); } .ball { --c: var(--b-ball); }
+.deep { --c: var(--b-deep); } .glu { --c: var(--b-glu); } .slide { --c: var(--b-slide); } .ball { --c: var(--b-ball); } .atari { --c: var(--b-atari); } .lunar { --c: var(--b-lunar); }
 
 /* tables */
 .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: .93rem; }
+.wide table { min-width: 1080px; }
+tbody th { position: sticky; left: 0; background: var(--surface); }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: 0; }
 thead th { font-family: var(--font-mono); font-size: .78rem; font-weight: 500; letter-spacing: .04em; color: var(--c, var(--muted)); background: var(--bg); }
@@ -118,19 +122,19 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">probly · RL im Team · Stand 04.12.2026</div>
+    <div class="eyebrow">probly · RL im Team · Stand 07.12.2026</div>
     <h1>RL-Branches im Vergleich</h1>
-    <p class="lede">Vier Branches nutzen probly-Unsicherheit beim Reinforcement Learning. Alle fragen dasselbe: Lernt ein Agent besser, wenn er weiß, wo er wenig weiß? Sie setzen die Unsicherheit aber an verschiedenen Stellen ein und kommen zu verschiedenen Ergebnissen.</p>
+    <p class="lede">Sechs Branches nutzen Unsicherheit beim Reinforcement Learning, fünf davon über probly. Alle fragen dasselbe: Lernt ein Agent besser, wenn er weiß, wo er wenig weiß? Sie setzen die Unsicherheit aber an verschiedenen Stellen ein und kommen zu verschiedenen Ergebnissen.</p>
     <p class="note">Grundlage: der Code und die Ergebnisdateien der Branches auf <code>cpnad/probly</code>, nicht selbst nachgerechnet. Die Zahlen kommen aus verschiedenen Umgebungen und sind nicht direkt miteinander vergleichbar.</p>
   </header>
 
   <section aria-labelledby="h-wer">
-    <h2 id="h-wer">Die vier Branches</h2>
+    <h2 id="h-wer">Die sechs Branches</h2>
     <div class="branches">
       <div class="branch deep">
         <div class="name">deepsea</div>
         <div class="what">Deep Sea + Testreihe aus 6 Umgebungen</div>
-        <div class="where">Eigener DQN mit Q-Ensemble. Unsicherheit lenkt die Aktionswahl (UCB, Thompson). Baukasten <code>probly_rl</code>.</div>
+        <div class="where">Eigener DQN mit Q-Ensemble. Unsicherheit lenkt die Aktionswahl (UCB, Thompson). Baukasten <code>probly_rl</code>, Vergleich mit stable-baselines3, erste Läufe auf JAXtari.</div>
       </div>
       <div class="branch glu">
         <div class="name">simglucose</div>
@@ -145,7 +149,17 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
       <div class="branch ball">
         <div class="name">robotic-arm-ball-catching</div>
         <div class="what">Roboterarm fängt Ball, MuJoCo</div>
-        <div class="where">Eigener DQN, unverändert. Unsicherheit wählt, auf welchem Szenario trainiert wird.</div>
+        <div class="where">Eigener DQN, unverändert. Unsicherheit wählt, auf welchem Szenario trainiert wird. Neu: fünf Auswahlregeln im Vergleich.</div>
+      </div>
+      <div class="branch atari">
+        <div class="name">atari-uncertainty-agent</div>
+        <div class="what">Atari aus Pixeln (JAXtari), ein Agent für alle Spiele</div>
+        <div class="where">Eigener Agent in JAX/Flax: 8 Köpfe mit Prior-Netzen, Uneinigkeit als Neugier-Belohnung. <b>Ohne probly</b>, von Hand gebaut.</div>
+      </div>
+      <div class="branch lunar">
+        <div class="name">feature/lunarlander-risk-aware-exploration</div>
+        <div class="what">LunarLander, Landen mit und ohne Wind</div>
+        <div class="where">3 DQNs als Ensemble, probly liefert Mittel und Streuung. Im ε-Zweig wird die unsicherste oder eine risikoarme Aktion gewählt.</div>
       </div>
     </div>
   </section>
@@ -153,7 +167,7 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
   <section aria-labelledby="h-wo">
     <h2 id="h-wo">Wo die Unsicherheit eingreift</h2>
     <p>Ein Netz wird mit probly unsicher gemacht, meist als Ensemble. Danach gibt es drei Stellen, an denen die gemessene Unsicherheit das Lernen verändern kann. Jede ist in mindestens einem Branch umgesetzt.</p>
-    <div class="diagram" role="img" aria-label="Diagramm: Ein mit probly unsicher gemachtes Netz liefert Unsicherheit an drei Stellen: Aktionswahl (deepsea, SlideStop), Belohnung (simglucose, deepsea mit PPO) und Auswahl der Trainingsdaten (Ball-Catching).">
+    <div class="diagram" role="img" aria-label="Diagramm: Ein unsicher gemachtes Netz liefert Unsicherheit an drei Stellen: Aktionswahl (deepsea, SlideStop, LunarLander), Belohnung (simglucose, Atari, deepsea mit PPO) und Auswahl der Trainingsdaten (Ball-Catching).">
       <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -173,13 +187,15 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
         <text x="380" y="38" font-size="15" font-weight="600">Aktionswahl: dort handeln, wo man unsicher ist</text>
         <text x="380" y="60" class="sub">argmax(Q̄ + β·σ)</text>
         <circle cx="640" cy="56" r="6" style="fill: var(--b-deep)"/><text x="652" y="60" class="sub">deepsea</text>
-        <circle cx="730" cy="56" r="6" style="fill: var(--b-slide)"/><text x="742" y="60" class="sub">SlideStop</text>
+        <circle cx="715" cy="56" r="6" style="fill: var(--b-slide)"/><text x="727" y="60" class="sub">SlideStop</text>
+        <circle cx="790" cy="56" r="6" style="fill: var(--b-lunar)"/><text x="802" y="60" class="sub">Lunar</text>
 
         <rect x="362" y="97" width="488" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
         <text x="380" y="123" font-size="15" font-weight="600">Belohnung: Bonus für Unbekanntes, Fallback bei zu viel</text>
         <text x="380" y="145" class="sub">r + β·σ, Standardregler übernimmt</text>
         <circle cx="640" cy="141" r="6" style="fill: var(--b-glu)"/><text x="652" y="145" class="sub">simglucose</text>
-        <circle cx="740" cy="141" r="6" style="fill: var(--b-deep)"/><text x="752" y="145" class="sub">deepsea (PPO)</text>
+        <circle cx="725" cy="141" r="6" style="fill: var(--b-atari)"/><text x="737" y="145" class="sub">Atari</text>
+        <circle cx="782" cy="141" r="6" style="fill: var(--b-deep)"/><text x="794" y="145" class="sub">deepsea</text>
 
         <rect x="362" y="182" width="488" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
         <text x="380" y="208" font-size="15" font-weight="600">Trainingsdaten: auf dem Unsichersten üben</text>
@@ -192,7 +208,7 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
 
   <section aria-labelledby="h-tab">
     <h2 id="h-tab">Nebeneinander</h2>
-    <div class="table-box">
+    <div class="table-box wide">
       <table>
         <thead>
           <tr>
@@ -201,30 +217,108 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
             <th class="glu">simglucose</th>
             <th class="slide">SlideStop</th>
             <th class="ball">Ball-Catching</th>
+            <th class="atari">Atari</th>
+            <th class="lunar">LunarLander</th>
           </tr>
         </thead>
         <tbody>
-          <tr><th>RL-Algorithmus</th><td>eigener DQN, dazu PPO/SAC</td><td>SAC oder PPO (stable-baselines3)</td><td>eigener DQN</td><td>eigener DQN</td></tr>
-          <tr><th>Aktionen</th><td>diskret</td><td>stufenlos (Basal und Bolus)</td><td>45 Schüsse</td><td>7</td></tr>
-          <tr><th>probly macht unsicher</th><td>Q-Netz, 5 Mitglieder</td><td>Dynamikmodell mit Mittelwert und Varianz</td><td>Q-Netz, 5 Mitglieder</td><td>3 getrennt trainierte DQNs</td></tr>
-          <tr><th>Unsicherheitsmaß</th><td>Varianz der Q-Werte</td><td>Varianz, aleatorisch und epistemisch getrennt</td><td>Varianz der Q-Werte</td><td>Softmax über Q, dann Entropie-Zerlegung</td></tr>
-          <tr><th>Wirkt in</th><td>Aktionswahl, 30 % ε, dann UCB</td><td>Belohnung und Fallback</td><td>Aktionswahl, 30 % ε, dann UCB</td><td>Auswahl der Szenarien</td></tr>
-          <tr><th>Prior-Netze</th><td>ja</td><td>nein</td><td>nein</td><td>nein</td></tr>
-          <tr><th>Wiederholungen</th><td>30 bis 60 Seeds, mit Konfidenzintervall</td><td>keine RL-Ergebnisse im Repo</td><td>3 Seeds</td><td>1 Ensemble je Methode</td></tr>
+          <tr><th>RL-Algorithmus</th><td>eigener DQN, dazu PPO/SAC</td><td>SAC oder PPO (stable-baselines3)</td><td>eigener DQN</td><td>eigener DQN</td><td>eigener Agent im Stil von PQN, 256 Spiele parallel</td><td>eigener DQN</td></tr>
+          <tr><th>Aktionen</th><td>diskret</td><td>stufenlos (Basal und Bolus)</td><td>45 Schüsse</td><td>7</td><td>18</td><td>4</td></tr>
+          <tr><th>Beobachtung</th><td>Zustand, bei JAXtari Objektliste</td><td>Blutzucker-Verlauf</td><td>Puck-Positionen</td><td>Arm und Ball</td><td>Pixel 84×84 in Farbe, 4 Bilder</td><td>8 Zahlen</td></tr>
+          <tr><th>probly macht unsicher</th><td>Q-Netz, 5 Mitglieder</td><td>Dynamikmodell, 5 Mitglieder</td><td>Q-Netz, 5 Mitglieder</td><td>3 getrennt trainierte DQNs</td><td><b>kein probly</b>: 8 Köpfe auf einem Rumpf, von Hand (probly-Subensemble geht nicht mit Flax)</td><td>3 DQNs, probly berechnet Mittel und Streuung</td></tr>
+          <tr><th>Unsicherheitsmaß</th><td>Streuung der Q-Werte</td><td>Varianz, aleatorisch und epistemisch getrennt</td><td>Streuung der Q-Werte</td><td>Entropie über Softmax(Q); neu auch Varianz</td><td>Uneinigkeit der Köpfe, dazu ein Netz, das den Fehler vorhersagt</td><td>Streuung der Q-Werte</td></tr>
+          <tr><th>Wirkt in</th><td>Aktionswahl, 30 % ε, dann UCB</td><td>Belohnung und Fallback</td><td>Aktionswahl, 30 % ε, dann UCB</td><td>Auswahl der Szenarien</td><td>Belohnung: eigenes Neugier-Netz lernt den Wert der Neugier</td><td>ε-Zweig: unsicherste Aktion statt Zufall</td></tr>
+          <tr><th>Prior-Netze</th><td>ja</td><td>nein</td><td>nein</td><td>nein</td><td>ja</td><td>nein</td></tr>
+          <tr><th>Wiederholungen</th><td>20 bis 60 Seeds, Konfidenzintervall</td><td>1 Seed mit, 2 ohne probly</td><td>3 Seeds</td><td>1 Ensemble je Methode</td><td>1 Seed je Spiel</td><td>10 gepaarte Seeds, Konfidenzintervall</td></tr>
           <tr>
             <th>Ergebnis mit probly</th>
-            <td><span class="chip pos">gesichert besser</span><br>Deep Sea 10×10: 30/30 statt 6/30. Testreihe +0.11 [+0.06, +0.17]</td>
-            <td><span class="chip open">offen</span><br>Ensemble besser als Dropout (mündlich im Meeting)</td>
+            <td><span class="chip pos">gesichert besser</span><br>gegen dasselbe ohne probly; LunarLander schlechter; Spezialisten je Umgebung nicht geschlagen</td>
+            <td><span class="chip pos">besser, 1 Seed</span><br>Zeit im Zielbereich 90.7 % statt 81 bis 82.5 %</td>
             <td><span class="chip mix">gemischt</span><br>UCB vor Ensemble mit ε, aber hinter reinem DQN</td>
             <td><span class="chip neg">schlechter</span><br>80.7 % gefangen mit zufälliger Auswahl, 73.7 % mit Unsicherheit</td>
+            <td><span class="chip open">kein Vergleich ohne</span><br>4 Spiele über Menschen-Niveau; erster Schlüssel in Montezuma 7/8 mit Uneinigkeit</td>
+            <td><span class="chip neg">schlechter</span><br>Return 0.5 statt 129, Lander schwebt bis zum Zeitlimit</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p class="note">Die Zahlen stammen aus verschiedenen Umgebungen, Budgets und Maßen. Vergleichbar ist nur die Richtung innerhalb eines Branches.</p>
+  </section>
+
+  <section aria-labelledby="h-neu">
+    <h2 id="h-neu">Neu seit dem 04.12.</h2>
+    <div class="findings">
+      <div class="finding atari">
+        <div>
+          <h3>Atari: ein Agent für alle Spiele, aus Pixeln</h3>
+          <p>Ein Agent mit denselben Einstellungen für jedes Spiel, trainiert auf den Bildern (84×84 in Farbe), in JAX/Flax.</p>
+          <ul>
+            <li><strong>Neun Bausteine.</strong> Zu den wichtigsten gehören: 8 Köpfe auf einem gemeinsamen Faltungsnetz, jeder mit festem Prior-Netz und eigener Hälfte der Daten. Ihre Uneinigkeit wird zur Neugier-Belohnung, ein eigenes Neugier-Netz lernt deren Wert über viele Schritte. Dazu ein Netz, das vorhersagt, wo die Wertschätzung falsch ist, und ein Gedächtnis für Abschnitte, die zu einer Belohnung geführt haben.</li>
+            <li><strong>probly wird nicht benutzt.</strong> Laut dem Branch funktioniert die Subensemble-Transformation von probly nicht mit Flax, deshalb ist das Ensemble von Hand gebaut.</li>
+          </ul>
+          <div class="table-box small-table">
+            <table>
+              <thead><tr><th>Spiel</th><th class="num">Mensch</th><th class="num">Ergebnis (Test, 64 Spiele)</th><th>Schritte</th></tr></thead>
+              <tbody>
+                <tr><td>Pong</td><td class="num">14.6</td><td class="num best">20.25</td><td>≤ 2,5 Mio.</td></tr>
+                <tr><td>Freeway</td><td class="num">29.6</td><td class="num best">31.08</td><td>≤ 2,5 Mio.</td></tr>
+                <tr><td>Kangaroo</td><td class="num">3.035</td><td class="num best">8.770</td><td>≤ 2,5 Mio.</td></tr>
+                <tr><td>Surround</td><td class="num">6.5</td><td class="num best">7.92</td><td>≤ 2,5 Mio.</td></tr>
+                <tr><td>Skiing</td><td class="num">−4.337</td><td class="num">−8.343</td><td>abgebrochen bei 13,9 Mio.</td></tr>
+                <tr><td>Venture (eigene Karten)</td><td class="num">1.188</td><td class="num">286</td><td>läuft, 7,5 Mio.</td></tr>
+                <tr><td>Montezuma (eigene Karten)</td><td class="num">4.753</td><td class="num">342</td><td>läuft, bestes bei 15 Mio.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Je 1 Seed. Erster Schlüssel in Montezuma (Original-Spiel, binnen 1 Mio. Schritte): 8 Köpfe mit Prior-Netzen und Uneinigkeit 7 von 8 Versuchen, nur mit Fehler-Netz 2 von 4.</p>
+        </div>
+      </div>
+      <div class="finding lunar">
+        <div>
+          <h3>LunarLander: Unsicherheit lässt den Lander schweben</h3>
+          <p>3 DQNs (8 → 64 → 64 → 4), gemeinsamer Replay-Puffer. Im ε-Zweig wählt der Agent entweder zufällig, die Aktion mit der größten Streuung (probly) oder eine Aktion mit wenig geschätztem Risiko. 10 gepaarte Seeds, 200.000 Schritte, 50 Test-Starts je Szenario.</p>
+          <div class="table-box small-table">
+            <table>
+              <thead><tr><th>Ohne Wind</th><th class="num">Return</th><th class="num">Landungen</th><th class="num">schwebt bis Zeitlimit</th></tr></thead>
+              <tbody>
+                <tr><td class="best">Zufall</td><td class="num best">129.0</td><td class="num best">61.0 %</td><td class="num">25.2 %</td></tr>
+                <tr><td>probly (größte Streuung)</td><td class="num">0.5</td><td class="num">6.4 %</td><td class="num">83.2 %</td></tr>
+                <tr><td>probly + Risiko</td><td class="num">−36.6</td><td class="num">3.0 %</td><td class="num">62.0 %</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">Mit Wind dieselbe Reihenfolge: 111.5, 13.6, −100.0. Risiko gegen Zufall −165.6 [−230.8, −100.5].</p>
+        </div>
+      </div>
+      <div class="finding glu">
+        <div>
+          <h3>simglucose: erste Ergebnisse mit und ohne probly</h3>
+          <p>SAC, 1,5 Mio. Schritte, trainiert auf 10 Personen, getestet auf 6 andere. Die Einstellungen sind gleich, nur Bonus und Fallback sind an oder aus.</p>
+          <div class="table-box small-table">
+            <table>
+              <thead><tr><th>Test, 6 neue Personen</th><th class="num">Zeit im Zielbereich</th><th class="num">unter 70 mg/dl</th></tr></thead>
+              <tbody>
+                <tr><td class="best">SAC + probly (Seed 0)</td><td class="num best">90.7 %</td><td class="num">2.2 %</td></tr>
+                <tr><td>… mit Fallback beim Test</td><td class="num best">92.3 %</td><td class="num">2.3 %</td></tr>
+                <tr><td>SAC ohne probly (Seed 0 / 1)</td><td class="num">82.5 / 81.0 %</td><td class="num">0.0 / 0.5 %</td></tr>
+                <tr><td>Standardtherapie (Basal-Bolus)</td><td class="num">89.2 %</td><td class="num">7.0 %</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">probly nur mit 1 Seed ausgewertet. Läufe mit 3 Mio. Schritten (24 Personen) liegen im Repo, aber ohne Auswertung.</p>
+        </div>
+      </div>
+      <div class="finding ball">
+        <div>
+          <h3>Ball-Catching: fünf Auswahlregeln</h3>
+          <p>Neu sind feste und fallende ε-Anteile (erst zufällig, dann nach Unsicherheit), die reine Varianz der Q-Werte und eine Regel für Vielfalt. Im Repo liegen bisher nur die Skripte, keine Ergebnisdateien. Im Bericht-Skript steht eine Zahl fest eingetragen: Die Varianz-Regel erreicht 79.3 % nach 150.000 Schritten und endet bei 70.7 %.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="h-erg">
-    <h2 id="h-erg">Die Ergebnisse im Einzelnen</h2>
+    <h2 id="h-erg">Die älteren Ergebnisse</h2>
     <div class="two">
       <div>
         <h3>SlideStop: mittlere Punktzahl</h3>
@@ -240,7 +334,6 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
             </tbody>
           </table>
         </div>
-        <p class="note">Die Streuung zwischen den Seeds ist größer als die Abstände zwischen den Methoden.</p>
       </div>
       <div>
         <h3>Ball-Catching: Fangquote</h3>
@@ -256,7 +349,6 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
             </tbody>
           </table>
         </div>
-        <p class="note">Die unsicherste Auswahl wählt viel öfter steile Würfe (64.9 % statt 24.9 %), die Vielfalt der Flugbahnen sinkt um etwa 45 %.</p>
       </div>
     </div>
   </section>
@@ -264,23 +356,39 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
   <section aria-labelledby="h-lernen">
     <h2 id="h-lernen">Was die Branches voneinander lernen können</h2>
     <div class="findings">
-      <div class="finding slide">
+      <div class="finding lunar">
         <div>
-          <h3>SlideStop kann direkt auf <code>probly_rl</code> aufbauen</h3>
-          <p>Der Aufbau ist fast derselbe wie in deepsea: 5 Mitglieder, Bootstrap-Masken, eigenes Target je Mitglied, Wechsel zu UCB nach 30 %. Es fehlen die Prior-Netze, die auf Deep Sea den Großteil des Gewinns tragen. Die Puck-Aufgabe hat nur drei Schritte und immer eine Belohnung am Ende, dort ist von gezielter Exploration wenig zu erwarten. Weil <code>ShotEnv</code> eine Gymnasium-Umgebung mit diskreten Aktionen ist, sollte <code>UncertaintyDQN(env, uncertainty="ensemble", explore="switch")</code> ohne Umbau laufen. Das wäre auch der erste Test des Baukastens in einem anderen Projekt.</p>
+          <h3>LunarLander: zwei Branches, derselbe Befund</h3>
+          <p>deepsea und der LunarLander-Branch haben unabhängig voneinander gemessen, dass Unsicherheit auf LunarLander schadet. In deepsea liegt der Standard mit probly bei gleichen Einstellungen klar hinter DQN ohne probly (0.26 gegen 0.77). Ein späterer Wechsel zu UCB hat das nicht behoben. Der LunarLander-Branch liefert eine Erklärung: Der Lander schwebt. Wer immer die unsicherste Aktion wählt, feuert die Triebwerke weiter und landet nicht. Das ist ein gemeinsames, ehrliches Ergebnis für die Vorstellung: Gezielte Exploration hilft nicht, wenn die Aufgabe vor allem verlangt, zur Ruhe zu kommen.</p>
         </div>
       </div>
-      <div class="finding ball">
+      <div class="finding atari">
         <div>
-          <h3>Ball-Catching und deepsea kommen zum selben Befund</h3>
-          <p>In deepsea hilft die Unsicherheit stark in der Aktionswahl. Als Priorität im Replay bringt sie dagegen nichts (+0.00 [−0.07, +0.08]). Ball-Catching findet dasselbe für die Szenarienauswahl. Auf dem Unsichersten zu üben reicht allein nicht, dort gezielt zu handeln schon. Das ist ein gemeinsames Ergebnis, das sich für die Vorstellung lohnt.</p>
-          <p>Zwei der geplanten Experimente in Ball-Catching gibt es in deepsea schon als Ergebnis: erst zufällig, dann nach Unsicherheit (mit ε-Phase 30/30, ohne 26/30) und die reine Varianz der Q-Werte statt Softmax, die nicht von der Skala der Q-Werte abhängt.</p>
+          <h3>Atari und deepsea: dieselbe Idee, gleich gebaut</h3>
+          <p>Beide nutzen ein Ensemble mit festen Prior-Netzen und Masken. Beide berichten, dass die Prior-Netze die Köpfe auf Unbekanntem auseinanderhalten und so die erste Belohnung finden. Atari zeigt das auf Pixeln und mit Millionen Schritten, deepsea mit Statistik über viele Seeds.</p>
+          <ul>
+            <li><strong>Für deepsea:</strong> Wenn jeder Kopf von seinem eigenen Maximum aus bootstrapt, überschätzt er die Werte. Atari hat das gemessen und lässt deshalb das Mittel der Köpfe die nächste Aktion wählen. Das könnte auch zu den schwachen LunarLander-Ergebnissen beitragen.</li>
+            <li><strong>Für probly:</strong> Das Subensemble geht nicht mit Flax. Das ist ein konkreter Fehlerbericht oder Beitrag an probly.</li>
+            <li><strong>Für Atari:</strong> Ein Vergleich ohne Unsicherheit (gleicher Agent, 1 Kopf, ohne Neugier) fehlt bisher, ebenso mehr als 1 Seed.</li>
+          </ul>
         </div>
       </div>
       <div class="finding glu">
         <div>
-          <h3>simglucose und deepsea ergänzen sich</h3>
-          <p>simglucose trennt aleatorische und epistemische Unsicherheit über ein Gauß-Modell und hat einen Sicherheits-Fallback. Das hat deepsea nicht. Umgekehrt fehlen simglucose die Prior-Netze. Der Wrapper ruft glukose-eigene Funktionen auf. <code>WorldModelBonus</code> in deepsea ist eine verallgemeinerte Fassung mit dem Regler als Parameter. Beim Zusammenführen aufpassen: Der Branch ersetzt <code>README.md</code> und <code>.gitignore</code> im Hauptordner von probly.</p>
+          <h3>simglucose: der erste Gewinn außerhalb von deepsea</h3>
+          <p>Bei gleichen Einstellungen ist die Zeit im Zielbereich mit probly etwa 8 Punkte höher, schon ohne Fallback. Das ist die Andockstelle Belohnung (Bonus aus dem Dynamikmodell). Mit 1 Seed gegen 2 ist es noch nicht belastbar. Ein zweiter probly-Seed würde viel klären.</p>
+        </div>
+      </div>
+      <div class="finding ball">
+        <div>
+          <h3>Ball-Catching und deepsea: auf dem Unsichersten üben reicht nicht</h3>
+          <p>In deepsea bringt die Unsicherheit als Priorität im Replay nichts (+0.00 [−0.07, +0.08]), Ball-Catching findet dasselbe für die Szenarienauswahl. Dort gezielt zu handeln hilft dagegen. Ihre neuen Regeln (erst zufällig, dann nach Unsicherheit; Varianz statt Entropie) entsprechen der ε-Phase und dem Maß in deepsea. Weiter offen: Prior-Netze, ohne die σ auf Deep Sea zusammengefallen ist.</p>
+        </div>
+      </div>
+      <div class="finding slide">
+        <div>
+          <h3>SlideStop kann direkt auf <code>probly_rl</code> aufbauen</h3>
+          <p>Der Aufbau ist fast derselbe wie in deepsea, nur ohne Prior-Netze. <code>ShotEnv</code> ist eine Gymnasium-Umgebung mit diskreten Aktionen, <code>UncertaintyDQN(env, uncertainty="ensemble", explore="switch")</code> sollte ohne Umbau laufen. Seit dem 02.12. ist der Branch unverändert.</p>
         </div>
       </div>
     </div>
@@ -289,17 +397,18 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
   <section aria-labelledby="h-fazit">
     <h2 id="h-fazit">Fazit und Fragen für den 21.12.</h2>
     <div class="callout">
-      <p>Nur deepsea zeigt bisher einen gesicherten Gewinn durch probly. Deep Sea ist aber genau für gezielte Exploration gebaut. Die anderen Branches stehen nicht in Konkurrenz dazu: Sie decken weitere Stellen ab, an denen Unsicherheit eingreifen kann, und zeigen in echten Robotik-Aufgaben, wo das nicht reicht.</p>
+      <p>Mit probly besser: deepsea (gesichert, gegen dasselbe Verfahren ohne probly) und simglucose (1 Seed). Schlechter: LunarLander in zwei Branches und die Szenarienauswahl in Ball-Catching. Atari zeigt mit derselben Idee ohne probly starke Ergebnisse, aber ohne Vergleich. Unsicherheit hilft beim Finden seltener Belohnungen und schadet, wo die Aufgabe Ruhe oder Vielfalt verlangt.</p>
     </div>
     <ol>
       <li>Nehmen wir die Auswahl der Trainingsdaten als vierten Baustein in den gemeinsamen Baukasten auf, auch wenn sie bisher nirgends geholfen hat?</li>
-      <li>Probieren SlideStop und Ball-Catching Prior-Netze aus? In deepsea ist σ ohne sie zusammengefallen.</li>
-      <li>Welche Umgebungen aus den Roboter-Branches kommen in die gemeinsame Testreihe, damit Ergebnisse vergleichbar werden?</li>
-      <li>Wie viele Seeds verlangen wir mindestens, bevor wir „besser“ oder „schlechter“ sagen?</li>
+      <li>Soll probly das Subensemble für Flax unterstützen, damit auch der Atari-Agent es nutzen kann?</li>
+      <li>Probieren SlideStop, Ball-Catching und LunarLander Prior-Netze aus? In deepsea ist σ ohne sie zusammengefallen.</li>
+      <li>Wie viele Seeds verlangen wir mindestens, bevor wir „besser“ oder „schlechter“ sagen? Atari und simglucose haben bisher 1.</li>
+      <li>Welche Umgebungen kommen in eine gemeinsame Testreihe? LunarLander und Freeway (JAXtari) gibt es schon in zwei Branches.</li>
     </ol>
   </section>
 
   <footer>
-    Stand der Branches: simglucose 01.12., RobotArm_SlideStop 02.12., robotic-arm-ball-catching und deepsea 04.12.2026. Ausführlich in <code>deepsea_rl/UEBERSICHT.md</code> im Branch deepsea.
+    Stand der Branches: RobotArm_SlideStop 02.12., feature/lunarlander-risk-aware-exploration 04.12., robotic-arm-ball-catching 05.12., atari-uncertainty-agent und simglucose 06.12., deepsea 07.12.2026. Gelesen, nicht selbst nachgerechnet. Ausführlich in <code>deepsea_rl/UEBERSICHT.md</code> im Branch deepsea.
   </footer>
 </div>

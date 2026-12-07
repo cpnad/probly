@@ -244,6 +244,12 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   verlässlichsten (0.98 ± 0.07, kein Seed unter 17.7; DQN 3 und Basis 4 von 10 unter 15), mit 10 Seeds nicht
   gesichert. Protokoll: `docs/versuche/2026-12-05_t55.md`. Weiter: Freeway mit Budget `long`, ein schweres
   Explorationsspiel (Montezuma's Revenge, Venture).*
+- [ ] **T56** Aus den neuen Branches (07.12.):
+  - [ ] LunarLander: Läuft der Lander bei uns auch ins Zeitlimit (schweben)? Episodenlängen der Bewertung aus
+    T54 auslesen. Der LunarLander-Branch fand 83 % Zeitlimit mit probly.
+  - [ ] Bootstrap-Regel wie im Atari-Branch (`--double_q 2`: das Mittel der Köpfe wählt die nächste Aktion) auf
+    LunarLander und der Testreihe ausprobieren.
+  - [ ] probly: Subensemble mit Flax geht laut Atari-Branch nicht. Nachstellen, dann Issue oder Beitrag.
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21
 - [ ] **T26** Weg 2a: Weltmodell mit probly. Ein Ensemble sagt aus (s, a) den nächsten Zustand und die
