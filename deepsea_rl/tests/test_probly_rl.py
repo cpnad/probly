@@ -599,3 +599,24 @@ def test_subensemble_with_dueling_heads_shares_the_backbone():
     assert all(isinstance(b[1], DuelingLinear) for b in bodies)
     assert all(b[0] is bodies[0][0] for b in bodies)
     agent.learn()
+
+
+# ---------------------------------------------------------------- Leicht einbauen: Wrapper, predict, Selbsttest
+def test_discretize_actions_and_predict():
+    from probly_rl.wrappers import DiscretizeActions
+
+    env = DiscretizeActions(gym.make("MountainCarContinuous-v0"), [[-1.0, 0.0, 1.0]])
+    assert env.action_space.n == 3 and float(env.action(2)[0]) == 1.0
+    assert DiscretizeActions(gym.make("Pendulum-v1"), 4).action_space.n == 4
+    with pytest.raises(TypeError, match="Box"):
+        DiscretizeActions(gym.make("CartPole-v1"), 3)
+    agent = UncertaintyDQN(env, config=TINY)
+    obs, _ = env.reset(seed=0)
+    action, state = agent.predict(obs)
+    assert state is None and action == agent.act(obs) and 0 <= action < 3
+
+
+def test_predict_one_hot_encodes_discrete_observations():
+    agent = UncertaintyDQN(gym.make("FrozenLake-v1"), config=TINY)
+    action, _ = agent.predict(0)  # Gymnasium gibt den Zustand als Zahl; der Agent kodiert ihn selbst
+    assert 0 <= action < 4

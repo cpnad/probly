@@ -254,10 +254,20 @@ class UncertaintyDQN:
         ``explore=False`` gives the greedy action (deployment). ``explore=True`` applies the
         exploration rule at the current point of the schedule; ``member`` is the Thompson member.
         """
+        encode = getattr(self.env, "_encode", None)  # Gymnasium: flatten Box, one-hot Discrete observations
+        if encode is not None:
+            obs = encode(obs)
         if not explore:
             with torch.no_grad():
                 return self.model.greedy_action(self._tensor(obs))
         return self._act(np.asarray(obs, np.float32), max(1, self.steps_done), member)[0]
+
+    def predict(self, obs: np.ndarray, deterministic: bool = True) -> tuple[int, None]:
+        """Action for ``obs`` in the style of stable-baselines3: ``action, _ = agent.predict(obs)``.
+
+        ``deterministic=True`` gives the greedy action of the ensemble mean, ``False`` the exploring one.
+        """
+        return self.act(obs, explore=not deterministic), None
 
     def _act(self, obs: np.ndarray, step: int, member: int) -> tuple[int, float]:
         x = self._tensor(obs)

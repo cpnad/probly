@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "probly-rl"
+version = "0.1.0"
+description = "DQN agents that explore with probly uncertainty, plus a world-model bonus, Optimistic SAC and a safety fallback for other algorithms."
+readme = "docs/probly_rl_anleitung.md"
+requires-python = ">=3.11"
+# probly itself: install it from the team fork first (pip install -e . in the repo root), then this package.
+dependencies = ["probly", "torch", "numpy", "gymnasium"]
+
+[project.optional-dependencies]
+sb3 = ["stable-baselines3"]
+
+[tool.setuptools.packages.find]
+# Only the building blocks, not the experiments of deepsea_rl. probly_contrib holds the action deciders
+# until they are part of probly (T8).
+include = ["probly_rl*", "probly_contrib*"]

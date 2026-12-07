@@ -17,16 +17,22 @@ Was wir dazu gemessen haben, steht am Ende unter [Was wir gelernt haben](#was-wi
 
 ## Einrichten
 
-`probly_rl` läuft ohne den Rest von `deepsea_rl` (geprüft in `tests/test_probly_rl_standalone.py`). Es braucht
-probly, torch, numpy und gymnasium; für Andockstelle 2 auch stable-baselines3. Bis das Team über die Ablage
-entschieden hat (T2), den Ordner `deepsea_rl/probly_rl` in dein Projekt kopieren oder `deepsea_rl` in den
-Python-Pfad nehmen:
+`probly_rl` ist ein installierbares Paket (`pyproject.toml` in `deepsea_rl`). Es bringt `probly_contrib` mit, dort
+liegen die Aktions-Decider, bis sie in probly selbst sind. Vorher muss probly aus dem Team-Fork installiert sein.
 
 ```sh
-pip install -e .                 # probly aus diesem Fork, im Hauptordner
-pip install torch gymnasium stable-baselines3
-export PYTHONPATH=$PYTHONPATH:/pfad/zu/probly-team/deepsea_rl
+# 1. probly aus dem Fork (im Hauptordner des Repos)
+pip install -e .
+# 2. probly_rl, entweder aus dem ausgecheckten Branch deepsea ...
+pip install -e "deepsea_rl[sb3]"
+# ... oder direkt von GitHub, ohne den Branch auszuchecken:
+pip install "probly-rl[sb3] @ git+https://github.com/cpnad/probly.git@deepsea#subdirectory=deepsea_rl"
+# 3. Läuft es? (etwa 30 Sekunden)
+python -m probly_rl
 ```
+
+`[sb3]` installiert stable-baselines3 für Andockstelle 2 mit. Wer nur den DQN braucht, lässt es weg. Der
+Selbsttest endet mit `probly_rl works`.
 
 ## Schnellstart: DQN mit probly auf einer Gymnasium-Umgebung
 
@@ -45,7 +51,7 @@ result = agent.learn()                     # trainiert und bewertet zwischendurc
 print(result.eval_steps, result.eval_returns)
 
 obs, _ = env.reset(seed=1)
-action = agent.act(obs)                    # gierige Aktion (Mittel des Ensembles)
+action, _ = agent.predict(obs)             # gierige Aktion (Mittel des Ensembles), wie bei stable-baselines3
 agent.save("lander.pt")
 agent = UncertaintyDQN.load("lander.pt", env)
 ```
@@ -87,31 +93,18 @@ class MeineUmgebung:
 
 ### Stufenlose Aktionen für DQN aufteilen
 
-Hat deine Umgebung stufenlose Aktionen (`Box`), aber nur wenige sinnvolle Werte, lassen sie sich in ein Raster
-legen. Zum Beispiel SlideStop: Winkel und Tempo in −1 bis 1, 9 × 5 = 45 Schüsse.
+Hat deine Umgebung stufenlose Aktionen (`Box`), aber nur wenige sinnvolle Werte, legt `DiscretizeActions` sie in
+ein Raster. Zum Beispiel SlideStop: Winkel und Tempo in −1 bis 1, 9 × 5 = 45 Schüsse.
 
 ```python
-import itertools
-
 import gymnasium as gym
 import numpy as np
 
-
-class Raster(gym.ActionWrapper):
-    """Macht aus einer Box-Aktion ein Raster aus festen Werten je Dimension."""
-
-    def __init__(self, env, werte_je_dimension):
-        super().__init__(env)
-        self.aktionen = [np.array(a, np.float32) for a in itertools.product(*werte_je_dimension)]
-        self.action_space = gym.spaces.Discrete(len(self.aktionen))
-
-    def action(self, index):
-        return self.aktionen[int(index)]
-
+from probly_rl.wrappers import DiscretizeActions
 
 # SlideStop (nicht ausgeführt, pybullet fehlt hier): ShotEnv aus SlideStop/train_three_vs_three.py
-# env = Raster(ShotEnv(), [np.linspace(-1, 1, 9), np.linspace(-1, 1, 5)])
-env = Raster(gym.make("MountainCarContinuous-v0"), [np.linspace(-1, 1, 5)])   # ausgeführt
+# env = DiscretizeActions(ShotEnv(), [np.linspace(-1, 1, 9), np.linspace(-1, 1, 5)])
+env = DiscretizeActions(gym.make("MountainCarContinuous-v0"), 5)   # 5 gleichmäßige Werte je Dimension
 ```
 
 ## Die wichtigsten Einstellungen
@@ -223,6 +216,17 @@ agent = UncertaintyDQN(env, explore=vorsichtig)
 Eine weitere probly-Methode kommt als Adapter dazu (`probly_rl.adapters.UncertaintyAdapter`, Beispiel im Test
 `test_register_custom_adapter_in_a_few_lines` in `tests/test_probly_rl.py`) und wird mit
 `register_adapter("name", baue_adapter)` angemeldet.
+
+## Häufige Fehler
+
+| Meldung oder Beobachtung | Ursache und Abhilfe |
+|---|---|
+| `ModuleNotFoundError: probly_contrib` | Nur den Ordner `probly_rl` kopiert. Besser das Paket installieren (siehe Einrichten). |
+| `Only discrete action spaces are supported` | Stufenlose Aktionen: `DiscretizeActions` davor, oder Andockstelle 2 mit PPO/SAC. |
+| `Observation space ... is not supported` | Beobachtung als `Dict` oder `Tuple`: vorher `gymnasium.wrappers.FlattenObservation`. |
+| Der Agent lernt nichts | Zu wenig Budget, oder die Belohnungen sind sehr groß oder sehr klein. Mit `num_members=1` (normaler DQN) gegenprüfen. Die Voreinstellungen sind auf kleine Netze ausgelegt; für größere Aufgaben `hidden=256, layers=2`. |
+| Viel langsamer als DQN | Das Ensemble rechnet 5 Netze. `uncertainty="subensemble"` ist billiger (ein Rumpf, mehrere Köpfe). |
+| Die Unsicherheit schadet (z. B. Abstürze beim Landen) | Gezielte Erkundung lohnt nicht, wo Fehler teuer sind. Den Fallback nutzen (Andockstelle 3) oder `beta` kleiner. |
 
 ## Fair vergleichen
 
