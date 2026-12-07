@@ -99,13 +99,17 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 | JAXtari Freeway (T55) | Geht JAXtari? | Ja. Alle lernen „immer hoch“ (etwa 21), Standard am verlässlichsten | ~ |
 | Flax-Subensemble | Warum nutzt der Atari-Branch probly nicht? | probly kann Flax NNX, nicht Linen; Issue-Entwurf | – |
 
-### Läuft gerade (T57, fertig etwa 14 bis 15 Uhr)
+### T57 (fertig 07.12., 14:23): Fallback und Bootstrap-Regel helfen nicht
 
-- **Sicherheits-Fallback auf LunarLander:** Bei großer Unsicherheit übernimmt der Regler aus Gymnasium. Er
-  greift einmal nur im Training und einmal auch im Test. Als Kontrolle gibt es einen zufälligen Fallback mit
-  derselben Rate, für den Standard und für DQN ohne probly.
-- **Bootstrap-Regel aus dem Atari-Branch:** Das Mittel der Mitglieder wählt die nächste Aktion. Getestet auf
-  LunarLander, den vier Zoo-Umgebungen und der ganzen Testreihe.
+- **Sicherheits-Fallback auf LunarLander:** Bei großer Unsicherheit übernimmt der Regler aus Gymnasium.
+  - Der Standard wird schlechter (−0.07 statt 0.46, p = 0.012; 12 statt 4 von 20 Seeds stürzen ab).
+  - Der Fallback nach σ ist nicht besser als ein zufälliger mit gleicher Rate (p = 0.95).
+  - DQN ohne probly mit Regler auch im Test: 0.96, 13 von 20 gelandet. Das liegt am Regler, nicht an probly.
+  - Fehler im Aufbau: Die Schwelle wandert mit dem wachsenden σ (27.6 % statt 10 % Eingriffe).
+- **Bootstrap-Regel aus dem Atari-Branch** (das Mittel der Mitglieder wählt die nächste Aktion): kostet die
+  Erkundung. Deep Sea 11 statt 19 von 20 (p = 0.001), MountainCar mit Zoo-Einstellungen 4 statt 15 von 20 oben.
+  CartPole und LunarLander etwas besser, nicht gesichert.
+- [Protokoll](versuche/2026-12-07_t57.md).
 
 ## Was gebaut wurde
 
@@ -152,7 +156,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 ## Offene Todos
 
 **Bis zur Vorstellung am 21.12.**
-- T57 auswerten (läuft): Fallback auf LunarLander, Bootstrap-Regel.
+- T58 und T59 auswerten (Nacht 07./08.12.): Bandit über β, größere Voreinstellungen.
 - Folien auf die Geschichte über alle Branches umbauen, mit Querschnitt-Tabelle und LunarLander (T1, T5).
 - Mit dem Team klären:
   - Ablage von `probly_rl` (T2).

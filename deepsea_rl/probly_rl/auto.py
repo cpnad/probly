@@ -143,8 +143,9 @@ def choose(profile: EnvProfile, total_steps: int) -> Choice:
     if profile.sparse:
         c.warnings.append("random play rarely meets a reward clearly better than usual: exploration is the hard part "
                           "here, which is where probly helps most (Deep Sea, T12).")
-    c.warnings.append("if mistakes while exploring are costly (crashes, unsafe states), add a safety controller "
-                      "with fallback=... or reduce beta (LunarLander, T56).")
+    c.warnings.append("if mistakes while exploring are costly (crashes, unsafe states), reduce beta or compare "
+                      "with num_members=1; a known controller via fallback=... with fallback_eval=True helped at "
+                      "test time, but taking over during training hurt the standard (LunarLander, T56, T57).")
     return c
 
 

@@ -1,85 +1,126 @@
-T54, Budget kurz, Seeds 0 bis 39 (40 je Umgebung)
+T54, Budget kurz, Seeds 0 bis 19 (20 je Umgebung)
 Normierter Return am Ende (Mittel), Rohwert im Median, Erfolg; * = mit probly
 
 deepsea15 (30000 Schritte)
-    dqn            0.02   Median      0.0   gelöst 1/40
-  * basis          0.74   Median      1.0   gelöst 30/40
-  * standard       0.94   Median      1.0   gelöst 38/40
-    sb3_dqn        0.10   Median      0.0   gelöst 4/40
-    sb3_ppo       -0.00   Median      0.0   gelöst 0/40
-    sb3_zaehler    0.94   Median      1.0   gelöst 38/40
-    basis gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.019, Fisher p = 0.025
-    standard gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.970, Fisher p = 1.000
+    dqn            0.05   Median      0.0   gelöst 1/20
+  * basis          0.74   Median      1.0   gelöst 15/20
+  * standard       0.94   Median      1.0   gelöst 19/20
+    sb3_dqn        0.10   Median      0.0   gelöst 2/20
+    sb3_ppo       -0.00   Median      0.0   gelöst 0/20
+    sb3_zaehler    0.89   Median      1.0   gelöst 18/20
+    basis gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.317, Fisher p = 0.407
+    standard gegen das beste ohne probly (sb3_zaehler): Mann-Whitney p = 0.534, Fisher p = 1.000
 
 mountaincar (50000 Schritte)
-    dqn            0.02   Median   -200.0   oben 2/40
-  * basis          0.06   Median   -200.0   oben 8/40
-  * standard       0.48   Median   -149.7   oben 34/40
-    sb3_dqn        0.12   Median   -200.0   oben 9/40
-    sb3_ppo        0.78   Median   -123.5   oben 40/40
-    sb3_zaehler    0.63   Median   -138.5   oben 37/40
-    dqn_zoo        0.16   Median   -200.0   oben 9/40
-  * standard_zoo   0.51   Median   -131.8   oben 27/40
+    dqn            0.03   Median   -200.0   oben 1/20
+  * basis          0.06   Median   -200.0   oben 4/20
+  * standard       0.42   Median   -157.3   oben 15/20
+    sb3_dqn        0.16   Median   -200.0   oben 6/20
+    sb3_ppo        0.78   Median   -124.8   oben 20/20
+    sb3_zaehler    0.64   Median   -132.2   oben 19/20
+    dqn_zoo        0.20   Median   -200.0   oben 6/20
+  * basis_zoo      0.15   Median   -200.0   oben 6/20
+  * standard_zoo   0.60   Median   -127.2   oben 15/20
+  * standard_zoo_spaet   0.37   Median   -188.7   oben 10/20
+  * standard_zoo_mittel   0.16   Median   -200.0   oben 4/20
     basis gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
-    standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.026
-    standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.037, Fisher p = 0.000
+    standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.047
+    basis_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
+    standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.533, Fisher p = 0.047
+    standard_zoo_spaet gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.003, Fisher p = 0.000
+    standard_zoo_mittel gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000, Fisher p = 0.000
 
 acrobot (30000 Schritte)
-    dqn            0.50   Median   -215.5   gescheitert 19/40
-  * basis          0.92   Median    -94.7   gescheitert 2/40
-  * standard       0.99   Median    -89.5   gescheitert 1/40
-    sb3_dqn        0.94   Median    -83.7   gescheitert 3/40
-    sb3_ppo        0.82   Median   -104.2   gescheitert 4/40
-    dqn_zoo        0.96   Median    -87.3   gescheitert 1/40
-  * standard_zoo   1.04   Median    -78.8   gescheitert 0/40
-    basis gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.222
-    standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.587
+    dqn            0.63   Median   -133.5   gescheitert 7/20
+  * basis          0.92   Median    -93.7   gescheitert 1/20
+  * standard       0.96   Median    -90.0   gescheitert 1/20
+    sb3_dqn        0.93   Median    -84.5   gescheitert 2/20
+    sb3_ppo        0.83   Median   -106.5   gescheitert 1/20
+    dqn_zoo        0.94   Median    -91.5   gescheitert 1/20
+  * basis_zoo      1.03   Median    -83.3   gescheitert 0/20
+  * standard_zoo   1.05   Median    -78.0   gescheitert 0/20
+  * standard_zoo_spaet   1.05   Median    -79.2   gescheitert 0/20
+  * standard_zoo_mittel   1.05   Median    -81.3   gescheitert 0/20
+    basis gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.705
+    standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.850
+    basis_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.189
     standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.008
+    standard_zoo_spaet gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.019
+    standard_zoo_mittel gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.042
 
 cartpole (20000 Schritte)
-    dqn            0.39   Median    178.0   
-  * basis          0.41   Median    193.0   
-  * standard       0.41   Median    200.7   
-    sb3_dqn        0.35   Median    138.0   
-    sb3_ppo        0.72   Median    475.5   
-    dqn_zoo        0.31   Median    120.7   
-  * standard_zoo   0.44   Median    144.7   
-    basis gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.014
-    standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.020
-    standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000
+    dqn            0.34   Median    169.5   
+  * basis          0.41   Median    191.7   
+  * standard       0.43   Median    210.3   
+    sb3_dqn        0.39   Median    138.8   
+    sb3_ppo        0.75   Median    483.5   
+    dqn_zoo        0.30   Median    113.5   
+  * basis_zoo      0.36   Median    132.5   
+  * standard_zoo   0.46   Median    166.7   
+  * standard_zoo_spaet   0.54   Median    194.5   
+  * standard_zoo_mittel   0.64   Median    290.5   
+    basis gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.026
+    standard gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.038
+    basis_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.000
+    standard_zoo gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.019
+    standard_zoo_spaet gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.037
+    standard_zoo_mittel gegen das beste ohne probly (sb3_ppo): Mann-Whitney p = 0.323
 
 lunarlander (50000 Schritte)
-    dqn            0.49   Median    -10.8   
-  * basis          0.48   Median     -1.8   
-  * standard       0.48   Median    -10.6   
-    sb3_dqn        0.69   Median     73.4   
-    sb3_ppo        0.10   Median    -82.3   
-    dqn_zoo        0.77   Median    138.8   
-  * standard_zoo   0.26   Median    -39.3   
+    dqn            0.49   Median     -9.3   
+  * basis          0.49   Median      1.5   
+  * standard       0.48   Median     -4.0   
+    sb3_dqn        0.70   Median     87.7   
+    sb3_ppo       -0.00   Median    -75.8   
+    dqn_zoo        0.77   Median    162.2   
+  * basis_zoo      0.26   Median    -56.0   
+  * standard_zoo   0.46   Median     17.1   
+  * standard_zoo_spaet   0.16   Median    -26.2   
+  * standard_zoo_mittel   0.61   Median     51.5   
     basis gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
     standard gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.000
-    standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.001
+    basis_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.003
+    standard_zoo gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.024
+    standard_zoo_spaet gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.002
+    standard_zoo_mittel gegen das beste ohne probly (dqn_zoo): Mann-Whitney p = 0.164
 
 Gesamtwert über die fünf Umgebungen (IQM der normierten Endwerte, 95-%-Intervall)
-    dqn           0.20 [0.17, 0.24]
-  * basis         0.53 [0.47, 0.58]
-  * standard      0.67 [0.64, 0.70]
-    sb3_dqn       0.35 [0.28, 0.43]
-    sb3_ppo       0.53 [0.47, 0.60]
-    bestes_ohne   0.93 [0.90, 0.96]
+    dqn           0.22 [0.18, 0.28]
+  * basis         0.53 [0.44, 0.60]
+  * standard      0.67 [0.61, 0.71]
+    sb3_dqn       0.39 [0.28, 0.50]
+    sb3_ppo       0.55 [0.46, 0.63]
+    bestes_ohne   0.93 [0.88, 0.97]
   bestes_ohne = je Umgebung das beste Verfahren ohne probly, im Nachhinein gewählt (deepsea15: sb3_zaehler, mountaincar: sb3_ppo, acrobot: dqn_zoo, cartpole: sb3_ppo, lunarlander: dqn_zoo); das bevorzugt die Gegenseite
 
-  basis − bestes_ohne: -0.40 [-0.47, -0.34]
-  standard − bestes_ohne: -0.26 [-0.30, -0.21]
-  standard − sb3_dqn: +0.32 [+0.24, +0.39]
-  standard − sb3_ppo: +0.14 [+0.07, +0.21]
+  basis − bestes_ohne: -0.40 [-0.50, -0.32]
+  standard − bestes_ohne: -0.27 [-0.33, -0.20]
+  standard − sb3_dqn: +0.28 [+0.16, +0.39]
+  standard − sb3_ppo: +0.12 [+0.02, +0.22]
 
 Gleiche Zoo-Einstellungen, nur probly verschieden (ohne Deep Sea: dort gibt es keine): IQM über mountaincar, acrobot, cartpole, lunarlander
-    dqn_zoo       0.57 [0.50, 0.64]
-  * standard_zoo  0.67 [0.58, 0.75]
-    sb3_dqn       0.51 [0.43, 0.58]
-  standard_zoo − dqn_zoo: +0.10 [-0.02, +0.21]
-  standard_zoo − sb3_dqn: +0.16 [+0.05, +0.27]
-  dqn_zoo − sb3_dqn: +0.06 [-0.04, +0.17]
+    dqn_zoo       0.59 [0.47, 0.70]
+  * basis_zoo     0.45 [0.33, 0.57]
+  * standard_zoo  0.75 [0.63, 0.84]
+  * standard_zoo_spaet  0.64 [0.53, 0.76]
+  * standard_zoo_mittel  0.72 [0.59, 0.83]
+    sb3_dqn       0.54 [0.43, 0.65]
+  basis_zoo − dqn_zoo: -0.14 [-0.30, +0.03]
+  standard_zoo − dqn_zoo: +0.16 [+0.00, +0.30]
+  standard_zoo_spaet − dqn_zoo: +0.05 [-0.10, +0.21]
+  standard_zoo_spaet − standard_zoo: -0.10 [-0.26, +0.06]
+  standard_zoo_mittel − standard_zoo: -0.03 [-0.19, +0.14]
+  standard_zoo − sb3_dqn: +0.20 [+0.05, +0.35]
+  dqn_zoo − sb3_dqn: +0.05 [-0.11, +0.21]
 
-Rechenzeit je Lauf im Mittel: dqn 25 s, basis 150 s, standard 199 s, sb3_dqn 41 s, sb3_ppo 7 s, sb3_zaehler 33 s, dqn_zoo 50 s, basis_zoo 355 s, standard_zoo 425 s, standard_zoo_spaet 478 s
+T57: LunarLander mit Sicherheits-Fallback (Regler aus Gymnasium, Quantil 0.9)
+  Einstellung                normiert   Median  Fallback Training  Fallback Test   p gegen standard_zoo / dqn_zoo
+  dqn_zoo                        0.77    162.2               0.0%              -   0.024 / -
+  standard_zoo                   0.46     17.1               0.0%              -   - / 0.024
+  standard_zoo_fb               -0.07   -155.6              27.6%              -   0.012 / 0.000
+  standard_zoo_fb_test           0.32    -72.7              27.6%          21.4%   0.081 / 0.000
+  standard_zoo_fb_zufall         0.02   -182.8              10.0%              -   0.015 / 0.000
+  dqn_zoo_fb_zufall              0.83    189.5              10.0%              -   0.005 / 0.543
+  dqn_zoo_fb_zufall_test         0.96    223.4              10.0%           9.8%   0.000 / 0.072
+
+Rechenzeit je Lauf im Mittel: dqn 25 s, basis 168 s, standard 207 s, sb3_dqn 35 s, sb3_ppo 7 s, sb3_zaehler 28 s, dqn_zoo 45 s, basis_zoo 355 s, standard_zoo 433 s, standard_zoo_spaet 478 s, standard_zoo_mittel 440 s

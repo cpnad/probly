@@ -409,7 +409,7 @@ def report(budget: str, seeds: list[int]) -> str:
             best_without[env] = max(without, key=lambda x: x[1])[0]
             b = data[best_without[env]][env]
             for st in WITH_PROBLY:
-                if env in data[st]:
+                if st in data and env in data[st]:
                     p = mannwhitneyu(data[st][env], b, alternative="two-sided").pvalue if np.ptp(
                         np.concatenate([data[st][env], b])) > 0 else 1.0
                     extra = ""

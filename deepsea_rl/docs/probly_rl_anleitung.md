@@ -180,6 +180,12 @@ Ein bekannter Regler übernimmt, wenn der Agent zu unsicher ist. Bei `Uncertaint
 Funktion `Beobachtung -> Aktion`. Er greift, wenn σ der gewählten Aktion über dem `fallback_quantile` der
 zuletzt gesehenen σ liegt (Standard 0.9, also in etwa 10 % der Schritte).
 
+> **Was wir gemessen haben (T57, LunarLander, 20 Seeds):** Der Regler hilft vor allem **im Test**
+> (`fallback_eval=True`) und vor allem DQN ohne probly (0.96 statt 0.77). Dem Standard schadet er, wenn er nur im
+> Training eingreift (−0.07 statt 0.46). Der Fallback nach σ war dort nicht besser als ein zufälliger mit gleicher
+> Rate. Außerdem wandert die Schwelle, wenn σ im Training wächst (27.6 % statt 10 % Eingriffe). Prüfe deshalb
+> immer gegen `fallback_rule="random"`.
+
 ```python
 import gymnasium as gym
 import numpy as np
@@ -247,7 +253,7 @@ Eine weitere probly-Methode kommt als Adapter dazu (`probly_rl.adapters.Uncertai
 | `Observation space ... is not supported` | Beobachtung als `Dict` oder `Tuple`: vorher `gymnasium.wrappers.FlattenObservation`. |
 | Der Agent lernt nichts | Zu wenig Budget, oder die Belohnungen sind sehr groß oder sehr klein. Mit `num_members=1` (normaler DQN) gegenprüfen. Die Voreinstellungen sind auf kleine Netze ausgelegt; für größere Aufgaben `hidden=256, layers=2`. |
 | Viel langsamer als DQN | Das Ensemble rechnet 5 Netze. `uncertainty="subensemble"` ist billiger (ein Rumpf, mehrere Köpfe). |
-| Die Unsicherheit schadet (z. B. Abstürze beim Landen) | Gezielte Erkundung lohnt nicht, wo Fehler teuer sind. Den Fallback nutzen (Andockstelle 3) oder `beta` kleiner. |
+| Die Unsicherheit schadet (z. B. Abstürze beim Landen) | Gezielte Erkundung lohnt nicht, wo Fehler teuer sind. `beta` kleiner oder normaler DQN (`num_members=1`). Ein Regler hilft im Test (Andockstelle 3, `fallback_eval=True`), im Training hat er dem Standard in T57 geschadet. |
 
 ## Fair vergleichen
 

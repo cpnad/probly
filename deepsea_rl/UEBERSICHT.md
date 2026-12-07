@@ -283,7 +283,7 @@ die Skripte, keine Ergebnisdateien. Im Bericht-Skript steht fest eingetragen: Di
 
 | Frage | Befund in anderen Branches | Befund in `deepsea` |
 |---|---|---|
-| Hilft Unsicherheit auf LunarLander? | Nein (LunarLander-Branch): Return 0.5 statt 129, 10 Seeds. Der Lander schwebt (83 % Zeitlimit). | Nein (T54): mit Zoo-Einstellungen 0.26 statt 0.77, 40 Seeds, p = 0.001. Der Lander stürzt ab (T56). Mit unseren Voreinstellungen kein Schaden (0.48 gegen 0.49). |
+| Hilft Unsicherheit auf LunarLander? | Nein (LunarLander-Branch): Return 0.5 statt 129, 10 Seeds. Der Lander schwebt (83 % Zeitlimit). | Nein (T54): mit Zoo-Einstellungen 0.26 statt 0.77, 40 Seeds, p = 0.001. Der Lander stürzt ab (T56). Mit unseren Voreinstellungen kein Schaden (0.48 gegen 0.49). Ein Regler als Fallback rettet den Standard nicht (T57: −0.07 statt 0.46), hilft aber DQN im Test (0.96). |
 | Braucht es Prior-Netze? | Atari: erster Schlüssel in Montezuma 7/8 mit Prior, 6/8 ohne. | Ja: Deep Sea 15×15 22/30 mit Prior, 7/30 ohne; ohne Prior fällt σ zusammen (T4, I36). |
 | Köpfe auf einem gemeinsamen Rumpf? | Atari: 8 Köpfe auf einem Rumpf mit Prior und Masken, trägt dort. | Subensemble 7 bis 8/10 statt 10/10 auf Deep Sea 10×10, σ fällt viermal tiefer, nicht gesichert (T3). |
 | Unsicherheit in der Aktionswahl oder als Belohnung? | Atari: als Belohnung mit eigenem Neugier-Netz. simglucose: Bonus, Zeit im Zielbereich 90.7 % statt 82.5 % (1 Seed). | Bei DQN Aktionswahl besser (15×15: 21/30 gegen 5/30, T7). Bei PPO wirkt der Bonus (9/10 statt 2/10, T33). Unsicherheit im Lernziel schadet (T22). |
@@ -291,7 +291,7 @@ die Skripte, keine Ergebnisdateien. Im Bericht-Skript steht fest eingetragen: Di
 | Erst zufällig, dann nach Unsicherheit? | Ball-Catching: Regeln mit festem und fallendem ε, Ergebnisse noch nicht im Repo. | Ja: Deep Sea 10×10 28/30 mit ε-Phase, 19/30 mit UCB von Anfang an (ohne Prior), 30/30 gegen 26/30 mit Prior (T4). Länge 10 bis 50 % unkritisch (T15). |
 | Welches Maß? | Ball-Catching: Entropie über Softmax, neu Varianz. LunarLander: Streuung. | Streuung der Q-Werte. Normieren hilft nicht, kein β passt allen Umgebungen (T25). |
 | Freeway | Atari: 31.08 aus Pixeln, 2,5 Mio. Schritte, 1 Seed. | Etwa 21 (nur hochlaufen) aus der Objektliste, 50.000 Schritte, 10 Seeds; Standard am verlässlichsten (T55). |
-| Überschätzung beim Bootstrappen | Atari: gemessen, Abhilfe: das Mittel der Köpfe wählt die nächste Aktion. | Nicht gemessen (T56). |
+| Überschätzung beim Bootstrappen | Atari: gemessen, Abhilfe: das Mittel der Köpfe wählt die nächste Aktion. | Mittel-Regel getestet (T57): kostet die Erkundung, Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben; CartPole und LunarLander etwas besser, nicht gesichert. Bleibt aus. |
 | Sicherheits-Fallback | simglucose: 92.3 % statt 90.7 % Zeit im Zielbereich mit Fallback beim Test. | In `WorldModelBonus` seit T7 eingebaut, nie getestet (T56). |
 | Wie belastbar? | Atari 1 Seed ohne Vergleich, simglucose 1 gegen 2 Seeds, Ball-Catching 1 Ensemble je Regel, LunarLander 10 gepaarte Seeds. | 20 bis 60 Seeds mit Konfidenzintervall, dazu Vergleich mit extern abgestimmten Verfahren (T54) und gleichem Tuning (T16). |
 
