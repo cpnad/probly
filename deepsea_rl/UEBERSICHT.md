@@ -232,7 +232,7 @@ Bezüge zu `deepsea`:
   findet die erste Belohnung (vgl. T4, T12).
 - **Überschätzung beim Bootstrappen:** Bootstrapt jeder Kopf von seinem eigenen Maximum, sind die Werte zu
   hoch (gemessen in Montezuma). Deshalb wählt dort das Mittel der Köpfe die nächste Aktion (`--double_q 2`).
-  In `deepsea` lohnt sich ein Blick, ob das auf LunarLander mitspielt.
+  In `deepsea` geprüft (T57): Die Regel kostet dort die Erkundung (Deep Sea 11 statt 19 von 20) und bleibt aus.
 - **Für probly:** Subensemble mit Flax ist ein konkreter Fehlerbericht oder Beitrag.
 - Freeway: mit Pixeln und 2,5 Mio. Schritten weicht ihr Agent aus (31). Unser Agent mit Objektliste und 50.000
   Schritten läuft nur hoch (etwa 21, T55).
@@ -292,7 +292,7 @@ die Skripte, keine Ergebnisdateien. Im Bericht-Skript steht fest eingetragen: Di
 | Welches Maß? | Ball-Catching: Entropie über Softmax, neu Varianz. LunarLander: Streuung. | Streuung der Q-Werte. Normieren hilft nicht, kein β passt allen Umgebungen (T25). |
 | Freeway | Atari: 31.08 aus Pixeln, 2,5 Mio. Schritte, 1 Seed. | Etwa 21 (nur hochlaufen) aus der Objektliste, 50.000 Schritte, 10 Seeds; Standard am verlässlichsten (T55). |
 | Überschätzung beim Bootstrappen | Atari: gemessen, Abhilfe: das Mittel der Köpfe wählt die nächste Aktion. | Mittel-Regel getestet (T57): kostet die Erkundung, Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben; CartPole und LunarLander etwas besser, nicht gesichert. Bleibt aus. |
-| Sicherheits-Fallback | simglucose: 92.3 % statt 90.7 % Zeit im Zielbereich mit Fallback beim Test. | In `WorldModelBonus` seit T7 eingebaut, nie getestet (T56). |
+| Sicherheits-Fallback | simglucose: 92.3 % statt 90.7 % Zeit im Zielbereich mit Fallback beim Test. | Getestet in DQN auf LunarLander (T57): Fallback nach σ schadet dem Standard (−0.07 statt 0.46) und ist nicht besser als ein zufälliger mit gleicher Rate. DQN ohne probly mit Regler auch im Test: 0.96, 13 von 20 gelandet. |
 | Wie belastbar? | Atari 1 Seed ohne Vergleich, simglucose 1 gegen 2 Seeds, Ball-Catching 1 Ensemble je Regel, LunarLander 10 gepaarte Seeds. | 20 bis 60 Seeds mit Konfidenzintervall, dazu Vergleich mit extern abgestimmten Verfahren (T54) und gleichem Tuning (T16). |
 
 ### Was daraus folgt

@@ -331,8 +331,8 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
           <tr><th>Auf dem Unsichersten üben?</th><td><span class="chip neg">nein</span><br>Ball-Catching: 73.7 % statt 80.7 %</td><td><span class="chip neg">nein</span><br>σ in der Replay-Priorität: +0.00 [−0.07, +0.08]</td></tr>
           <tr><th>Erst zufällig, dann nach Unsicherheit?</th><td><span class="chip open">offen</span><br>Ball-Catching: Regeln gebaut, Ergebnisse fehlen</td><td><span class="chip pos">ja</span><br>28/30 mit ε-Phase, 19/30 mit UCB von Anfang an</td></tr>
           <tr><th>Freeway</th><td>Atari: 31.08 aus Pixeln, 2,5 Mio. Schritte, 1 Seed</td><td>etwa 21 (nur hochlaufen) aus der Objektliste, 50.000 Schritte, 10 Seeds</td></tr>
-          <tr><th>Überschätzung beim Bootstrappen</th><td>Atari: gemessen und behoben (Mittel der Köpfe wählt)</td><td><span class="chip open">offen</span><br>nicht gemessen</td></tr>
-          <tr><th>Sicherheits-Fallback</th><td>simglucose: 92.3 % statt 90.7 % mit Fallback</td><td><span class="chip open">offen</span><br>eingebaut, nie getestet</td></tr>
+          <tr><th>Überschätzung beim Bootstrappen</th><td>Atari: gemessen und behoben (Mittel der Köpfe wählt)</td><td><span class="chip neg">nicht für uns</span><br>Mittel-Regel getestet (T57): kostet die Erkundung, Deep Sea 11 statt 19 von 20 gelöst</td></tr>
+          <tr><th>Sicherheits-Fallback</th><td>simglucose: 92.3 % statt 90.7 % mit Fallback</td><td><span class="chip neg">nein</span><br>LunarLander (T57): Fallback nach σ schadet dem Standard (−0.07 statt 0.46), nicht besser als zufälliges Eingreifen. DQN mit Regler im Test: 13 von 20 gelandet</td></tr>
         </tbody>
       </table>
     </div>
@@ -380,7 +380,7 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
       <div class="finding lunar">
         <div>
           <h3>LunarLander: zwei Branches, derselbe Befund</h3>
-          <p>deepsea und der LunarLander-Branch haben unabhängig voneinander gemessen, dass Unsicherheit auf LunarLander schadet. In deepsea liegt der Standard mit probly bei gleichen Einstellungen klar hinter DQN ohne probly (0.26 gegen 0.77). Ein späterer Wechsel zu UCB hat das nicht behoben. Die Ursachen unterscheiden sich aber. Im LunarLander-Branch schwebt der Lander: Wer die unsicherste Aktion wählt, feuert weiter die Triebwerke. In deepsea stürzt er ab: 79 % der späten Trainingsepisoden enden nach weniger als 200 Schritten, ohne probly 37 %. Gemeinsame Lehre für die Vorstellung: Gezielte Exploration lohnt sich nicht, wo Fehler beim Erkunden teuer sind. Genau dafür ist der Sicherheits-Fallback gedacht, und LunarLander hat in Gymnasium schon einen fertigen Regler.</p>
+          <p>deepsea und der LunarLander-Branch haben unabhängig voneinander gemessen, dass Unsicherheit auf LunarLander schadet. In deepsea liegt der Standard mit probly bei gleichen Einstellungen klar hinter DQN ohne probly (0.26 gegen 0.77). Ein späterer Wechsel zu UCB hat das nicht behoben. Die Ursachen unterscheiden sich aber. Im LunarLander-Branch schwebt der Lander: Wer die unsicherste Aktion wählt, feuert weiter die Triebwerke. In deepsea stürzt er ab: 79 % der späten Trainingsepisoden enden nach weniger als 200 Schritten, ohne probly 37 %. Gemeinsame Lehre für die Vorstellung: Gezielte Exploration lohnt sich nicht, wo Fehler beim Erkunden teuer sind. Ein Sicherheits-Fallback mit dem fertigen Regler aus Gymnasium hilft in deepsea aber nicht (T57): Bei großem σ übernimmt der Regler, und der Standard wird schlechter, genauso wie mit einem Regler, der zufällig eingreift. σ zeigt dort nicht an, wo es gefährlich ist. DQN ohne probly profitiert dagegen vom Regler im Test.</p>
         </div>
       </div>
       <div class="finding atari">
@@ -388,7 +388,7 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
           <h3>Atari und deepsea: dieselbe Idee, gleich gebaut</h3>
           <p>Beide nutzen ein Ensemble mit festen Prior-Netzen und Masken. Beide berichten, dass die Prior-Netze die Köpfe auf Unbekanntem auseinanderhalten und so die erste Belohnung finden. Atari zeigt das auf Pixeln und mit Millionen Schritten, deepsea mit Statistik über viele Seeds.</p>
           <ul>
-            <li><strong>Für deepsea:</strong> Wenn jeder Kopf von seinem eigenen Maximum aus bootstrapt, überschätzt er die Werte. Atari hat das gemessen und lässt deshalb das Mittel der Köpfe die nächste Aktion wählen. Das könnte auch zu den schwachen LunarLander-Ergebnissen beitragen.</li>
+            <li><strong>Für deepsea:</strong> Wenn jeder Kopf von seinem eigenen Maximum aus bootstrapt, überschätzt er die Werte. Atari hat das gemessen und lässt deshalb das Mittel der Köpfe die nächste Aktion wählen. In deepsea getestet (T57): Die Regel kostet die Erkundung (Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben), auf CartPole und LunarLander ist sie etwas besser, nicht gesichert. Für dichte Aufgaben wie Atari kann sie richtig sein, für Deep Sea nicht.</li>
             <li><strong>Für probly:</strong> Das Subensemble geht nicht mit Flax. Das ist ein konkreter Fehlerbericht oder Beitrag an probly.</li>
             <li><strong>Für Atari:</strong> Ein Vergleich ohne Unsicherheit (gleicher Agent, 1 Kopf, ohne Neugier) fehlt bisher, ebenso mehr als 1 Seed.</li>
           </ul>
@@ -430,6 +430,6 @@ footer { font-size: .85rem; color: var(--muted); border-top: 1px solid var(--lin
   </section>
 
   <footer>
-    Stand der Branches: RobotArm_SlideStop 02.12., feature/lunarlander-risk-aware-exploration 04.12., robotic-arm-ball-catching 05.12., atari-uncertainty-agent und simglucose 06.12., deepsea 07.12.2026. Gelesen, nicht selbst nachgerechnet. Ausführlich in <code>deepsea_rl/UEBERSICHT.md</code> im Branch deepsea.
+    Stand der Branches: RobotArm_SlideStop 02.12., feature/lunarlander-risk-aware-exploration 04.12., robotic-arm-ball-catching 05.12., atari-uncertainty-agent und simglucose 06.12., deepsea 08.12.2026. Gelesen, nicht selbst nachgerechnet. Ausführlich in <code>deepsea_rl/UEBERSICHT.md</code> im Branch deepsea.
   </footer>
 </div>

@@ -140,7 +140,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 <div class="wrap">
 
 <header>
-  <span class="eyebrow">Branch deepsea · Stand 4. Dezember 2026</span>
+  <span class="eyebrow">Branch deepsea · Stand 8. Dezember 2026</span>
   <h1>Gezielte Exploration mit probly</h1>
   <p class="lead">Ein Lernagent probiert in einer neuen Umgebung Aktionen aus. Mit probly weiß er, wo er sich noch unsicher ist, und probiert genau dort. Auf schwierigen Aufgaben löst er damit, woran ein normaler Agent scheitert. Diese Seite erklärt ohne Vorwissen in Reinforcement Learning, was gebaut wurde, was die Versuche zeigen und was davon für die anderen Teilprojekte wichtig ist.</p>
   <p class="byline">Für das Team. Ausführlich mit allen Zahlen: <code>deepsea_rl/docs/seite/index.html</code> und die Protokolle in <code>deepsea_rl/docs/versuche/</code>.</p>
@@ -150,6 +150,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <a href="#idee">Die Idee</a>
     <a href="#begriffe">Begriffe</a>
     <a href="#ergebnisse">Ergebnisse</a>
+    <a href="#geprueft">Was nicht hilft</a>
     <a href="#unsicher">Was noch unsicher ist</a>
     <a href="#baukasten">Was ihr nutzen könnt</a>
     <a href="#weiter">Wie es weitergeht</a>
@@ -305,7 +306,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
       <h3>4. Gegen gut eingestellte Verfahren ohne probly: hilft, aber kein Allheilmittel</h3>
       <p>Bisher war der Gegner unser eigener DQN mit unseren Voreinstellungen. Gegen den sieht probly sehr gut aus: Dieselben Bausteine ohne probly kommen nur auf 0.31 statt 0.60 (T34). Deshalb haben wir gegen Verfahren getestet, die <strong>andere</strong> für genau diese Umgebungen eingestellt haben: DQN und PPO aus stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo. Dazu kam ein Zählbonus, der Orte belohnt, an denen man selten war, ganz ohne Unsicherheitsmodell.</p>
       <ul>
-        <li><strong>Bei gleichen Einstellungen hilft probly noch.</strong> Unser DQN mit den Zoo-Einstellungen, einmal mit Standard und einmal ohne probly: Mit probly besser auf MountainCar, Acrobot und CartPole, aber schlechter auf LunarLander. Insgesamt +0.14, gesichert, mit dem Budget, für das die Einstellungen gemacht sind; mit unserem kurzen Budget +0.10, knapp nicht gesichert. Die Basis allein bringt hier nichts mehr.</li>
+        <li><strong>Bei gleichen Einstellungen hilft probly noch.</strong> Unser DQN mit den Zoo-Einstellungen, einmal mit Standard und einmal ohne probly: Mit probly gesichert besser auf MountainCar, Acrobot und CartPole, aber gesichert schlechter auf LunarLander (0.18 gegen 0.79; 15 gegen 5 von 40 Seeds stürzen ab). Insgesamt +0.10, gesichert (40 Seeds, 95-%-Intervall +0.06 bis +0.16), mit dem Budget, für das die Einstellungen gemacht sind; mit unserem kurzen Budget ebenfalls +0.10, knapp nicht gesichert. Die Basis allein bringt hier nichts mehr.</li>
         <li><strong>Bestes einzelnes Verfahren, solange das Budget knapp ist.</strong> Wer für alle fünf Umgebungen dasselbe Verfahren nimmt, fährt mit dem Standard am besten (0.67, PPO 0.53, DQN 0.35). Mit mehr Budget holt DQN mit Zoo-Einstellungen auf.</li>
         <li><strong>Aber nicht gegen den Spezialisten.</strong> PPO löst MountainCar in allen Seeds und ist auf CartPole viel besser. Auf Deep Sea löst der einfache Zählbonus genauso oft wie der Standard (38 von 40). Zählen geht allerdings nur, wenn man die Zustände abzählen kann, also nicht bei vielen Dimensionen oder Bildern.</li>
       </ul>
@@ -332,6 +333,25 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
   </div>
 </section>
 
+<section id="geprueft">
+  <span class="eyebrow">Geprüft am 07. und 08.12.</span>
+  <h2>Was naheliegt, aber nicht hilft</h2>
+  <p class="prose">Vier Ideen, um den Standard zu verbessern, jede mit 20 bis 40 Seeds gegen den Standard gemessen. Keine wird Voreinstellung. Auch negative Ergebnisse sparen den anderen Teilprojekten Arbeit.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Idee</th><th>Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sicherheits-Regler auf LunarLander</strong> (T57): Bei großem σ übernimmt der Regler aus Gymnasium.</td><td>Schadet dem Standard (−0.07 statt 0.46) und ist nicht besser als ein Regler, der zufällig gleich oft eingreift. σ zeigt dort nicht an, wo es gefährlich ist. DQN ohne probly mit Regler auch im Test: 13 von 20 gelandet. Das liegt am Regler.</td></tr>
+        <tr><td><strong>Bootstrap nach dem Mittel</strong> (T57): Regel aus dem Atari-Branch, das Mittel der Mitglieder wählt die nächste Aktion im Lernziel.</td><td>Kostet die Erkundung: Deep Sea 11 statt 19 von 20 gelöst, MountainCar 4 statt 15 von 20 oben. Die Verschiedenheit der Mitglieder ist genau das, was gezielt suchen lässt.</td></tr>
+        <tr><td><strong>Bandit über die Stärke der Erkundung</strong> (T58): je Episode β = 0, 0.5 oder 2 nach den bisherigen Returns.</td><td>Wählt sinnvoll (auf dichten Aufgaben meist β = 0), hilft aber nicht: −0.06, mit Zoo-Einstellungen gesichert −0.26.</td></tr>
+        <tr><td><strong>Großes Netz</strong> (T59): 256 × 2 mit Werten aus dem rl-baselines3-zoo.</td><td>Mit 20 Seeds sah es nach +0.07 aus, mit 40 Seeds bleibt +0.00. Hilft nur auf Acrobot, schadet auf Deep Sea, CartPole, MountainCar und LunarLander.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note good"><p><strong>Der Gewinn durch probly hängt nicht an kleinen Netzen.</strong> Mit demselben großen Netz liegt der Standard bei 0.73, DQN bei 0.33.</p></div>
+  <p class="prose muted">Lehre aus T59 und schon aus dem Tuning: 20 Seeds reichen nicht, um eine Voreinstellung zu ändern.</p>
+</section>
+
 <section id="unsicher">
   <span class="eyebrow">Was noch unsicher ist</span>
   <h2>Wo die Ergebnisse dünner sind</h2>
@@ -339,7 +359,8 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <ul>
       <li><strong>Der Vorsprung schwankt zwischen den Seeds.</strong> Auf den Seeds 20 bis 39 war er so groß wie auf den ersten (+0.19), auf den Seeds 40 bis 59 kleiner und allein nicht gesichert (+0.06). Mit allen 60 Seeds zusammen ist er gesichert. 20 Seeds sind für solche Fragen zu wenig.</li>
       <li><strong>Wie gut eingestellt?</strong> Ein gleiches Tuning für DQN, Basis und Standard (30 Versuche je Variante, die Besten auf 40 Seeds nachgerechnet) hat nichts gefunden, was gesichert besser ist als die Voreinstellungen. Der Abstand zu DQN bleibt. Gesucht wurde aber nur über Lernrate, Batch, Target-Takt, ε-Phase und β. Mit Einstellungen, die auch Netzgröße und Trainingstakt ändern, ist DQN deutlich stärker (Ergebnis 4).</li>
-      <li><strong>Gegen Spezialisten ohne probly.</strong> Je Umgebung gibt es oft ein besseres Verfahren ohne probly (PPO, Zählbonus). Auf LunarLander schadet probly mit den Zoo-Einstellungen sogar. Ob probly dort vorn liegt, wo Zählen nicht geht, haben wir noch nicht gemessen.</li>
+      <li><strong>Gegen Spezialisten ohne probly.</strong> Je Umgebung gibt es oft ein besseres Verfahren ohne probly (PPO, Zählbonus). Ob probly dort vorn liegt, wo Zählen nicht geht, haben wir noch nicht gemessen.</li>
+      <li><strong>LunarLander</strong> bleibt die Schwachstelle: Mit den Zoo-Einstellungen schadet probly dort gesichert. Unser Lander stürzt ab (T56), im LunarLander-Branch schwebt er. Ein Sicherheits-Regler rettet den Standard nicht (T57). Warum der Standard aus fremden Aktionen schlecht lernt, ist offen.</li>
       <li><strong>25×25:</strong> Standard 30 von 40, Basis 24 von 40. Der Abstand wiederholt sich, ist aber nicht gesichert (dafür bräuchte man etwa 150 Seeds).</li>
       <li><strong>Glukose</strong> unterscheidet die Einstellungen mit kurzem Budget nicht. Das Ergebnis dort ist vor allem Rauschen. Sie zählt nur noch für die Frage „schadet es irgendwo?“.</li>
     </ul>
@@ -354,14 +375,20 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <div class="part base"><h3>Baustein 0: probly macht ein Netz unsicher</h3><p>Q-Netz, Critic oder Weltmodell werden mit <code>ensemble</code>, <code>dropout</code> oder <code>subensemble</code> aus probly zu einem Netz mit Unsicherheit.</p></div>
     <div class="part"><h3>1: Aktionswahl</h3><p>UCB, Thompson, LCB. Für DQN und alles mit wenigen Aktionen. Das ist der Teil dieses Branches.</p></div>
     <div class="part"><h3>2: Belohnung</h3><p>Explorations-Bonus aus einem Weltmodell. Für jeden Algorithmus, auch PPO und SAC.</p></div>
-    <div class="part"><h3>3: Sicherheit</h3><p>Fallback auf einen sicheren Regler, wenn das Modell unsicher ist. Wie im Glukose-Teil.</p></div>
+    <div class="part"><h3>3: Sicherheit</h3><p>Fallback auf einen sicheren Regler, wenn das Modell unsicher ist. Wie im Glukose-Teil. Bei uns hilft der Regler vor allem im Test, und DQN mehr als dem Standard (T57).</p></div>
   </div>
-  <p class="prose">So sieht das im Code aus (Paket <code>probly_rl</code>, läuft ohne den Rest von <code>deepsea_rl</code>):</p>
+  <p class="prose">So sieht das im Code aus. <code>probly_rl</code> ist seit dem 07.12. ein installierbares Paket (<code>pip install -e deepsea_rl</code>, Selbsttest mit <code>python -m probly_rl</code>), läuft ohne den Rest von <code>deepsea_rl</code> und hat eine Anleitung in <code>deepsea_rl/docs/probly_rl_anleitung.md</code>:</p>
 <pre><code>from probly_rl import UncertaintyDQN, AgentConfig
 from probly_rl.sb3 import WorldModelBonus
 
 # Baustein 0 und 1: DQN mit probly-Ensemble und UCB, empfohlene Einstellung
 agent = UncertaintyDQN(env, config=AgentConfig.standard(total_steps=50_000))
+agent.learn()
+action, _ = agent.predict(obs)                 # wie bei stable-baselines3
+
+# Oder: Einstellungen nach kurzer Messung der Umgebung, mit Begründung je Wahl
+from probly_rl import auto
+cfg = auto.config(env, total_steps=50_000, verbose=True)
 
 # Baustein 2 und 3 für stable-baselines3: Bonus und Fallback als Wrapper
 env = WorldModelBonus(env, beta=0.05, fallback=regler)
@@ -376,7 +403,8 @@ agent = PPO("MlpPolicy", env).learn(500_000)   # PPO selbst bleibt unverändert<
     <h3>Bis zur Vorstellung am 21.12.</h3>
     <ul>
       <li>Folien mit Endziel und Belegen (Entwurf steht).</li>
-      <li>Klären, warum probly auf LunarLander schadet (jedes Ensemble-Mitglied sieht nur die Hälfte der Daten? Thompson zu riskant?).</li>
+      <li>LunarLander: kleineres β und Mitglieder, die alle Daten sehen, prüfen (T56). Absturz statt Schweben ist gemessen, der Regler hilft nicht (T57).</li>
+      <li>Subensemble nachschärfen (T63) und <code>auto</code> mit einer kurzen Suche über wenige Kandidaten ergänzen (T64 Stufe 2).</li>
       <li>probly auf PPO (Weltmodell-Bonus) gegen PPO auf MountainCar und CartPole.</li>
       <li>Mit dem Glukose-Teil abstimmen, wie Weltmodell-Bonus und Fallback zusammenpassen.</li>
     </ul>
@@ -396,7 +424,7 @@ agent = PPO("MlpPolicy", env).learn(500_000)   # PPO selbst bleibt unverändert<
 </section>
 
 <footer>
-  Alle Zahlen stammen aus den Läufen im Branch <code>deepsea</code> (Stand 4.12.2026). Nachrechnen: Befehle in den Protokollen unter <code>deepsea_rl/docs/versuche/</code>. Laufende Liste der Ergebnisse: <code>deepsea_rl/BACKLOG.md</code>. Ideen nach Baustein geordnet: <code>deepsea_rl/UEBERSICHT.md</code>.
+  Alle Zahlen stammen aus den Läufen im Branch <code>deepsea</code> (Stand 8.12.2026). Nachrechnen: Befehle in den Protokollen unter <code>deepsea_rl/docs/versuche/</code>. Laufende Liste der Ergebnisse: <code>deepsea_rl/BACKLOG.md</code>. Ideen nach Baustein geordnet: <code>deepsea_rl/UEBERSICHT.md</code>.
 </footer>
 
 </div>
