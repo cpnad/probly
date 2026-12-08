@@ -10,8 +10,8 @@ of :meth:`AgentConfig.standard`. Every choice comes with a reason, so it is clea
     agent = UncertaintyDQN(env, config=cfg)
 
 The rules follow what the experiments in ``deepsea_rl/docs/versuche`` measured (T15, T54, T56, T59). They are
-a starting point, not a search: stage 2 (a quick search over a few candidates, such as the larger network)
-is planned as T64.
+a starting point, not a search: stage 2 (a quick search over a few candidates, such as the length of the epsilon
+phase) is planned as T64.
 """
 
 from __future__ import annotations
@@ -107,10 +107,9 @@ class Choice:
 def choose(profile: EnvProfile, total_steps: int) -> Choice:
     """Settings for ``total_steps`` steps in an environment described by ``profile``."""
     c = Choice()
-    # T59 (test series, 20 seeds): a larger network (256 x 2, batch 128, rl-baselines3-zoo values) helped
-    # MountainCar and Acrobot, hurt CartPole and was weaker on Deep Sea (225 inputs) and LunarLander; +0.07
-    # overall, not significant. No simple rule tells these apart, so the standard network stays and large
-    # observations only get a note.
+    # T59 (test series, 40 seeds): a larger network (256 x 2, batch 128, rl-baselines3-zoo values) was equal
+    # overall (+0.00), helped only Acrobot and hurt Deep Sea (225 inputs), CartPole, MountainCar (fewer runs
+    # reach the top) and LunarLander (more crashes). So the standard network stays.
     c.set("hidden", 128, "one layer of 128: a larger network was not better overall (T59)")
     c.set("layers", 1, "see hidden")
     c.set("target_update_steps", 250 if total_steps >= 20_000 else 100,
@@ -132,9 +131,6 @@ def choose(profile: EnvProfile, total_steps: int) -> Choice:
     if episodes < 30:
         c.warnings.append(f"the budget covers only about {episodes:.0f} episodes of random play; DQN usually needs "
                           "far more. Consider a larger total_steps.")
-    if profile.obs_dim > 64:
-        c.warnings.append(f"the observation has {profile.obs_dim} values; also try hidden=256, layers=2, "
-                          "batch_size=128, lr=6.3e-4 and compare over several seeds (it helped on some tasks, T59).")
     if profile.reward_abs_max > 100:
         c.warnings.append(f"single rewards reach {profile.reward_abs_max:.0f}; if learning is unstable, scale the "
                           "rewards down (e.g. a gymnasium.wrappers.TransformReward).")

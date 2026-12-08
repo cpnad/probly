@@ -280,7 +280,8 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
   Schritte mit 4 Updates auf der Testreihe, gegen den Standard; dazu DQN mit denselben Einstellungen, damit der
   Gewinn durch probly ehrlich bleibt (Nacht 07./08.12.). *Ausgewertet 07.12.: +0.07 nicht gesichert; hilft
   MountainCar und Acrobot, schadet CartPole (p < 0.001), Deep Sea 16 statt 19 von 20. Keine Voreinstellung;
-  `auto` wählt es nicht mehr nach dem Budget. probly gegen DQN mit B: 0.73 gegen 0.33.*
+  `auto` wählt es nicht mehr nach dem Budget. probly gegen DQN mit B: 0.73 gegen 0.33. Nachtrag 08.12. mit 40
+  Seeds: +0.00 [−0.07, +0.08]; nur Acrobot besser, MountainCar 21 statt 34 von 40 oben, LunarLander 14 Abstürze.*
 - [ ] **T60** Ensemble in einem Rechenschritt (I53): `vmap` über gestapelte Gewichte, bitgleiche Ergebnisse
   prüfen, Zeit messen.
 - [ ] **T61** Neugier mit Weitblick (I54): eigener Wertkopf für die Unsicherheit, auf Deep Sea 20×20 und 25×25.
@@ -288,14 +289,15 @@ alte Ergebnisse bitgleich bleiben. Gemessen wird auf der Testreihe (T24), nicht 
 - [ ] **T63** Subensemble nachschärfen (`sh run_t63.sh`, Nacht 08./09.12.). Am 02.12. (T3) löste es 7 bis 8/10 statt
   10/10, σ fiel auf ein Viertel. Der Atari-Branch macht dasselbe erfolgreich, normiert aber die Uneinigkeit.
   Testreihe mit 20 Seeds: Subensemble wie am 02.12., mit normiertem σ (`ucb_scale=sigma`), mit dem Standard
-  (Dueling-Köpfe seit 07.12.) und mit Standard + größeren Voreinstellungen (B), dazu Rechenzeit gegen das Ensemble.
+  (Dueling-Köpfe seit 07.12.), dazu Rechenzeit gegen das Ensemble. (Standard + großes Netz entfällt nach T59.)
 - [ ] **T64** Einstellungen automatisch wählen (`probly_rl.auto`).
   - [x] Stufe 1: kurze Messung mit Zufallsaktionen, Regeln mit Begründung (`auto.config(env, total_steps, verbose=True)`).
     *Gebaut 07.12.: unterscheidet schwere von leichter Erkundung richtig auf CartPole, MountainCar, LunarLander,
     Acrobot, Deep Sea, FrozenLake; Tests in `tests/test_probly_rl.py`.*
   - [ ] Stufe 2: schnelle Suche (Successive Halving) über wenige Kandidaten. Eine Einstellung ersetzt die
     Voreinstellung nur, wenn sie mit mehreren Seeds klar besser ist (Lehre aus T16). Kandidaten nach T58/T59:
-    das große Netz (B), weil es je nach Aufgabe hilft oder schadet; ε-Phase 0.15 oder 0.3. Nicht der Bandit.
+    ε-Phase 0.15 oder 0.3. Nicht der Bandit, nicht das große Netz (B): mit 40 Seeds +0.00, hilft nur Acrobot
+    und schadet Deep Sea, CartPole, MountainCar und LunarLander (Nachtrag 08.12. in T59).
   - [ ] Regeln prüfen: `auto.config` gegen den Standard auf der Testreihe (ehrlich, ob die Regeln helfen).
 - [ ] **T13** Adapter, dessen Mitglieder Mittelwert und Varianz ausgeben (`het_net`), dazu die Regel
   Q̄ + β·σ_epistemisch − γ·σ_aleatorisch; Test auf `deep_sea_stochastic`. → I21

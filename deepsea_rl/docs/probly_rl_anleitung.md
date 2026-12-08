@@ -125,10 +125,9 @@ agent = UncertaintyDQN(env, config=cfg)
 Es misst die Größe von Beobachtung und Aktionen, die Episodenlänge und wie oft Zufall auf eine deutlich bessere
 Belohnung stößt. Daraus folgen Takt des Zielnetzes, Start des Lernens, Puffergröße, Länge der ε-Phase (länger, wenn die Erkundung
 schwer ist) und die Zahl der Bewertungsepisoden. Eigene Werte gehen vor: `auto.config(env, 50_000, beta=1.0)`.
-Das Netz bleibt beim Standard (128 × 1). Ein großes Netz (256 × 2) war auf der Testreihe insgesamt nicht gesichert
-besser, half auf MountainCar und Acrobot und schadete CartPole (T59). Bei großen Beobachtungen schlägt `auto` es
-deshalb nur als Hinweis vor. Eine schnelle Suche über mehrere Kandidaten,
-zum Beispiel das große Netz, ist als Stufe 2 geplant (T64).
+Das Netz bleibt beim Standard (128 × 1). Ein großes Netz (256 × 2) war auf der Testreihe mit 40 Seeds insgesamt
+gleich gut, half nur auf Acrobot und schadete auf Deep Sea, CartPole, MountainCar und LunarLander (T59). Eine
+schnelle Suche über mehrere Kandidaten, zum Beispiel die Länge der ε-Phase, ist als Stufe 2 geplant (T64).
 
 ## Die wichtigsten Einstellungen
 
@@ -141,7 +140,7 @@ Alles steht in `AgentConfig` (`probly_rl/config.py`, jedes Feld mit Kommentar). 
 | `prior_scale` | 3.0 | Gewicht der festen Prior-Netze; **nicht abschalten** (siehe unten) |
 | `switch_frac` und `eps_decay_frac` | 0.3 | Anteil des Budgets mit ε-greedy, danach UCB bzw. Thompson + UCB |
 | `beta` | 2.0 | Gewicht der Unsicherheit in UCB: Q̄ + β·σ |
-| `hidden`, `layers` | 128, 1 | Netz; 256 und 2 hilft auf manchen Aufgaben (MountainCar, Acrobot), auf anderen nicht (CartPole, T59): ausprobieren |
+| `hidden`, `layers` | 128, 1 | Netz; 256 und 2 half in T59 nur auf Acrobot und schadete auf vier von fünf Aufgaben |
 | `lr`, `batch_size`, `gamma`, `target_update_steps`, `train_every` | 5e-4, 64, 0.99, 500, 1 | wie bei DQN |
 
 Die Unsicherheitsquelle wählt `uncertainty=`: `"ensemble"` (Standard), `"subensemble"` (ein Rumpf, mehrere

@@ -1,6 +1,6 @@
 # Was seit Dienstag, 01.12., passiert ist
 
-Stand: Montag, 07.12.2026, 22 Uhr. Branch `deepsea`, 79 Commits seit dem 01.12. Ausführlich in
+Stand: Dienstag, 08.12.2026, 9 Uhr. Branch `deepsea`, 84 Commits seit dem 01.12. Ausführlich in
 [`BACKLOG.md`](../BACKLOG.md) (Zeitleiste), [`docs/versuche/`](versuche/README.md) (ein Protokoll je Versuch)
 und [`TODO.md`](../TODO.md).
 
@@ -26,7 +26,8 @@ und [`TODO.md`](../TODO.md).
 6. **Fünf naheliegende Verbesserungen haben wir am 07.12. geprüft, keine hilft dem Standard.** Ein
    Sicherheits-Regler auf LunarLander, die Bootstrap-Regel aus dem Atari-Branch, ein Bandit über die Stärke der
    Erkundung, ein größeres Netz und beides zusammen. Der Standard bleibt, wie er ist. probly bleibt auch mit
-   großem Netz der größere Hebel (0.73 gegen 0.33 für DQN).
+   großem Netz der größere Hebel (0.73 gegen 0.33 für DQN). Das große Netz ist mit 40 Seeds (08.12.) im Mittel
+   gleich gut, schadet aber auf vier von fünf Umgebungen.
 
 ## Zeitleiste
 
@@ -43,6 +44,7 @@ und [`TODO.md`](../TODO.md).
 | **Mo 07.12., Vormittag** | Neue Branches gelesen und verglichen (Atari, LunarLander, neue Läufe in simglucose und Ball-Catching). T56 (Absturz statt Schweben). T57 gebaut und gestartet (Sicherheits-Fallback, Bootstrap-Regel). Flax-Problem von probly nachgestellt. Diese Zusammenstellung. |
 | **Mo 07.12., Nachmittag** | Anleitung zum Einbauen von `probly_rl`. Ideen I51 bis I56, Todos T58 bis T64. `probly_rl` als installierbares Paket mit Selbsttest, `predict()` und `DiscretizeActions`. `probly_rl.auto` (Einstellungen nach kurzer Messung, T64 Stufe 1). Subensemble mit Dueling-Köpfen, T63 vorbereitet. **T57 ausgewertet.** |
 | **Mo 07.12., Abend** | T58 und T59 gerechnet (Bandit, großes Netz) und **ausgewertet**; `auto` danach angepasst. Zoo-Budget mit den Seeds 20 bis 39 zu Ende gerechnet (fertig 08.12., 1 Uhr). |
+| **Di 08.12., früh** | T54 mit 40 Seeds ausgewertet (+0.10 statt +0.14, weiter gesichert). Großes Netz (T59) mit 20 weiteren Seeds: der Vorteil verschwindet (+0.00). `auto` und Anleitung angepasst. |
 
 ## Alle Versuche mit Ergebnis
 
@@ -112,7 +114,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 | Sicherheits-Fallback (T57) | Rettet ein Regler den Standard auf LunarLander? | Nein: −0.07 statt 0.46; σ nicht besser als Zufall | ✗ |
 | Bootstrap nach dem Mittel (T57) | Hilft die Regel des Atari-Branchs? | Nein: Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben | ✗ |
 | Bandit über β (T58) | Stellt sich die Erkundung selbst ein? | Wählt sinnvoll, hilft aber nicht: −0.06, mit Zoo-Einstellungen −0.26 | ✗ |
-| Großes Netz (T59) | 256 × 2 mit Zoo-Werten als Voreinstellung? | +0.07 nicht gesichert; MountainCar und Acrobot besser, CartPole gesichert schlechter | ~ |
+| Großes Netz (T59) | 256 × 2 mit Zoo-Werten als Voreinstellung? | Mit 40 Seeds +0.00; nur Acrobot besser, Deep Sea und CartPole gesichert schlechter, LunarLander 14 von 40 abgestürzt | ✗ |
 | probly mit großem Netz (T59) | Hängt der Gewinn an kleinen Netzen? | Nein: 0.73 gegen 0.33 für DQN mit demselben Netz | ✓ |
 
 Die Einzelheiten:
@@ -133,8 +135,13 @@ Die Einzelheiten:
 
 - **Bandit über β (T58):** Testreihe −0.06 (nicht gesichert), mit Zoo-Einstellungen −0.26 (gesichert). Er wählt
   auf dichten Aufgaben meist β = 0, und es wird trotzdem nicht besser.
-- **Großes Netz (T59):** +0.07 nicht gesichert. Besser auf MountainCar und Acrobot, gesichert schlechter auf
-  CartPole, Deep Sea 16 statt 19 von 20. `auto` wählt es deshalb nicht mehr nach dem Budget.
+- **Großes Netz (T59):** Mit 20 Seeds +0.07 nicht gesichert, besser auf MountainCar und Acrobot. Mit 20 weiteren
+  Seeds (08.12. früh) bleibt davon nichts: +0.00 [−0.07, +0.08].
+  - Nur Acrobot gesichert besser (1.05 statt 0.99).
+  - Gesichert schlechter auf Deep Sea (32 statt 38 von 40 gelöst) und CartPole.
+  - MountainCar: 21 statt 34 von 40 Seeds kommen oben an. LunarLander: 14 von 40 Seeds stürzen ab, beim
+    Standard keiner.
+  - `auto` wählt das große Netz nicht und weist auch nicht mehr darauf hin. Kein Kandidat für T64 Stufe 2.
 - probly gegen DQN mit großem Netz: 0.73 gegen 0.33. Der Gewinn durch probly hängt nicht an den kleinen Netzen.
 - [Protokoll](versuche/2026-12-07_t58_t59.md).
 
@@ -195,7 +202,7 @@ Die Einzelheiten:
 
 **Bis zur Vorstellung am 21.12.**
 - T63: Subensemble nachschärfen (`sh run_t63.sh`, braucht eine Nacht, etwa 10 Stunden).
-- T64 Stufe 2: schnelle Suche über wenige Kandidaten je Umgebung (großes Netz, Länge der ε-Phase); prüfen, ob
+- T64 Stufe 2: schnelle Suche über wenige Kandidaten je Umgebung (Länge der ε-Phase; das große Netz nicht mehr); prüfen, ob
   `auto` gegen den Standard hilft.
 - Schwelle des Fallbacks auf eine Stichprobe aus dem Puffer umstellen (T57).
 - Folien auf die Geschichte über alle Branches umbauen, mit Querschnitt-Tabelle und LunarLander (T1, T5).
