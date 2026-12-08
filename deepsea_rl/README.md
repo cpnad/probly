@@ -34,7 +34,7 @@ T53).
 
 Gleiches Tuning für alle drei ändert den Abstand nicht (T16). Gegen starke Verfahren ohne probly (T54,
 stable-baselines3 mit den Einstellungen aus dem rl-baselines3-zoo): Mit denselben Einstellungen verbessert der
-Standard DQN auf drei von vier Umgebungen, gesichert mit dem passenden Budget (+0.14 [+0.08, +0.23]); auf
+Standard DQN auf drei von vier Umgebungen, gesichert mit dem passenden Budget (+0.10 [+0.06, +0.16]); auf
 LunarLander ist er schlechter. Mit knappem Budget ist er das beste einzelne Verfahren über fünf Umgebungen,
 vor PPO und DQN. Den Spezialisten je Umgebung schlägt er nicht: PPO ist auf MountainCar und CartPole besser,
 ein einfacher Zählbonus löst Deep Sea genauso oft.

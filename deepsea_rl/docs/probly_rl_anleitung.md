@@ -276,7 +276,7 @@ Eine weitere probly-Methode kommt als Adapter dazu (`probly_rl.adapters.Uncertai
 | Bei DQN wirkt die Unsicherheit besser in der Aktionswahl als als Bonus. | 21/30 gegen 5/30 | T7 |
 | Bei PPO wirkt der Bonus. | 9/10 statt 2/10 | T33 |
 | Unsicherheit hilft beim Finden seltener Belohnungen. | Deep Sea ab 20×20: DQN 0/40, Standard 32/40 | T12 |
-| Bei guten Einstellungen hilft probly weiter, aber weniger. | +0.14 [+0.08, +0.23] | T54 |
+| Bei guten Einstellungen hilft probly weiter, aber weniger. | +0.10 [+0.06, +0.16] | T54 |
 | Wo Fehler beim Erkunden teuer sind, schadet Unsicherheit. | LunarLander 0.26 gegen 0.77; der Lander stürzt ab | T54, T56 |
 | σ in der Replay-Priorität bringt nichts. | +0.00 [−0.07, +0.08] | T41 |
 | Ein β für alle Umgebungen gibt es nicht; die ε-Phase ist der robuste Weg. | – | T25 |

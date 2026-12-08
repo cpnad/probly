@@ -16,7 +16,7 @@ und [`TODO.md`](../TODO.md).
    Standard − DQN bleibt +0.47.
 3. **Gegen starke Verfahren ohne probly wird der Vorsprung kleiner, bleibt aber.**
    - Mit Einstellungen, die andere für diese Umgebungen abgestimmt haben (rl-baselines3-zoo), verbessert
-     probly DQN auf drei von vier Umgebungen: +0.14 [+0.08, +0.23] mit passendem Budget.
+     probly DQN auf drei von vier Umgebungen: +0.10 [+0.06, +0.16] mit passendem Budget und 40 Seeds.
    - Den Spezialisten je Umgebung schlägt es nicht: PPO auf MountainCar, ein Zählbonus auf Deep Sea.
 4. **LunarLander ist die Schwachstelle.** Dort schadet probly, und zwar in zwei Branches unabhängig
    voneinander. Bei uns stürzt der Lander ab, im LunarLander-Branch schwebt er.
@@ -42,7 +42,7 @@ und [`TODO.md`](../TODO.md).
 | **Sa 05.12.** | JAXtari nutzbar gemacht (Prüfskript, Bezugswerte, Tests) und Freeway gerechnet (T55). |
 | **Mo 07.12., Vormittag** | Neue Branches gelesen und verglichen (Atari, LunarLander, neue Läufe in simglucose und Ball-Catching). T56 (Absturz statt Schweben). T57 gebaut und gestartet (Sicherheits-Fallback, Bootstrap-Regel). Flax-Problem von probly nachgestellt. Diese Zusammenstellung. |
 | **Mo 07.12., Nachmittag** | Anleitung zum Einbauen von `probly_rl`. Ideen I51 bis I56, Todos T58 bis T64. `probly_rl` als installierbares Paket mit Selbsttest, `predict()` und `DiscretizeActions`. `probly_rl.auto` (Einstellungen nach kurzer Messung, T64 Stufe 1). Subensemble mit Dueling-Köpfen, T63 vorbereitet. **T57 ausgewertet.** |
-| **Mo 07.12., Abend** | T58 und T59 gerechnet (Bandit, großes Netz) und **ausgewertet**; `auto` danach angepasst. Füller mit Zoo-Budget bis 9:00 (Mac ab 10:00 weg). |
+| **Mo 07.12., Abend** | T58 und T59 gerechnet (Bandit, großes Netz) und **ausgewertet**; `auto` danach angepasst. Zoo-Budget mit den Seeds 20 bis 39 zu Ende gerechnet (fertig 08.12., 1 Uhr). |
 
 ## Alle Versuche mit Ergebnis
 
@@ -93,7 +93,7 @@ Die Protokolle stehen in [`docs/versuche/`](versuche/README.md).
 |---|---|---|---|
 | **Gleiches Tuning (T16)** | Holt DQN mit Tuning auf? | Nein: keine getunte Einstellung besser, Standard − DQN bleibt +0.47; die Suche mit 3 Seeds wählt vor allem Glück | ✓ |
 | **T54, kurzes Budget, 40 Seeds** | Gegen SB3 DQN, PPO, Zählbonus | Standard bestes einzelnes Verfahren (0.67, PPO 0.53, SB3 DQN 0.35). Gegen den Spezialisten je Umgebung −0.26. Gleiche Zoo-Einstellungen: +0.10 [−0.02, +0.21] | ✓ / ~ |
-| **T54, Zoo-Budget** | Mit dem Budget, für das die Einstellungen gemacht sind | Gleiche Einstellungen: **+0.14 [+0.08, +0.23]**. Mit unseren Einstellungen gleichauf mit SB3 DQN. Zählbonus Deep Sea 20/20 | ✓ |
+| **T54, Zoo-Budget** | Mit dem Budget, für das die Einstellungen gemacht sind | Gleiche Einstellungen: **+0.10 [+0.06, +0.16]** mit 40 Seeds (20 Seeds: +0.14). Mit unseren Einstellungen gleichauf mit SB3 DQN. Zählbonus Deep Sea 40/40 | ✓ |
 | T54, später Wechsel | Liegt LunarLander am frühen Wechsel? | Nein, noch schlechter (0.16 statt 0.46) | ✗ |
 | T56 | Schwebt unser Lander wie im anderen Branch? | Nein, er stürzt ab (79 % der späten Episoden unter 200 Schritten) | – |
 
@@ -211,7 +211,6 @@ Die Einzelheiten:
 
 **Weitere Versuche, je ein paar Stunden**
 - LunarLander mit kleinerem β und `mask_prob` 1.0 (T56).
-- Zoo-Budget mit den Seeds 20 bis 39 zu Ende rechnen (T54; läuft in der Nacht 07./08.12. bis 9:00 weiter).
 - T60 bis T62: Ensemble in einem Rechenschritt, Neugier mit Weitblick, MinAtar und MiniGrid als Prüfsteine.
 - probly auf PPO gegen PPO auf MountainCar und CartPole (T54).
 - Eine Umgebung, in der man Zustände nicht zählen kann, als Prüfstein gegen den Zählbonus (T54).

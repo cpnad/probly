@@ -62,7 +62,7 @@ Budget; Standard und Basis lösen 60 bis 93 % (T12, T48, T49, T51). **Gleiches
 Tuning ändert nichts (T16):** Keine getunte Einstellung ist auf 40 Seeds gesichert besser als ihre
 Voreinstellung, Standard − DQN bleibt +0.47. **Gegen starke Verfahren ohne probly (T54):** Mit denselben,
 extern abgestimmten Einstellungen (rl-baselines3-zoo) ist der Standard besser als DQN ohne probly, gesichert
-mit dem Budget, für das die Einstellungen gemacht sind (+0.14 [+0.08, +0.23]), knapp nicht gesichert mit dem
+mit dem Budget, für das die Einstellungen gemacht sind (+0.10 [+0.06, +0.16]), knapp nicht gesichert mit dem
 kurzen Budget (+0.10 [−0.02, +0.21], 40 Seeds). Besser auf MountainCar, Acrobot und CartPole, schlechter auf
 LunarLander. Die Basis allein bringt auf diesen Einstellungen nichts; ihr früherer Vorsprung gegen DQN kam
 zum Teil von schwachen DQN-Voreinstellungen (T34). Mit knappem Budget ist der Standard das beste einzelne

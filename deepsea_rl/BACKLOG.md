@@ -32,7 +32,7 @@ Diese Datei verbindet sie in einer Zeitleiste.
 - **Gleiches Tuning ändert nichts (T16):** Keine getunte Einstellung auf 40 Seeds gesichert besser als ihre
   Voreinstellung; Standard − DQN bleibt +0.47.
 - **Gegen starke Verfahren ohne probly (T54):** Mit denselben Zoo-Einstellungen ist der Standard besser als
-  DQN ohne probly: +0.14 [+0.08, +0.23] mit Zoo-Budget (gesichert), +0.10 [−0.02, +0.21] mit kurzem Budget
+  DQN ohne probly: +0.10 [+0.06, +0.16] mit Zoo-Budget und 40 Seeds (gesichert), +0.10 [−0.02, +0.21] mit kurzem Budget
   (40 Seeds); LunarLander schlechter. Die Basis allein bringt dort nichts. Bestes einzelnes Verfahren mit
   kurzem Budget (0.67, PPO 0.53), mit Zoo-Budget gleichauf mit SB3 DQN. Gegen den Spezialisten je Umgebung
   −0.26: PPO auf MountainCar und CartPole, Zählbonus auf Deep Sea gleichauf (38/40). Mit unseren
@@ -115,6 +115,7 @@ Neueste oben. Commits beziehen sich auf den Branch `deepsea`.
 
 | Test | Frage | Ergebnis | Folge | Protokoll |
 |---|---|---|---|---|
+| T54 (40 Seeds) | Hält das Zoo-Budget mit den Seeds 20 bis 39? | Ja: gleiche Zoo-Einstellungen +0.10 [+0.06, +0.16] (20 Seeds: +0.14); MountainCar, Acrobot, CartPole gesichert besser, LunarLander jetzt gesichert schlechter (p = 0.005) | – | [t54](docs/versuche/2026-12-04_t54.md) |
 | T58, T59 | Hilft ein Bandit über β (A)? Helfen größere Voreinstellungen (B, 256×2, Zoo-Werte)? | A: −0.06 auf der Testreihe, −0.26 mit Zoo-Einstellungen (gesichert), wählt meist β = 0 und hilft trotzdem nicht. B: +0.07 nicht gesichert, MountainCar und Acrobot besser, CartPole gesichert schlechter, Deep Sea 16 statt 19 von 20. A + B schlecht. probly gegen DQN mit B 0.73 gegen 0.33 | Keine neue Voreinstellung; `auto` wählt B nicht mehr nach dem Budget; B als Kandidat für T64 Stufe 2 | [t58_t59](docs/versuche/2026-12-07_t58_t59.md) |
 | T57 | Hilft ein Sicherheits-Fallback auf LunarLander? Hilft das Bootstrap nach dem Mittel (Atari-Branch)? | Fallback nach σ schadet dem Standard (−0.07 statt 0.46, p = 0.012) und ist nicht besser als Zufall (p = 0.95); DQN mit Regler im Test 0.96. Mittel-Bootstrap: Deep Sea 11 statt 19 von 20 (p = 0.001), MountainCar 4 statt 15 von 20 oben | Voreinstellungen bleiben; Fallback-Schwelle wandert (27.6 % statt 10 %), auf Puffer-Stichprobe umstellen | [t57](docs/versuche/2026-12-07_t57.md) |
 | T56 | Schwebt unser Lander auch (wie im LunarLander-Branch)? | Nein, er stürzt ab: Standard mit Zoo-Einstellungen 79 % der späten Trainingsepisoden unter 200 Schritten (ohne probly 37 %); mit unseren Voreinstellungen schweben alle | Fallback auf LunarLander, kleineres β | [t56](docs/versuche/2026-12-07_t56.md) |
