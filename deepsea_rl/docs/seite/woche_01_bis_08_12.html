@@ -1,0 +1,351 @@
+<title>Deep Sea Wochenrückblick</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Lesespalte mit Logbuch-Charakter; links die Tage, rechts was passiert ist; Ergebnisse als filterbare Liste */
+:root {
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --ink: #0f1d26;
+  --muted: #4d606b;
+  --line: #d3dfe4;
+  --sea: #0c6681;
+  --sea-soft: #e1eff3;
+  --good: #1d7a4c; --good-bg: #e3f3e8;
+  --mid: #8a5a00;  --mid-bg: #f8eed8;
+  --bad: #b0392f;  --bad-bg: #f9e5e2;
+  --info: #4d606b; --info-bg: #e8eef1;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b161d; --surface: #12222c; --ink: #e5eef2; --muted: #9bb0bb; --line: #23404e;
+    --sea: #5ec4de; --sea-soft: #12323f;
+    --good: #5fd49a; --good-bg: #133524; --mid: #f0c060; --mid-bg: #3a2f12;
+    --bad: #f28b80; --bad-bg: #3d1d1a; --info: #9bb0bb; --info-bg: #1b2e38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b161d; --surface: #12222c; --ink: #e5eef2; --muted: #9bb0bb; --line: #23404e;
+  --sea: #5ec4de; --sea-soft: #12323f;
+  --good: #5fd49a; --good-bg: #133524; --mid: #f0c060; --mid-bg: #3a2f12;
+  --bad: #f28b80; --bad-bg: #3d1d1a; --info: #9bb0bb; --info-bg: #1b2e38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 44px 80px; display: flex; flex-direction: column; gap: 52px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sea); }
+.lead { font-size: 1.12rem; max-width: 64ch; }
+.muted { color: var(--muted); }
+a { color: var(--sea); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; border-radius: 4px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--sea-soft); padding: 1px 5px; border-radius: 4px; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+strong { font-weight: 600; }
+
+header { display: flex; flex-direction: column; gap: 16px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.92rem; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fact b { font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.fact span { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+
+.points { list-style: none; padding: 0; counter-reset: p; gap: 14px; }
+.points li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+.points li::before { counter-increment: p; content: counter(p); font-family: var(--font-mono); font-size: 0.85rem; color: var(--sea); background: var(--sea-soft); border-radius: 6px; height: 26px; display: grid; place-items: center; margin-top: 1px; }
+.points p + p { margin-top: 4px; }
+
+/* Logbuch */
+.log { display: flex; flex-direction: column; border-left: 2px solid var(--line); margin-left: 6px; }
+.day { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 18px; padding: 10px 0 14px 18px; position: relative; }
+.day::before { content: ""; position: absolute; left: -7px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--sea); }
+.day.night::before { background: var(--sea); }
+.day .when { font-family: var(--font-mono); font-size: 0.82rem; color: var(--sea); padding-top: 2px; }
+.day .what { font-size: 0.95rem; }
+@media (max-width: 600px) { .day { grid-template-columns: 1fr; } }
+
+/* Ergebnisse */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { font: 500 0.85rem var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--bg); }
+.group-title { font-family: var(--font-display); font-weight: 600; font-size: 1rem; margin-top: 10px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+td.test { font-weight: 500; min-width: 150px; }
+td.res { font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.good { color: var(--good); background: var(--good-bg); }
+.chip.mid { color: var(--mid); background: var(--mid-bg); }
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.info { color: var(--info); background: var(--info-bg); }
+tr.key td { background: var(--sea-soft); }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.box ul { font-size: 0.93rem; }
+
+.note { background: var(--mid-bg); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.93rem; }
+footer { font-size: 0.86rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Branch deepsea · Di 01.12. bis Di 08.12.2026 · 84 Commits</span>
+  <h1>Was seit letztem Dienstag passiert ist</h1>
+  <p class="lead">Eine Woche DQN mit probly-Unsicherheit: neuer Standard, faire Vergleiche gegen Verfahren ohne probly, ein Blick in alle RL-Branches des Teams und vier Verbesserungsideen, die nicht geholfen haben.</p>
+  <nav class="toc" aria-label="Inhalt">
+    <a href="#kurz">Kurz gesagt</a>
+    <a href="#zeitleiste">Zeitleiste</a>
+    <a href="#ergebnisse">Alle Versuche</a>
+    <a href="#gebaut">Was gebaut wurde</a>
+    <a href="#branches">Andere Branches</a>
+    <a href="#offen">Was offen ist</a>
+  </nav>
+</header>
+
+<section id="kurz">
+  <span class="eyebrow">Kurz gesagt</span>
+  <div class="facts">
+    <div class="fact"><b>+0.11</b><span>Neuer Standard gegen die Basis, 60 Seeds, sechs Umgebungen. Gesichert [+0.06, +0.17], schadet nirgends.</span></div>
+    <div class="fact"><b>0 von 40</b><span>Seeds löst DQN ohne probly auf Deep Sea ab 20×20, auch mit fünffachem Budget. Der Standard 32 von 40.</span></div>
+    <div class="fact"><b>+0.10</b><span>Gleiche Zoo-Einstellungen, mit gegen ohne probly. 40 Seeds, gesichert [+0.06, +0.16].</span></div>
+    <div class="fact"><b>0 von 4</b><span>Verbesserungsideen vom 07./08.12. helfen dem Standard. Er bleibt, wie er ist.</span></div>
+  </div>
+  <ol class="points">
+    <li><div><p><strong>probly hilft bei gezielter Exploration messbar.</strong> Der neue Standard (<code>ens_rainbow</code>: Dueling, Prioritized Replay, Thompson + UCB, εz-greedy) ist gesichert besser als die Basis. Auf Deep Sea löst DQN ab 20×20 keinen Seed mehr, Standard und Basis 60 bis 93 %.</p></div></li>
+    <li><div><p><strong>Der Vorsprung kommt nicht von ungleichem Tuning.</strong> Gleiche Zufallssuche für DQN, Basis und Standard, die Besten auf 40 Seeds nachgerechnet: Keine getunte Einstellung ist besser als ihre Voreinstellung. Standard − DQN bleibt +0.47.</p></div></li>
+    <li><div><p><strong>Gegen starke Verfahren ohne probly wird der Vorsprung kleiner, bleibt aber.</strong> Mit Einstellungen aus dem rl-baselines3-zoo verbessert probly DQN auf drei von vier Umgebungen. Den Spezialisten je Umgebung schlägt es nicht: PPO auf MountainCar, ein Zählbonus auf Deep Sea.</p></div></li>
+    <li><div><p><strong>LunarLander ist die Schwachstelle.</strong> Dort schadet probly, in zwei Branches unabhängig voneinander. Bei uns stürzt der Lander ab, im LunarLander-Branch schwebt er.</p></div></li>
+    <li><div><p><strong>Über alle sechs RL-Branches hinweg</strong> hilft Unsicherheit beim Finden seltener Belohnungen (Deep Sea, Montezuma, Glukose-Bonus). Sie schadet, wo Fehler beim Erkunden teuer sind (LunarLander) oder Vielfalt zählt (Ball-Catching).</p></div></li>
+    <li><div><p><strong>Vier naheliegende Verbesserungen helfen nicht:</strong> Sicherheits-Regler, Bootstrap-Regel aus dem Atari-Branch, Bandit über die Stärke der Erkundung, großes Netz. probly bleibt auch mit großem Netz der größere Hebel (0.73 gegen 0.33 für DQN).</p></div></li>
+  </ol>
+</section>
+
+<section id="zeitleiste">
+  <span class="eyebrow">Zeitleiste</span>
+  <h2>Tag für Tag</h2>
+  <p class="muted" style="font-size:0.9rem">Gefüllte Punkte: Läufe über Nacht.</p>
+  <div class="log">
+    <div class="day"><span class="when">Di 01.12.</span><p class="what">Branch <code>deepsea</code> im Team-Fork angelegt: DQN mit probly-Unsicherheit und der Baukasten <code>probly_rl</code>.</p></div>
+    <div class="day"><span class="when">Mi 02.12.</span><p class="what">Endziel-Vorschlag: ein Baukasten mit drei Andockstellen. Vergleich mit dem Glukose-Branch. Testreihe <code>suite.py</code> gebaut (6 Umgebungen, IQM mit Bootstrap-Intervall, „schadet nirgends“ mit Mann-Whitney). Erste Versuche: Blick in die Zukunft, Subensemble, UCB oder Prior, β normalisieren, Länge der ε-Phase.</p></div>
+    <div class="day night"><span class="when">Nacht 02./03.</span><p class="what">Rainbow-Bausteine mit probly, Bausteine zusammen, Feineinstellung, probly mit PPO und SAC, Ablation, Deep Sea mit 30 Seeds.</p></div>
+    <div class="day"><span class="when">Do 03.12.</span><p class="what"><strong>Neuer Standard</strong> <code>ens_rainbow</code>, bestätigt auf frischen Seeds. Aktionswahl gegen Bonus (T7), Skalierung Deep Sea 10 bis 25 (T12), Budget-Kurve (T46). Folien-Entwurf, Decider-PR vorbereitet. <code>BACKLOG.md</code> eingeführt.</p></div>
+    <div class="day night"><span class="when">Nacht 03./04.</span><p class="what">T47 bis T53: Bausteine einzeln, DQN mit 500.000 Schritten, feste ε-Phase, 40 und 60 Seeds. Tuning gestartet.</p></div>
+    <div class="day"><span class="when">Fr 04.12.</span><p class="what">Dokument und Erklärseite für das Team. <strong>T54:</strong> Vergleich mit stable-baselines3 und Zählbonus, danach alle Übersichten ehrlich nachgezogen.</p></div>
+    <div class="day night"><span class="when">Nacht 04./05.</span><p class="what">Tuning fertig und bestätigt (T16). T54 mit Zoo-Budget, späterem Wechsel und 40 Seeds.</p></div>
+    <div class="day"><span class="when">Sa 05.12.</span><p class="what">JAXtari nutzbar gemacht (Prüfskript, Bezugswerte, Tests) und Freeway gerechnet (T55).</p></div>
+    <div class="day"><span class="when">Mo 07.12., früh</span><p class="what">Neue Branches gelesen und verglichen (Atari, LunarLander, simglucose, Ball-Catching). T56: unser Lander stürzt ab statt zu schweben. T57 gestartet. Flax-Problem von probly nachgestellt.</p></div>
+    <div class="day"><span class="when">Mo 07.12., mittags</span><p class="what">Anleitung für <code>probly_rl</code>, installierbares Paket mit Selbsttest, <code>predict()</code>, <code>DiscretizeActions</code> und <code>probly_rl.auto</code>. <strong>T57 ausgewertet.</strong></p></div>
+    <div class="day night"><span class="when">Mo 07.12., abends</span><p class="what">T58 und T59 gerechnet und ausgewertet (Bandit, großes Netz). Zoo-Budget mit Seeds 20 bis 39 über Nacht.</p></div>
+    <div class="day"><span class="when">Di 08.12., früh</span><p class="what">T54 mit 40 Seeds: +0.10, weiter gesichert. Großes Netz mit 20 weiteren Seeds: der Vorteil verschwindet. Teamseite, Branch-Vergleich und Folien aktualisiert.</p></div>
+  </div>
+</section>
+
+<section id="ergebnisse">
+  <span class="eyebrow">Alle Versuche</span>
+  <h2>Jeder Versuch mit Ergebnis</h2>
+  <p class="muted" style="font-size:0.92rem">Gesichert = 95-%-Intervall ohne 0 oder p &lt; 0.05. Die Nummern führen zu den Protokollen in <code>deepsea_rl/docs/versuche/</code>.</p>
+  <div class="filters" role="group" aria-label="Nach Ergebnis filtern">
+    <button type="button" id="f-all" data-f="all" aria-pressed="true">Alle</button>
+    <button type="button" id="f-good" data-f="good" aria-pressed="false">✓ gesichert</button>
+    <button type="button" id="f-mid" data-f="mid" aria-pressed="false">~ Tendenz</button>
+    <button type="button" id="f-bad" data-f="bad" aria-pressed="false">✗ hilft nicht</button>
+  </div>
+  <div id="results"></div>
+</section>
+
+<section id="gebaut">
+  <span class="eyebrow">Was gebaut wurde</span>
+  <h2>Code, Werkzeuge, Dokumente</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Baukasten <code>probly_rl</code></h3>
+      <ul>
+        <li><code>AgentConfig.standard()</code>, Rainbow-Bausteine als Einstellungen, Subensemble mit Prior je Kopf.</li>
+        <li><code>WorldModelBonus</code> mit Fallback und <code>OptimisticSAC</code> für stable-baselines3.</li>
+        <li>Neu: <strong>installierbares Paket</strong> (<code>pip install -e deepsea_rl</code>), Selbsttest <code>python -m probly_rl</code>, <code>agent.predict(obs)</code>, <code>DiscretizeActions</code>.</li>
+        <li>Neu: <code>probly_rl.auto</code> misst die Umgebung kurz und wählt Einstellungen mit Begründung.</li>
+        <li>Neu: Sicherheits-Fallback im DQN, Bootstrap nach dem Mittel, Bandit über β. Alles abschaltbar.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Werkzeuge und Tests</h3>
+      <ul>
+        <li><code>suite.py</code>: Testreihe über sechs Umgebungen.</li>
+        <li><code>tuning.py</code>: fortsetzbares Tuning mit Bestätigung.</li>
+        <li><code>ohne_probly.py</code>: Vergleich mit SB3 und Zählbonus, mit Uhrzeit-Grenze.</li>
+        <li><code>jaxtari_pruefen.py</code>, Abbildungen, Nachtskripte.</li>
+        <li>152 schnelle Tests und 82 End-to-End-Tests, auch für JAXtari.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Für probly und das Team</h3>
+      <ul>
+        <li>Aktions-Decider (UCB, LCB, Thompson, IDS) im lokalen Branch <code>decider-action</code>, bereit für den PR.</li>
+        <li>Issue-Entwürfe: gewichtete Varianz, Flax Linen.</li>
+        <li><a href="https://claude.ai/artifact/DEffDHoxzaR5vsizN1v8ry">Erklärseite für das Team</a></li>
+        <li><a href="https://claude.ai/artifact/Xv1ATqqgEm8horEHkxTLqe">Vergleich der RL-Branches</a></li>
+        <li><a href="https://claude.ai/artifact/1W1btMVNtnz32LY8hoYNVK">Dokument fürs Teamtreffen am 04.12.</a></li>
+        <li>Anleitung <code>docs/probly_rl_anleitung.md</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="branches">
+  <span class="eyebrow">Andere Branches</span>
+  <h2>Was die anderen RL-Branches zeigen</h2>
+  <p class="muted" style="font-size:0.92rem">Gelesen am 07.12., nicht selbst nachgerechnet.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Branch</th><th>Unsicherheit wirkt</th><th>Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td class="test"><code>simglucose</code></td><td>Bonus aus dem Dynamikmodell, Fallback</td><td><span class="chip mid">~ 1 Seed</span> 90.7 % statt 81 bis 82.5 % im Zielbereich</td></tr>
+        <tr><td class="test"><code>RobotArm_SlideStop</code></td><td>Aktionswahl (ε → UCB)</td><td><span class="chip mid">~ gemischt</span> 3 Seeds</td></tr>
+        <tr><td class="test"><code>robotic-arm-ball-catching</code></td><td>Auswahl der Trainingsszenarien</td><td><span class="chip bad">✗ schlechter</span> 73.7 % statt 80.7 % gefangen</td></tr>
+        <tr><td class="test"><code>atari-uncertainty-agent</code></td><td>Neugier-Belohnung, 8 Köpfe mit Prior, ohne probly</td><td><span class="chip info">kein Vergleich</span> 4 Spiele über Menschen-Niveau</td></tr>
+        <tr><td class="test"><code>feature/lunarlander-…</code></td><td>ε-Zweig: unsicherste Aktion</td><td><span class="chip bad">✗ schlechter</span> Return 0.5 statt 129, der Lander schwebt</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="offen">
+  <span class="eyebrow">Was offen ist</span>
+  <h2>Bis zur Vorstellung am 21.12.</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Versuche</h3>
+      <ul>
+        <li>T63: Subensemble nachschärfen (eine Nacht, etwa 10 Stunden).</li>
+        <li>T64 Stufe 2: kurze Suche über wenige Kandidaten (Länge der ε-Phase); prüfen, ob <code>auto</code> gegen den Standard hilft.</li>
+        <li>LunarLander mit kleinerem β und Mitgliedern, die alle Daten sehen (T56).</li>
+        <li>Schwelle des Fallbacks auf eine Stichprobe aus dem Puffer umstellen (T57).</li>
+        <li>probly auf PPO gegen PPO; eine Umgebung, in der Zählen nicht geht.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Mit dem Team klären</h3>
+      <ul>
+        <li>Ist der Baukasten mit drei Andockstellen das gemeinsame Endziel?</li>
+        <li>Wo liegt <code>probly_rl</code>, damit alle es gleich importieren (T2)?</li>
+        <li>Ziel-Repo für den Decider-PR und die Issues (T8, T6, Flax).</li>
+        <li>Abstimmung mit dem Glukose-Team (T7).</li>
+        <li>Atari: ein Vergleich ohne Unsicherheit. simglucose: ein zweiter Seed. Ball-Catching: Ergebnisdateien ins Repo.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Folien</h3>
+      <ul>
+        <li>Auf die Geschichte über alle Branches umbauen, mit Querschnitt-Tabelle und LunarLander (T1, T5).</li>
+        <li>Gemeinsame Testumgebungen anbieten: LunarLander und Freeway gibt es schon in zwei Branches.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">
+    <strong>Panne am 07.12.</strong>
+    <p>Ein <code>uv run</code> im Ordner <code>deepsea_rl</code> hat für etwa zehn Minuten probly von PyPI statt aus dem Team-Fork installiert und <code>pkg_resources</code> entfernt. Die laufenden Prozesse hatten das richtige probly schon geladen; die fehlenden Glukose-Läufe wurden nachgerechnet. Seitdem gilt: <code>uv run</code> nur im Wurzelordner.</p>
+  </div>
+</section>
+
+<footer>
+  Stand 08.12.2026, 9 Uhr. Quelle: <code>deepsea_rl/docs/zusammenfassung_01_bis_07_12.md</code>, Zeitleiste in <code>deepsea_rl/BACKLOG.md</code>, ein Protokoll je Versuch in <code>deepsea_rl/docs/versuche/</code>.
+</footer>
+
+</div>
+
+<script>
+const G = "good", M = "mid", B = "bad", I = "info";
+const groups = [
+  ["Was macht den Agenten besser?", [
+    ["UCB oder Prior", "T4", "Braucht es ε-Phase, UCB, Prior?", "10×10: ε → UCB + Prior 30/30. Der Prior trägt den Großteil (15×15: 22/30 mit, 7/30 ohne).", M],
+    ["Subensemble", "T3", "Ein Rumpf mit Köpfen statt ganzer Netze?", "7 bis 8/10 statt 10/10, σ fällt auf ein Viertel", M],
+    ["Blick in die Zukunft", "T22, T23", "Unsicherheit ins Lernziel, n-Schritt-Returns?", "Keine Einstellung besser, großer Bonus schadet", B],
+    ["β normalisieren", "T25", "Ein β für alle Umgebungen?", "Kein β passt Deep Sea und CartPole zugleich", B],
+    ["Länge der ε-Phase", "T15", "10, 20, 30, 50 %?", "Keine schadet, 10 % vorn (0.47 gegen 0.39)", M],
+    ["Aktionswahl oder Bonus", "T7", "Wo wirkt die Unsicherheit bei DQN?", "UCB 30/30 und 21/30, Bonus 11/30 und 5/30", G],
+    ["Welcher Baustein trägt?", "T47", "Standard je ohne einen Baustein", "Dueling trägt Deep Sea 15×15; εz-greedy verzögert das Finden auf 10×10", G],
+  ]],
+  ["Testreihe und neuer Standard", [
+    ["Ausgangslage", "T24, T28", "5 Varianten, 6 Umgebungen", "ε → UCB + Prior vorn (0.39 gegen 0.28), schadet nirgends", M],
+    ["Kombinationen", "T29", "Rainbow-Bausteine mit probly", "Sechs von acht schaden nirgends; Pessimismus und IDS ohne ε-Phase schaden", M],
+    ["Bausteine zusammen", "T30, T31", "Alles zusammen", "Nur mit εz-greedy ein Gewinn: 0.60 gegen 0.43", G],
+    ["Feineinstellung", "T32, T37", "Pessimismus, μ, IDS", "Pessimismus schadet, μ = 2 bleibt", B],
+    ["Ablation", "T34", "Bausteine ohne probly", "DQN mit denselben Bausteinen nur 0.31 statt 0.60", G],
+    ["20 Seeds, frische Seeds", "T36, T42", "Hält der Standard?", "+0.11 [+0.03, +0.21]; auf den Seeds 20 bis 39 +0.19", G],
+    ["σ in der Priorität", "T38, T41", "Braucht Prioritized Replay σ?", "Nein: +0.00 [−0.07, +0.08]", B],
+    ["Ohne Prioritized Replay", "T43", "Geht es ohne?", "Schadet auf MountainCar (10/20 statt 17/20)", G],
+    ["Glukose", "T39, T44", "Unterscheidet Glukose die Varianten?", "Nein, vor allem Rauschen; zählt nur noch für „schadet“", I],
+    ["60 Seeds", "T53", "Kernzahl", "IQM 0.66 gegen 0.55, +0.11 [+0.06, +0.17], schadet nirgends", G, true],
+  ]],
+  ["Skalierung und Budget", [
+    ["Skalierung", "T12", "Deep Sea 10 bis 25", "Ab 20×20 DQN 0/40, Standard 32/40, Basis 30/40", G],
+    ["DQN mit 500.000 Schritten", "T48", "Liegt es am Budget?", "DQN 0/20 auf 20×20", G],
+    ["Feste ε-Phase", "T49", "Wie schnell?", "Hälfte gelöst nach etwa N² Schritten, beide gleich schnell", G],
+    ["Budget-Kurve", "T46, T50", "Wann hilft der Standard?", "Vor allem bei knappem Budget (34/40 gegen 28/40 bei 15.000 Schritten)", M],
+    ["25×25 mit 40 Seeds", "T51", "Größtes Gitter", "30/40 gegen 24/40, p = 0.23", M],
+    ["MountainCar, doppeltes Budget", "T52", "Holt die Basis auf?", "Nein: 20/20 gegen 10/20", G],
+  ]],
+  ["Ist der Vergleich fair?", [
+    ["Gleiches Tuning", "T16", "Holt DQN mit Tuning auf?", "Nein: keine getunte Einstellung besser, Standard − DQN bleibt +0.47", G, true],
+    ["Gegen SB3, kurzes Budget", "T54", "Gegen SB3 DQN, PPO, Zählbonus, 40 Seeds", "Standard bestes einzelnes Verfahren (0.67, PPO 0.53, SB3 DQN 0.35). Gegen den Spezialisten je Umgebung −0.26", M],
+    ["Gleiche Zoo-Einstellungen", "T54", "Mit gegen ohne probly, Zoo-Budget, 40 Seeds", "+0.10 [+0.06, +0.16]; MountainCar, Acrobot, CartPole besser, LunarLander schlechter (0.18 gegen 0.79)", G, true],
+    ["Späterer Wechsel", "T54", "Liegt LunarLander am frühen Wechsel?", "Nein, noch schlechter (0.16 statt 0.46)", B],
+    ["Schweben oder Absturz", "T56", "Schwebt unser Lander wie im anderen Branch?", "Nein, er stürzt ab (79 % der späten Episoden unter 200 Schritten)", I],
+  ]],
+  ["Andere Algorithmen und Umgebungen", [
+    ["probly mit PPO und SAC", "T33", "Wirkt probly in fertigen Algorithmen?", "PPO + Weltmodell-Bonus Deep Sea 10×10 9/10 statt 2/10; SAC + OAC MountainCarContinuous 8/10 statt 0/10", G],
+    ["JAXtari Freeway", "T55", "Geht JAXtari?", "Ja. Alle lernen „immer hoch“ (etwa 21), Standard am verlässlichsten", M],
+    ["Flax-Subensemble", "–", "Warum nutzt der Atari-Branch probly nicht?", "probly kann Flax NNX, nicht Linen; Issue-Entwurf", I],
+  ]],
+  ["Verbesserungen am Standard (07. und 08.12.)", [
+    ["Sicherheits-Regler", "T57", "Rettet ein Regler den Standard auf LunarLander?", "Nein: −0.07 statt 0.46; σ nicht besser als zufälliges Eingreifen. DQN mit Regler im Test: 13/20 gelandet", B],
+    ["Bootstrap nach dem Mittel", "T57", "Hilft die Regel des Atari-Branchs?", "Nein: Deep Sea 11 statt 19 von 20, MountainCar 4 statt 15 von 20 oben", B],
+    ["Bandit über β", "T58", "Stellt sich die Erkundung selbst ein?", "Wählt sinnvoll, hilft aber nicht: −0.06, mit Zoo-Einstellungen −0.26", B],
+    ["Großes Netz", "T59", "256 × 2 mit Zoo-Werten als Voreinstellung?", "Mit 40 Seeds +0.00; nur Acrobot besser, Deep Sea und CartPole gesichert schlechter, LunarLander 14/40 abgestürzt", B],
+    ["probly mit großem Netz", "T59", "Hängt der Gewinn an kleinen Netzen?", "Nein: 0.73 gegen 0.33 für DQN mit demselben Netz", G],
+  ]],
+];
+const label = { good: "✓ gesichert", mid: "~ Tendenz", bad: "✗ hilft nicht", info: "Befund" };
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function render(filter) {
+  const out = [];
+  for (const [title, rows] of groups) {
+    const shown = rows.filter(r => filter === "all" || r[4] === filter);
+    if (!shown.length) continue;
+    out.push(`<p class="group-title">${esc(title)}</p><div class="table-wrap"><table><thead><tr><th>Versuch</th><th>Frage</th><th>Ergebnis</th><th></th></tr></thead><tbody>` +
+      shown.map(r => `<tr${r[5] ? ' class="key"' : ""}><td class="test">${esc(r[0])}<br><span class="muted" style="font-family:var(--font-mono);font-size:0.75rem">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td class="res">${esc(r[3])}</td><td><span class="chip ${r[4]}">${label[r[4]]}</span></td></tr>`).join("") +
+      `</tbody></table></div>`);
+  }
+  document.getElementById("results").innerHTML = out.join("");
+}
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render(b.dataset.f);
+}));
+render("all");
+</script>
