@@ -1,5 +1,5 @@
 {
-  "steps": 1200,
+  "steps": 12000,
   "seed": 27,
   "beta": 1.0,
   "members": 5,
@@ -9,5 +9,5 @@
   "target_interval": 100,
   "batch_size": 64,
   "learning_rate": 0.0003,
-  "train_seconds": 1040.5039891000197
+  "train_seconds": 8430.482803099963
 }

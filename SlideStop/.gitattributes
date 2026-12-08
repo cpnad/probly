@@ -1,0 +1,5 @@
+# Preserve historical source bytes used by recorded SHA-256 checks.
+provenance/pilot_original/** -text
+results_deepsea_shared_probly_20261208/agents.py -text
+results_deepsea_shared_probly_20261208/envs.py -text
+results_deepsea_shared_probly_20261208/train_probly.py -text

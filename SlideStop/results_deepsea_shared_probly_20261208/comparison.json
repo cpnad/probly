@@ -1,0 +1,89 @@
+[
+  {
+    "method": "dqn",
+    "seed": 7,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 1180,
+    "training_success_episodes": 315,
+    "train_seconds": 25.945598499994958
+  },
+  {
+    "method": "dqn",
+    "seed": 17,
+    "mean_reward": 0.0,
+    "success_rate": 0.0,
+    "first_training_success_step": null,
+    "training_success_episodes": 0,
+    "train_seconds": 26.014107299997704
+  },
+  {
+    "method": "dqn",
+    "seed": 27,
+    "mean_reward": 0.0,
+    "success_rate": 0.0,
+    "first_training_success_step": null,
+    "training_success_episodes": 0,
+    "train_seconds": 23.975411000021268
+  },
+  {
+    "method": "ens_eps",
+    "seed": 7,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 610,
+    "training_success_episodes": 317,
+    "train_seconds": 74.90664019997348
+  },
+  {
+    "method": "ens_eps",
+    "seed": 17,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 2870,
+    "training_success_episodes": 300,
+    "train_seconds": 74.2538430999848
+  },
+  {
+    "method": "ens_eps",
+    "seed": 27,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 2180,
+    "training_success_episodes": 318,
+    "train_seconds": 74.00157890000264
+  },
+  {
+    "method": "ens_ucb",
+    "seed": 7,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 610,
+    "training_success_episodes": 705,
+    "train_seconds": 74.8085138000024,
+    "ucb_changed_actions": 0,
+    "mean_selected_sigma_during_ucb": 0.0030870526452942745
+  },
+  {
+    "method": "ens_ucb",
+    "seed": 17,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 2870,
+    "training_success_episodes": 609,
+    "train_seconds": 74.57916669998667,
+    "ucb_changed_actions": 69,
+    "mean_selected_sigma_during_ucb": 0.008458870150671894
+  },
+  {
+    "method": "ens_ucb",
+    "seed": 27,
+    "mean_reward": 0.9899999999999997,
+    "success_rate": 1.0,
+    "first_training_success_step": 2180,
+    "training_success_episodes": 696,
+    "train_seconds": 74.29461080001784,
+    "ucb_changed_actions": 6,
+    "mean_selected_sigma_during_ucb": 0.01945106772917253
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "learning_checks": 3,
+  "separation_checks": 5,
+  "legacy_checkpoints_verified": 9,
+  "ucb_smoke_steps": 66,
+  "smoke_weights_decisions_evaluation_match_original": true,
+  "preserved_existing_report_data_files": 180,
+  "agent_imports_without_environment": true,
+  "additional_environment_tested": "Gymnasium CartPole-v1",
+  "deepsea_runtime_tested": false,
+  "deepsea_note": "Optional bsuite dependency is not installed."
+}

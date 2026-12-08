@@ -3,44 +3,44 @@
     {
       "variant": "dqn",
       "seed_means": [
-        1.3,
-        1.5333333333333334,
-        0.06666666666666667
+        2.0,
+        1.5666666666666667,
+        2.1
       ],
-      "mean": 0.9666666666666668,
-      "sd_across_training_seeds": 0.7881060278357926,
-      "win_rate": 0.7333333333333334,
-      "total_training_seconds": 3134.6192302000127
+      "mean": 1.8888888888888886,
+      "sd_across_training_seeds": 0.28349668493717944,
+      "win_rate": 0.9111111111111111,
+      "total_training_seconds": 23910.456708500045
     },
     {
       "variant": "ens_eps",
       "seed_means": [
-        -0.06666666666666667,
-        -0.7,
-        0.7333333333333333
+        1.7666666666666666,
+        1.4333333333333333,
+        1.7666666666666666
       ],
-      "mean": -0.011111111111111108,
-      "sd_across_training_seeds": 0.7182798381730661,
-      "win_rate": 0.5,
-      "total_training_seconds": 3124.2948876999726
+      "mean": 1.6555555555555557,
+      "sd_across_training_seeds": 0.1924500897298752,
+      "win_rate": 0.9,
+      "total_training_seconds": 23976.377365700027
     },
     {
       "variant": "ens_ucb",
       "seed_means": [
-        0.9333333333333333,
-        0.3,
-        0.03333333333333333
+        1.5666666666666667,
+        1.7666666666666666,
+        1.7666666666666666
       ],
-      "mean": 0.4222222222222223,
-      "sd_across_training_seeds": 0.46228097917143823,
-      "win_rate": 0.6333333333333333,
-      "total_training_seconds": 3131.5473581000115
+      "mean": 1.7,
+      "sd_across_training_seeds": 0.11547005383792512,
+      "win_rate": 0.9,
+      "total_training_seconds": 23829.4924855
     }
   ],
   "random_mean": -0.5333333333333333,
   "ucb_audit": {
-    "ucb_decisions": 2520,
-    "changed_from_mean_q": 1373,
-    "changed_fraction": 0.5448412698412698
+    "ucb_decisions": 25200,
+    "changed_from_mean_q": 7859,
+    "changed_fraction": 0.31186507936507935
   }
 }

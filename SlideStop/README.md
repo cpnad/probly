@@ -5,6 +5,88 @@ three-blue / three-grey physical sliding task. It uses **probly 0.9.1** directly
 uncertainty is inside the reinforcement-learning data collection loop, not an offline
 landing-position predictor.
 
+## Independent agents and environments
+
+The original implementation has been separated into these modules:
+
+| File | Responsibility |
+|---|---|
+| `agents.py` | Q-network, DQN/ensemble variants, uncertainty, exploration, updates, checkpoint loading |
+| `envs.py` | Discrete environment interface, Curling action mapping, optional Deep Sea and Gymnasium adapters |
+| `curling_env.py` | Continuous Gymnasium shot interface and scripted robot control boundary |
+| `three_vs_three_env.py`, `slide_stop_demo.py` | Existing physics, collisions, board setup, and scoring |
+| `train_probly.py` | Connect an agent to an environment, collect experience, train, evaluate, and log |
+
+Run the examples from the `SlideStop` directory (or add that directory to your Python
+module search path). `agents.py` does not import an environment or PyBullet.
+`envs.py` does not import a learning algorithm. The continuous simulator no longer lives
+inside the PPO training script; that script imports it for compatibility.
+
+```python
+from agents import make_agent
+from envs import make_env
+
+env = make_env("curling")
+try:
+    agent = make_agent(env, variant="ens_ucb", seed=7)
+    obs = env.reset(seed=10000)
+    action = agent.act(obs)  # integer; this new agent is not trained yet
+    next_obs, reward, terminated, truncated = env.step(action)
+finally:
+    env.close()
+```
+
+The shared interface is `reset(seed) -> obs` and
+`step(action) -> (obs, reward, terminated, truncated)`, with `obs_dim` and `n_actions`
+attributes. It matches the basic team Deep Sea interface. Diagnostic information is
+available as `env.last_info`. The Curling adapter maps action IDs to the original 45
+commands. The agent only sees action IDs and never reads the shot table.
+
+Only one live Curling physics connection per process is supported. Training closes its
+environment before starting evaluation; parallel experiments use separate processes.
+
+Old checkpoints remain supported:
+
+```python
+from agents import Agent
+
+agent = Agent.load("results/batch_ens_ucb_7/ens_ucb_seed7/model.pt")
+```
+
+This loads the trained Curling model, not a Deep Sea policy. New checkpoints store network
+dimensions so agents with other observation/action sizes can also be saved and loaded.
+
+### Optional Deep Sea adapter
+
+The agent can be freshly initialized for Deep Sea by selecting `deepsea10` instead of
+`curling`. Install the optional `bsuite` dependency first. The adapter uses deterministic
+Deep Sea with randomized action mapping and a fixed mapping seed of 42, as in the team
+environment. `reset(seed)` does not change this fixed deterministic board.
+
+```bash
+python -m pip install bsuite
+python train_probly.py --env deepsea10 --gamma 0.99 --steps 10000 --seeds 7 --variants dqn ens_ucb --output results_deepsea
+```
+
+This command trains new models; it does not transfer Curling weights. The local refactor
+checks covered Curling and Gymnasium CartPole. `bsuite` was not installed in the validation
+environment, so no Deep Sea training result is claimed here. The optional adapter requires
+an end-to-end check after installing that dependency. The existing report scripts summarize
+the original Curling pilot, not arbitrary new environments or budgets.
+
+### Regression and provenance
+
+```bash
+python test_learning.py
+python test_separation.py
+```
+
+The separation checks compare initial predictions, a learning update, exploration RNG
+sequences, all 9 old checkpoints, a Curling physics trajectory, and a CartPole agent with
+4 inputs and 2 actions. Original pilot sources and their hashes are preserved in
+`provenance/pilot_original/`. The top-level `source_hashes.json` describes the refactored
+sources; existing scores and model weights are historical results, not a new experiment.
+
 ## What probly does
 
 1. `probly.method.ensemble.ensemble` constructs five independently initialized Q networks.
@@ -116,8 +198,8 @@ This is a pilot with three independent training seeds. Do not treat 90 evaluated
 method as 90 independent training runs. Higher mean scores alone do not establish statistical
 significance. No advantage over continuous-action PPO is claimed by this experiment.
 
-The accompanying `train_three_vs_three.py` remains the original PPO implementation and provides
-the physical Gymnasium wrapper. The base `slide_stop_demo.py` is a required simulator dependency.
+The accompanying `train_three_vs_three.py` retains the PPO training entry point and imports
+its physical Gymnasium wrapper from `curling_env.py`. The base `slide_stop_demo.py` is a required simulator dependency.
 The older multi-slide environment and standalone landing predictor are not required.
 
 ## Relation to the Deep Sea project

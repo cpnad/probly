@@ -1,0 +1,13 @@
+{
+  "steps": 3600,
+  "seed": 17,
+  "beta": 1.0,
+  "members": 5,
+  "switch_fraction": 0.3,
+  "mask_probability": 0.8,
+  "gamma": 1,
+  "target_interval": 100,
+  "batch_size": 64,
+  "learning_rate": 0.0003,
+  "train_seconds": 2269.873615199991
+}
