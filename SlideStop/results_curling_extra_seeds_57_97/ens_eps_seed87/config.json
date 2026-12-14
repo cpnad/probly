@@ -1,0 +1,14 @@
+{
+  "steps": 12000,
+  "seed": 87,
+  "beta": 1.0,
+  "members": 5,
+  "switch_fraction": 0.3,
+  "mask_probability": 0.8,
+  "gamma": 1.0,
+  "env": "curling",
+  "target_interval": 100,
+  "batch_size": 64,
+  "learning_rate": 0.0003,
+  "train_seconds": 7278.550928800018
+}

@@ -1,0 +1,305 @@
+{
+  "summary": [
+    {
+      "method": "dqn",
+      "name": "DQN",
+      "mean": 1.92,
+      "sd": 0.2206611837743362,
+      "wins": 278,
+      "draws": 0,
+      "losses": 22
+    },
+    {
+      "method": "ens_eps",
+      "name": "Ensemble + epsilon-greedy",
+      "mean": 1.8,
+      "sd": 0.19938176049918177,
+      "wins": 279,
+      "draws": 0,
+      "losses": 21
+    },
+    {
+      "method": "ens_ucb",
+      "name": "Ensemble + UCB",
+      "mean": 1.8433333333333333,
+      "sd": 0.2030933617335803,
+      "wins": 282,
+      "draws": 0,
+      "losses": 18
+    }
+  ],
+  "runs": [
+    {
+      "method": "dqn",
+      "seed": 7,
+      "mean": 2.0,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results/batch_dqn_7/dqn_seed7"
+    },
+    {
+      "method": "dqn",
+      "seed": 17,
+      "mean": 1.5666666666666667,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results/batch_dqn_17/dqn_seed17"
+    },
+    {
+      "method": "dqn",
+      "seed": 27,
+      "mean": 2.1,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results/batch_dqn_27/dqn_seed27"
+    },
+    {
+      "method": "dqn",
+      "seed": 37,
+      "mean": 1.6333333333333333,
+      "wins": 25,
+      "draws": 0,
+      "losses": 5,
+      "source": "results_curling_extra_seeds_37_47/dqn_seed37"
+    },
+    {
+      "method": "dqn",
+      "seed": 47,
+      "mean": 1.8666666666666667,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_37_47/dqn_seed47"
+    },
+    {
+      "method": "dqn",
+      "seed": 57,
+      "mean": 2.2,
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "source": "results_curling_extra_seeds_57_97/dqn_seed57"
+    },
+    {
+      "method": "dqn",
+      "seed": 67,
+      "mean": 1.8,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results_curling_extra_seeds_57_97/dqn_seed67"
+    },
+    {
+      "method": "dqn",
+      "seed": 77,
+      "mean": 1.8,
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "source": "results_curling_extra_seeds_57_97/dqn_seed77"
+    },
+    {
+      "method": "dqn",
+      "seed": 87,
+      "mean": 2.1666666666666665,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_57_97/dqn_seed87"
+    },
+    {
+      "method": "dqn",
+      "seed": 97,
+      "mean": 2.066666666666667,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "source": "results_curling_extra_seeds_57_97/dqn_seed97"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 7,
+      "mean": 1.7666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results/batch_ens_eps_7/ens_eps_seed7"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 17,
+      "mean": 1.4333333333333333,
+      "wins": 25,
+      "draws": 0,
+      "losses": 5,
+      "source": "results/batch_ens_eps_17/ens_eps_seed17"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 27,
+      "mean": 1.7666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results/batch_ens_eps_27/ens_eps_seed27"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 37,
+      "mean": 1.6666666666666667,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results_curling_extra_seeds_37_47/ens_eps_seed37"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 47,
+      "mean": 1.8,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results_curling_seed47_retry_01/ens_eps_seed47"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 57,
+      "mean": 2.0,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_57_97/ens_eps_seed57"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 67,
+      "mean": 1.7666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_57_97/ens_eps_seed67"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 77,
+      "mean": 2.1,
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "source": "results_curling_extra_seeds_57_97/ens_eps_seed77"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 87,
+      "mean": 1.6666666666666667,
+      "wins": 29,
+      "draws": 0,
+      "losses": 1,
+      "source": "results_curling_extra_seeds_57_97/ens_eps_seed87"
+    },
+    {
+      "method": "ens_eps",
+      "seed": 97,
+      "mean": 2.033333333333333,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "source": "results_curling_extra_seeds_57_97/ens_eps_seed97"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 7,
+      "mean": 1.5666666666666667,
+      "wins": 26,
+      "draws": 0,
+      "losses": 4,
+      "source": "results/batch_ens_ucb_7/ens_ucb_seed7"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 17,
+      "mean": 1.7666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results/batch_ens_ucb_17/ens_ucb_seed17"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 27,
+      "mean": 1.7666666666666666,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results/batch_ens_ucb_27/ens_ucb_seed27"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 37,
+      "mean": 2.066666666666667,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "source": "results_curling_extra_seeds_37_47/ens_ucb_seed37"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 47,
+      "mean": 1.9666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_seed47_retry_01/ens_ucb_seed47"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 57,
+      "mean": 2.1666666666666665,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "source": "results_curling_extra_seeds_57_97/ens_ucb_seed57"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 67,
+      "mean": 1.6,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_57_97/ens_ucb_seed67"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 77,
+      "mean": 1.7666666666666666,
+      "wins": 28,
+      "draws": 0,
+      "losses": 2,
+      "source": "results_curling_extra_seeds_57_97/ens_ucb_seed77"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 87,
+      "mean": 2.033333333333333,
+      "wins": 30,
+      "draws": 0,
+      "losses": 0,
+      "source": "results_curling_extra_seeds_57_97/ens_ucb_seed87"
+    },
+    {
+      "method": "ens_ucb",
+      "seed": 97,
+      "mean": 1.7333333333333334,
+      "wins": 27,
+      "draws": 0,
+      "losses": 3,
+      "source": "results_curling_extra_seeds_57_97/ens_ucb_seed97"
+    }
+  ],
+  "ucb_decisions": 84000,
+  "ucb_changed": 25456
+}

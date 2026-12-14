@@ -1,93 +1,88 @@
-# SlideStop Training Results at Two Training Budgets
+# SlideStop Results: Consolidated Report
 
-## Overview
+Updated: 2026-12-13. Primary analysis: 10 training seeds per method, 12,000 physical shots per run.
 
-This report compares the original 1,200-shot experiment with the new 12,000-shot experiment. Each budget includes three methods and three training seeds (7, 17, 27). Each trained agent was evaluated on the same 30 unseen initial layouts using greedy action selection based on mean Q-values. The UCB bonus was used only during training.
+## Main finding
 
-All three methods achieved higher evaluation scores with the larger budget. Plain DQN had the highest mean score at both budgets. Ensemble + UCB outperformed Ensemble + epsilon-greedy in mean score at both budgets, but did not outperform plain DQN. UCB also had the lowest observed variability across training seeds; three seeds are insufficient to establish a general stability advantage.
+Plain DQN has the highest mean net score (1.920). Ensemble + UCB has the highest observed win rate (94.0%), but a lower mean score (1.843). Relative to ensemble epsilon-greedy, UCB improves the observed mean score by 0.043 and wins three additional evaluations out of 300. These small differences do not establish a statistically significant advantage. The experiment demonstrates integration and learning, not a general performance benefit of probly.
 
-## Evaluation Results
+## Final evaluation: all ten seeds
 
-Reward is the blue score minus the grey score, ranging from -3 to +3. A win is a final reward greater than zero. Standard deviation is computed across the three training seeds' evaluation means, not across individual test episodes.
+Reward is blue score minus grey score, from -3 to +3. A win has reward > 0. Average net score is the primary metric, consistent with the training reward; win rate is supplementary. Evaluation disables both epsilon exploration and the UCB bonus and maximizes mean Q-values.
 
-| Physical shots per run | Method | Mean score | SD across training seeds | Win rate | Seed means: 7 / 17 / 27 |
-|---|---|---:|---:|---:|---|
-| 1,200 | DQN | 0.967 | 0.788 | 73.3% | 1.300 / 1.533 / 0.067 |
-| 1,200 | Ensemble + epsilon-greedy | -0.011 | 0.718 | 50.0% | -0.067 / -0.700 / 0.733 |
-| 1,200 | Ensemble + UCB | 0.422 | 0.462 | 63.3% | 0.933 / 0.300 / 0.033 |
-| 12,000 | DQN | 1.889 | 0.283 | 91.1% | 2.000 / 1.567 / 2.100 |
-| 12,000 | Ensemble + epsilon-greedy | 1.656 | 0.192 | 90.0% | 1.767 / 1.433 / 1.767 |
-| 12,000 | Ensemble + UCB | 1.700 | 0.115 | 90.0% | 1.567 / 1.767 / 1.767 |
+| Method | Mean net score | SD across seed means | Wins | Win rate | Draws | Losses |
+|---|---:|---:|---:|---:|---:|---:|
+| DQN | 1.920 | 0.221 | 278/300 | 92.7% | 0 | 22 |
+| Ensemble + epsilon-greedy | 1.800 | 0.199 | 279/300 | 93.0% | 0 | 21 |
+| Ensemble + UCB | 1.843 | 0.203 | 282/300 | 94.0% | 0 | 18 |
 
-The random-policy reference score was -0.533 on the same 30 test layouts, using the same 45 discrete actions.
+![Ten-seed final evaluation](results_curling_10seeds/comparison_10seeds.png)
 
-## Changes with the Larger Budget
+Each dot is one independently trained model's mean over 30 shared test layouts. Error bars show sample SD across the ten seed means, not confidence intervals. The 300 evaluations per method are not 300 independent training runs.
 
-| Method | Change in mean score | Change in win rate |
-|---|---:|---:|
-| DQN | +0.922 | +17.8 percentage points |
-| Ensemble + epsilon-greedy | +1.667 | +40.0 percentage points |
-| Ensemble + UCB | +1.278 | +26.7 percentage points |
+DQN scores 576 net points across evaluations, versus 553 for UCB. UCB nevertheless wins four more evaluations. Winning more often and achieving a higher net score are different objectives. Ensemble epsilon-greedy has the smallest observed seed SD; the earlier three-seed claim that UCB had the smallest variability no longer holds.
 
-The mean-score gap between UCB and plain DQN narrowed from 0.544 to 0.189. UCB's advantage over Ensemble + epsilon-greedy narrowed from 0.433 to 0.044; their win rates were equal at the larger budget. These are descriptive comparisons, not claims of statistical significance.
+## Per-seed results
 
-## Original Experiment with 1,200 Shots
+Cells show mean net score / wins out of 30.
 
-### Training Curves and Final Evaluation
+| Training seed | DQN | Ensemble + epsilon-greedy | Ensemble + UCB |
+|---:|---:|---:|---:|
+| 7 | 2.000 / 27 | 1.767 / 28 | 1.567 / 26 |
+| 17 | 1.567 / 27 | 1.433 / 25 | 1.767 / 28 |
+| 27 | 2.100 / 28 | 1.767 / 28 | 1.767 / 27 |
+| 37 | 1.633 / 25 | 1.667 / 27 | 2.067 / 30 |
+| 47 | 1.867 / 28 | 1.800 / 27 | 1.967 / 28 |
+| 57 | 2.200 / 29 | 2.000 / 28 | 2.167 / 30 |
+| 67 | 1.800 / 27 | 1.767 / 28 | 1.600 / 28 |
+| 77 | 1.800 / 29 | 2.100 / 29 | 1.767 / 28 |
+| 87 | 2.167 / 28 | 1.667 / 29 | 2.033 / 30 |
+| 97 | 2.067 / 30 | 2.033 / 30 | 1.733 / 27 |
 
-![Training curves and evaluation at 1200 shots](backup_20261203_153529/results/comparison.png)
+## Did uncertainty affect decisions?
 
-Left: training returns smoothed over 20 completed episodes. Each line represents one training seed; colors distinguish methods. The horizontal axis counts physical shots. Right: final greedy evaluation means, with individual training-seed means shown as dots. Training returns include exploratory actions and should not be equated with greedy evaluation performance.
+Across all ten UCB runs, uncertainty changed the chosen action relative to mean-Q greedy selection in 25,456 of 84,000 UCB-phase decisions (30.3%). This verifies behavioral participation, not that those changed decisions were beneficial.
 
-### Uncertainty and Action Selection
+All ensembles have five networks. UCB uses beta = 1 and replaces epsilon-greedy after 3,600 shots. Comparing ensemble UCB with ensemble epsilon-greedy is more informative about the exploration configuration than comparing it only with single-network DQN. The switch also removes epsilon-random actions, so the comparison does not isolate the uncertainty bonus alone.
 
-![UCB uncertainty and action selection at 1200 shots](backup_20261203_153529/results/uncertainty.png)
+## Historical budgets (three seeds only)
 
-Left: a 50-shot moving average of the Q-value standard deviation for selected actions. Right: a moving average of how often the selected action differed from the mean-Q argmax. The dashed line marks the start of UCB exploration.
+The following historical figures cover seeds 7, 17 and 27 only. They are retained for context and are not pooled with the ten-seed primary analysis.
 
-Across the three seeds, UCB changed the mean-Q greedy action in 1,373 of 2,520 UCB decisions (54.5%). This shows that uncertainty affected behavior, not that every changed action improved performance.
+| Shots per run | Method | Mean score | Seed SD | Win rate |
+|---:|---|---:|---:|---:|
+| 1,200 | DQN | 0.967 | 0.788 | 73.3% |
+| 1,200 | Ensemble + epsilon-greedy | -0.011 | 0.718 | 50.0% |
+| 1,200 | Ensemble + UCB | 0.422 | 0.462 | 63.3% |
+| 12,000 | DQN | 1.889 | 0.283 | 91.1% |
+| 12,000 | Ensemble + epsilon-greedy | 1.656 | 0.192 | 90.0% |
+| 12,000 | Ensemble + UCB | 1.700 | 0.115 | 90.0% |
 
-## New Experiment with 12,000 Shots
+Both budgets trained from scratch and used budget-dependent exploration schedules. Larger-budget results were better for all three methods, but this comparison changes both the interaction budget and the absolute exploration schedule. Historical 1,200-shot numbers come from the prior RESULTS.md; they were not re-derived from archived raw files during this consolidation. The old report is preserved at results_curling_10seeds/RESULTS_previous.md.
 
-### Training Curves and Final Evaluation
+## What this experiment supports
 
-![Training curves and evaluation at 12000 shots](results/comparison.png)
+- Trained policies perform better in mean score than the recorded random-policy reference (-0.533 on the same 30 layouts).
+- Under this configuration, UCB does not outperform DQN on the primary mean-score metric; its observed win rate is slightly higher.
+- UCB slightly outperforms the ensemble epsilon-greedy control in mean score and win rate. No significance claim is made.
+- The experiment uses fixed physics, 45 discrete actions, three sequential blue launches and three initially stationary grey pucks. It is not two-agent self-play.
+- Ensembles train five networks: equal interaction budgets are not equal model capacity or compute budgets.
+- Results cover ten training seeds and 30 shared unseen initial layouts. They do not establish performance across all physical settings or layouts. No formal significance test or confidence interval is reported.
+- Training curves include exploratory actions and cannot alone establish when the greedy policy learned. No intermediate greedy evaluations were recorded.
 
-The panels use the same definitions as the original experiment. Training returns improve over the run, but remain variable. The final greedy evaluation ranks plain DQN first by mean score, followed by Ensemble + UCB and Ensemble + epsilon-greedy.
+## Data selection and reproducibility
 
-These curves describe a new training run from scratch. They are not a continuation of the earlier 1,200-shot curves.
+Thirty completed training runs contribute exactly 900 evaluation records. Incomplete attempts are excluded. All selected configs specify 12,000 shots, gamma 1, batch size 64, target update interval 100 and beta 1. Each method uses seeds 7, 17, 27, 37, 47, 57, 67, 77, 87 and 97; evaluation layout IDs match across runs.
 
-### Uncertainty and Action Selection
+| Source folder | Included runs |
+|---|---|
+| results/ | All methods, seeds 7 / 17 / 27 |
+| results_curling_extra_seeds_37_47/ | All methods at seed 37; DQN at seed 47 |
+| results_curling_seed47_retry_01/ | Ensemble epsilon-greedy and UCB at seed 47 |
+| results_curling_extra_seeds_57_97/ | All methods, seeds 57 / 67 / 77 / 87 / 97 |
 
-![UCB uncertainty and action selection at 12000 shots](results/uncertainty.png)
+Original model checkpoints and logs remain in their source folders. Exact per-run paths and computed statistics are in [the consolidated summary](results_curling_10seeds/summary.json). The old report_results.py is specific to the earlier three-seed experiment; running it would overwrite this consolidated report with outdated coverage.
 
-Across the three seeds, UCB changed the mean-Q greedy action in 7,859 of 25,200 UCB decisions (31.2%). The measured disagreement among networks generally declines over training, with fluctuations. Neither reduced disagreement nor changed actions alone establishes better uncertainty calibration or better decisions.
+## Separate Deep Sea reuse experiment
 
-## Experimental Setup and Limitations
-
-- All methods use the same 45 discrete actions and the same environment-interaction budget within each experiment. Each ensemble has five networks, so this is not an equal-compute comparison with single-network DQN.
-- Evaluation disables random exploration and the UCB bonus. Actions maximize the mean Q-value; for plain DQN, this is its single network's Q-value.
-- Both budget settings were trained from scratch. They are not two checkpoints of one continuous run and should not be joined into a single learning curve.
-- Exploration schedules scale with the total training budget. Epsilon decreases from approximately 1 to 0.1 over the first 60% of training. In the UCB variant, UCB replaces epsilon-greedy after 30% of training: after 360 shots in the original experiment and 3,600 shots in the new experiment. The comparison therefore changes both the budget and the absolute exploration schedule.
-- Each setting has only three independent training seeds. The 30 shared test scenarios allow paired comparisons but do not constitute 30 independent training repetitions. No statistical significance test is reported here.
-- The environment has three actively launched blue pucks and three grey pucks initially at rest. It is not two-agent self-play. Physics parameters are fixed, while grey starting layouts are randomized.
-- The discrete action grid introduces control quantization error. This experiment does not demonstrate an advantage over continuous-action PPO.
-- This pilot experiment uses neither randomized prior functions nor systematic hyperparameter search. Its results describe these specific algorithm configurations, not the general value of the probly library.
-- The reporting script hardcodes a 1,200-shot description. The new experiment's actual 12,000-shot budget was verified using all nine config.json files and completed training records.
-
-## Conclusion
-
-Increasing the budget from 1,200 to 12,000 physical shots was associated with higher mean evaluation scores and win rates for all methods, along with lower variability across training seeds. Plain DQN achieved the highest mean evaluation score at both budgets. Ensemble + UCB had a positive but smaller advantage over Ensemble + epsilon-greedy at the larger budget and did not outperform plain DQN. Its lower observed seed-to-seed variability warrants further investigation, but the small number of seeds and budget-dependent exploration schedules limit stronger conclusions.
-
-## Files and Reproducibility
-
-Paths below are relative to the SlideStop directory:
-
-- Original data: `backup_20261203_153529/results/`.
-- New data: `results/`.
-- Each directory's `summary.json` contains aggregate results, and `evaluation_all.csv` contains individual evaluation records.
-- Each `batch_*/<variant>_seed*/` directory contains `model.pt`, `config.json`, `training.csv`, and `evaluation.csv`.
-- UCB run directories also contain `decisions.csv`, which records selected actions, mean Q-values, uncertainty, and whether UCB changed the mean-Q greedy action.
-- This report references the existing original and new plots directly. Keep the backup directory alongside `results` so the original figures remain available.
-
-Open this RESULTS.md in VS Code and press Ctrl+Shift+V to preview the report with its figures.
+Deep Sea measures a different task and reward and is not included in the SlideStop averages. Its shared-agent comparison remains available in [the Deep Sea report](results_deepsea_shared_probly_20261208/COMPARISON.md).
