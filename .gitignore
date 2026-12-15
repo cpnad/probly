@@ -1,0 +1,14 @@
+# Virtuelle Umgebung
+.venv/
+
+# Python-Caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Trainingsläufe (Checkpoints, Modelle, TensorBoard-Logs, ~160 MB)
+runs/
+
+# macOS
+.DS_Store
+.idea/
