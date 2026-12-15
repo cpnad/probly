@@ -4,7 +4,70 @@ Ziel: Ein Agent wird in **simglucose** mit oder ohne probly trainiert (Projekt `
 **ohne neues Training** in einem anderen Simulator, dem T1D Exercise Model der ETH Zürich. Die Frage dabei:
 Spielt ein mit probly trainierter Agent (Neugier-Bonus, Fallback) dort besser als einer ohne probly?
 
-Diese Anleitung beschreibt, wie das neue Projekt aufgebaut wird. Sie ist eine Planung: Gebaut und getestet ist noch nichts.
+Ursprünglich war ein neues Projekt geplant (Abschnitte 1–5). **Umgesetzt wurde es im bestehenden Projekt**, als
+abschaltbarer zweiter Simulator. Was gebaut ist und wo es vom Plan abweicht, steht in Abschnitt 0.
+
+---
+
+## 0. Umsetzung (Stand 15.12.2026)
+
+### Was es gibt
+
+| Pfad | Inhalt |
+|---|---|
+| `glucose_rl/eth/third_party/eth_t1d/` | ETH-Code und -Parameter, unverändert, mit `LICENSE` und `HERKUNFT.md` |
+| `glucose_rl/eth/model.py` | lädt `PA_glc_model` und `compute_Ra` aus dem ETH-Code |
+| `glucose_rl/eth/patients.py` | ETH-Patienten und Therapiewerte (Basalrate, TDI, CR, CF, Alter) |
+| `glucose_rl/eth/env.py` | `ETHGlucoseEnv` (Unterklasse von `GlucoseEnv`) und die Bedingungen `SPORT_CONDITIONS` |
+| `eval_eth.py` | Test eines trainierten Laufs: Bedingungen × Patienten × Tage × (agent+fallback, agent, bb) |
+| `tools/run_eval_eth.sh`, `tools/eth_report.py` | alle Läufe testen und zusammenfassen (`runs/eth_sport/tabellen.md`) |
+| `tests/test_eth.py` | u. a. Gleichheit mit dem ETH-Originalcode (Abweichung < 10⁻⁶ mg/dl) |
+
+**Schalter:** `simulator: simglucose | eth` in jeder Config, dazu der Abschnitt `eth:` (Sportintensität, Dauer,
+Sensorverzögerung). Fehlt der Eintrag, wie in allen alten Läufen, gilt simglucose. Der ETH-Code wird nur importiert,
+wenn `eth` gewählt ist. Ein Referenzlauf (`tools/reference_check.py`) bestätigt, dass die bisherigen Verläufe mit dem
+neuen Code **exakt** gleich bleiben.
+
+### Umsetzung der Bausteine
+
+- Takt, Mahlzeiten, Pumpe und Sensor wie in Abschnitt 3 geplant: 3 × 1 min `odeint` pro Schritt, dasselbe simglucose-
+  Zufallsszenario (gleicher Seed → gleiche Mahlzeiten), Insulet-Pumpe, Dexcom-Rauschen. Gemessen wird die
+  Plasma-Glukose; `bg` (Belohnung, Abbruch, Kennzahlen) ist ebenfalls die Plasma-Glukose.
+- Sport bekommt einen eigenen Zufallsstrom. Bei gleichem Seed sind Mahlzeiten, Startwert und Sensorrauschen in E0–E4
+  identisch, nur der Sport kommt dazu. Die Bedingungen sind damit paarweise vergleichbar.
+- Start: Insulin im Gleichgewicht der Basalrate, Glukose `120 · N(1; 0,1)`, begrenzt auf 84–156 mg/dl.
+
+### Abweichungen vom Plan und Annahmen
+
+1. **Basalrate:** Sie ist so eingestellt, dass der Blutzucker in Ruhe bei 120 mg/dl bleibt; der Plan sah `compute_ub(Ib)`
+   vor. Für die Erwachsenen (Gb = 120) ist das dasselbe. Bei den Kindern liegt das angepasste Gb bei 61–177 mg/dl; mit
+   `compute_ub(Ib)` würde schon die Basalrate allein Unter- oder Überzucker erzeugen.
+2. **Therapiewerte** nach Variante A (aus der Basalrate): TDI = 2 · Basal/Tag, CR = 500/TDI, CF = 1800/TDI.
+   Alter: Kinder 10, Erwachsene 40.
+
+   | Patient | Gewicht | Basal [U/h] | TDI | CR | CF | stärkster Abfall durch 1 U |
+   |---|---|---|---|---|---|---|
+   | eth_standard | 70 | 0,61 | 29,2 | 17,2 | 61,7 | 18 mg/dl |
+   | eth_T1D-V2 | 70 | 0,61 | 29,2 | 17,2 | 61,7 | 16 mg/dl |
+   | eth_T1D-V3 | 70 | 0,61 | 29,2 | 17,2 | 61,7 | 17 mg/dl |
+   | eth_patient1 | 34,7 | 1,07 | 51,5 | 9,7 | 35,0 | 15 mg/dl |
+   | eth_patient2 | 58,8 | 0,59 | 28,2 | 17,7 | 63,8 | 23 mg/dl |
+   | eth_patient3 | 56,3 | 1,05 | 50,5 | 9,9 | 35,6 | 18 mg/dl |
+   | eth_patient4 | 31,6 | 0,81 | 39,0 | 12,8 | 46,2 | 23 mg/dl |
+   | eth_patient5 | 38,8 | 0,37 | 17,5 | 28,6 | 102,8 | 39 mg/dl |
+
+   Trainingsbereich in simglucose: CR 4–25, CF 7,6–42,7, TDI 16–68, Alter 7–68.
+   **Wichtig:** Im ETH-Modell senkt 1 U den Blutzucker nur um 15–39 mg/dl, nach der 1800er-Regel wären es 35–103.
+   Der BB-Regler korrigiert deshalb zu wenig. Ohne Sport erreicht er hier nur etwa 71 % TIR (in simglucose 88–91 %).
+   Das ist schon eine deutliche Verschiebung, bevor Sport dazukommt. Die Alternative wäre ein CF, der am Modell gemessen
+   wird.
+3. **T1D-V1** ist bis auf die Parameter für hohe Intensität gleich der Standardperson und deshalb nicht in `eth_all`.
+   Patienten: `eth_all` = Standardperson, T1D-V2, T1D-V3, Kinder 1–5 (8 Patienten).
+4. **Fehler im Originalmodell bei hoher Intensität:** Für Parametersätze ohne Kalibrierung für hohe Intensität
+   (q3h = q4h = q5 = 0: Kinder 1–5, T1D-V1, T1D-V2) rechnet das Modell ab ca. 85 % VO2max `q3/q4 = 0/0` und liefert NaN.
+   Für diese Sätze werden q3h, q4h und q5 der Standardperson übernommen. Der ETH-Code selbst bleibt unverändert.
+5. **E4 Sensorverzögerung:** Verzögerung 1. Ordnung mit τ = 10 min, eine Minute pro Rechenschritt.
+
 
 ---
 

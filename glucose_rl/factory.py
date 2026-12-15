@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import functools
 
 import numpy as np
 import torch
@@ -73,6 +74,22 @@ def get_algo(cfg: dict):
     return ALGOS[name]
 
 
+def glucose_env_class(cfg: dict, default=GlucoseEnv):
+    """Umgebungsklasse laut ``cfg["simulator"]``: simglucose (Standard, auch wenn der Eintrag fehlt) oder eth.
+
+    ``default`` ist die simglucose-Klasse; eval_shift.py tauscht sie gegen ``ShiftedGlucoseEnv`` aus.
+    Das ETH-Modell wird nur importiert, wenn es gewählt ist. Seine Einstellungen stehen im Abschnitt ``eth``.
+    """
+    simulator = cfg.get("simulator", "simglucose")
+    if simulator == "simglucose":
+        return default
+    if simulator == "eth":
+        from .eth import ETHGlucoseEnv
+
+        return functools.partial(ETHGlucoseEnv, **(cfg.get("eth") or {}))
+    raise SystemExit(f"Unbekannter simulator {simulator!r} (vorhanden: simglucose, eth)")
+
+
 def build_estimator(cfg: dict, obs_dim: int) -> UncertaintyEstimator:
     unc = {k: v for k, v in cfg["uncertainty"].items() if k not in _UNC_TRAINING_KEYS}
     unc.setdefault("device", resolve_device(cfg.get("device", "auto")))
@@ -81,7 +98,7 @@ def build_estimator(cfg: dict, obs_dim: int) -> UncertaintyEstimator:
 
 def make_env(cfg: dict, estimator: UncertaintyEstimator, seed: int, train_mode: bool = True, monitor_dir: str | None = None):
     env_kwargs = copy.deepcopy(cfg["env"])
-    env = GlucoseEnv(**env_kwargs, seed=seed)
+    env = glucose_env_class(cfg)(**env_kwargs, seed=seed)
     env = UncertaintyWrapper(env, estimator, InfluenceConfig(**cfg["influence"]), train_mode=train_mode)
     if monitor_dir is not None:
         env = Monitor(env, monitor_dir, info_keywords=())
@@ -89,7 +106,7 @@ def make_env(cfg: dict, estimator: UncertaintyEstimator, seed: int, train_mode: 
 
 
 def build_training(cfg: dict, run_dir: str):
-    probe = GlucoseEnv(**cfg["env"])
+    probe = glucose_env_class(cfg)(**cfg["env"])
     estimator = build_estimator(cfg, probe.observation_space.shape[0])
     seed = cfg.get("seed", 0)
     n_envs = cfg.get("n_envs", 1)

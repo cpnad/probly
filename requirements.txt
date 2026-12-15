@@ -1,4 +1,4 @@
-# Python >= 3.12 (getestet mit 3.13.3)
+# Python 3.12 bis 3.14 (probly verlangt >=3.12,<3.15; getestet mit 3.12.10 und 3.13.3)
 #
 # Installation:
 #   macOS/Linux:  export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PROBLY=0.0.0+cpnad
@@ -20,6 +20,7 @@ probly @ git+https://github.com/cpnad/probly/archive/refs/heads/main#egg=proj
 
 # Hilfspakete
 numpy==2.5.5
+scipy==1.18.1                # ETH-Modell (odeint); kam bisher nur indirekt über simglucose/probly
 pandas==3.1.1
 matplotlib==3.10.9
 pyyaml==6.0.4

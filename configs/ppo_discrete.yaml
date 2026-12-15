@@ -13,6 +13,15 @@ n_envs: 1
 device: auto                      # auto (mps > cuda > cpu) | mps | cpu | cuda
 tensorboard_details: true         # false = nur die wichtigen Kurven in TensorBoard (CSV hat immer alles)
 
+# Simulator: simglucose (Standard, wie bisher) | eth (ETH T1D Exercise Model mit Sport, gedacht zum Testen).
+# Fehlt der Eintrag (z. B. in alten Läufen), gilt simglucose. Bei eth müssen env.patients ETH-Patienten sein
+# (eth_all, eth_adults, eth_children oder einzeln, z. B. eth_patient3). Tests mit Sport: eval_eth.py
+simulator: simglucose
+eth:                              # nur bei simulator: eth
+  sport_intensity: 0.0            # 0 | 0.3 | 0.6 | 0.9 (Anteil VO2max)
+  sport_minutes: 0                # Dauer der Sporteinheit; Beginn zufällig zwischen 8 und 18 Uhr
+  sensor_delay_min: 0.0           # CGM-Verzögerung 1. Ordnung in min (0 = misst Plasma-Glukose direkt)
+
 # Testpatienten, die im Training NIE vorkommen (evaluate.py nutzt sie standardmäßig)
 eval_patients: ["child#002", "child#005", "adolescent#003", "adolescent#006", "adult#002", "adult#005"]
 

@@ -14,17 +14,21 @@ und unter neuen Bedingungen, besser zu regeln?**
 | `compare.py` | mehrere Agenten × Seeds trainieren und vergleichen (`runs/compare/<tag>/report/`) |
 | `overview.py` | **Gesamtübersicht**: wer nutzt was, Fallback-Anteil, hilft probly, TIR- und Lernkurven-Diagramme (`runs/overview/`) |
 | `eval_shift.py` | Agenten unter neuen Bedingungen testen (größere Mahlzeiten, Sensorrauschen, …) |
+| `eval_eth.py` | Agenten ohne neues Training im **ETH-Sportmodell** testen (Bedingungen E0–E4) |
 | `glucose_rl/env.py` | Gym-Umgebung auf simglucose: 33 Eingaben, Aktion Basal + Bolus |
 | `glucose_rl/uncertainty.py` | probly-Dynamik-Ensemble (sagt den nächsten CGM-Wert voraus) |
 | `glucose_rl/wrappers.py` | Neugier-Bonus und Fallback (`influence.*` in den Configs) |
 | `glucose_rl/ensemble_dqn.py` | Ensemble-DQN (5 Q-Köpfe, LCB-Vorsicht) |
 | `glucose_rl/shift.py` | neue Testbedingungen S0–S4b für `eval_shift.py` |
+| `glucose_rl/eth/` | zweiter Simulator: ETH T1D Exercise Model mit Sport (`simulator: eth`), Originalcode in `third_party/` |
 | `glucose_rl/factory.py`, `callbacks.py`, `tb_logging.py` | Aufbau, Logging, TensorBoard |
 | `configs/` | eine YAML pro Agent; `quick_transfer.yaml` für den SAC-Schnelltest |
 | `tests/` | `python -m pytest tests -q` |
 | `docs/PLAN_probly_transfer.md` | Plan: probly unter neuen Bedingungen und in anderen Simulatoren |
 | `docs/ETH_T1D_Exercise_Integration.md` | Anleitung: Agenten im ETH T1D Exercise Model testen |
 | `tools/build_deck.py` | erzeugt die PowerPoint aus den Ergebnissen (braucht `python-pptx`) |
+| `tools/run_eval_eth.sh`, `tools/eth_report.py` | Sport-Test für alle Agenten starten und zusammenfassen (`runs/eth_sport/`) |
+| `tools/reference_check.py` | Referenzlauf: prüft, dass Codeänderungen die bisherigen Ergebnisse nicht verändern |
 | `runs/compare/1500k_2seeds/` | 5 Agenten × 2 Seeds × 1,5 Mio Schritte **mit** probly |
 | `runs/compare/1500k_2seeds_ohne_probly/` | dieselben Agenten **ohne** probly (Bonus und Fallback im Training aus) |
 | `runs/quick_transfer/` | SAC-Schnelltest A–D (40k Schritte), Ergebnisse in `ERGEBNIS.md` |
@@ -242,6 +246,28 @@ Lesehilfe:
   3 Seeds nur grob). p < 0.05 heißt: Der Unterschied ist wahrscheinlich kein Zufall.
 
 ---
+
+## 3c. Sport-Test im ETH-Modell
+
+Alles Bisherige läuft unverändert in simglucose. Das ETH-Modell wird nur benutzt, wenn man es ausdrücklich wählt:
+in der Config `simulator: eth` (Standard und bei fehlendem Eintrag: `simglucose`) oder über `eval_eth.py`.
+
+```bash
+python eval_eth.py runs/quick_transfer/quick_C_stuetzraeder_20261214_103223 --episodes 2
+zsh tools/run_eval_eth.sh                  # alle fertigen Agenten, danach runs/eth_sport/tabellen.md
+zsh tools/run_eval_eth.sh ohne_probly      # 1500k ohne probly, sobald deren Training fertig ist
+```
+
+Bedingungen: E0 ohne Sport, E1 30 % VO2max 60 min, E2 60 % 60 min, E3 90 % 30 min, E4 wie E0 mit 10 min
+Sensorverzögerung. Patienten: `eth_all` (Standardperson, T1D-V2, T1D-V3, Kinder 1–5).
+Annahmen und Unterschiede zu simglucose: `docs/ETH_T1D_Exercise_Integration.md`, Abschnitt 0.
+
+Referenzlauf nach Codeänderungen:
+
+```bash
+python tools/reference_check.py record runs/reference/nachher
+python tools/reference_check.py compare runs/reference/vorher runs/reference/nachher
+```
 
 ## 4. Was liegt in einem Ergebnisordner?
 

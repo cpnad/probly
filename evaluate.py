@@ -28,7 +28,7 @@ import torch as th  # noqa: E402
 
 from glucose_rl.env import GlucoseEnv, episode_metrics, expand_patients  # noqa: E402
 from glucose_rl.ensemble_dqn import EnsembleDQN, q_ensemble_uncertainty  # noqa: E402
-from glucose_rl.factory import build_estimator, get_algo, load_config, resolve_device  # noqa: E402
+from glucose_rl.factory import build_estimator, get_algo, glucose_env_class, load_config, resolve_device  # noqa: E402
 from glucose_rl.wrappers import InfluenceConfig, UncertaintyWrapper  # noqa: E402
 
 
@@ -37,7 +37,8 @@ def run_episode(cfg, model, estimator, patient: str, seed: int, mode: str) -> pd
     env_cfg["patients"] = [patient]
     infl = InfluenceConfig(**cfg["influence"])
     infl.safety_fallback = mode == "agent+fallback"
-    env = UncertaintyWrapper(GlucoseEnv(**env_cfg, seed=seed), estimator, infl, train_mode=False)
+    env_cls = glucose_env_class(cfg, default=GlucoseEnv)  # GlucoseEnv bleibt austauschbar (eval_shift.py)
+    env = UncertaintyWrapper(env_cls(**env_cfg, seed=seed), estimator, infl, train_mode=False)
 
     is_ens = isinstance(model, EnsembleDQN)
     if is_ens:
