@@ -93,10 +93,12 @@ Sources: **BallCatch360-Probly-RL** is the standalone project (only commit: 8b4c
   - from `experiments/own_replication/dashboard.py` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
   - frozen sha256 `e52b01ea12607b83ee9fc0ee48c7302d3ae3f745ddd5dea916781f28fee40af1`
   - change: imports dashboard_layout directly, paths
+  - removed from this branch; the dashboard is now at https://claude.ai/artifact/4m5ERXjJCw2H2Mfsqq1LH5
 - `evaluation/dashboard_layout.py`
   - from `experiments/step3_comparison/dashboard.py` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
   - frozen sha256 `7add21103bd72ce53c54b1b9ba7473868102e79823edd6a93f275a66fa56c526`
   - change: docstring only
+  - removed from this branch; the dashboard is now at https://claude.ai/artifact/4m5ERXjJCw2H2Mfsqq1LH5
 - `evaluation/check_test_throws.py`
   - from `experiments/own_replication/make_testset.py` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
   - frozen sha256 `2e7384618492c653de044b76ef5957dd57e03d665d235c01cb5b6af355a60962`
@@ -167,33 +169,6 @@ Sources: **BallCatch360-Probly-RL** is the standalone project (only commit: 8b4c
   - frozen sha256 `ddd7d51566d59530b39b5c74408482366266d059e4580064fbf178ae8cc2b621`
   - change: imports and paths renamed
 
-## results/01_ucb_exploration_first_result/
-
-- `results/01_ucb_exploration_first_result/summary.md`
-  - from `experiments/step3_comparison/20261218-220236/step3_summary.md` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `ea7e943f3ebfb96bb4a5674ad7dcfbf9d3106536cd54af8364c51917947b63d2`
-  - copy: identical
-- `results/01_ucb_exploration_first_result/report.md`
-  - from `experiments/step3_comparison/20261218-220236/report.md` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `3ab157ac600662d9bd86d95fb0f8ba5a698559b9455fa456a6759e9aac16ddb1`
-  - copy: identical
-- `results/01_ucb_exploration_first_result/dashboard.html`
-  - from `experiments/step3_comparison/20261218-220236/dashboard.html` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `575fa55d195206c4fdc267356e255fb48a6fecff12587745bedd3648962120e0`
-  - copy: identical
-- `results/01_ucb_exploration_first_result/results.json`
-  - from `experiments/step3_comparison/20261218-220236/results.json` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `2caf7ee31ca818c8efac2a5bac23e7e203966082b6d85089562707423d23a986`
-  - copy: identical
-- `results/01_ucb_exploration_first_result/prereg/preregistration.md`
-  - from `experiments/step3_comparison/20261218-220236/prereg/preregistration.md` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `dbeeb11176942e66fa816173b3873e0a2650bc3ba4adb6f3a192065852281762`
-  - copy: identical
-- `results/01_ucb_exploration_first_result/prereg/preregistration.sha256`
-  - from `experiments/step3_comparison/20261218-220236/prereg/preregistration.sha256` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
-  - frozen sha256 `55ac4e1e96e8905ddaa6bb0d70209e3e7aa1f57ac5698049afa05d7133d29a90`
-  - copy: identical
-
 ## results/02_ucb_exploration_replication/
 
 - `results/02_ucb_exploration_replication/summary.md`
@@ -208,6 +183,7 @@ Sources: **BallCatch360-Probly-RL** is the standalone project (only commit: 8b4c
   - from `experiments/own_replication/20261219-113914/dashboard.html` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
   - frozen sha256 `27b2c652cb8f8eaa77022c163fc2e62b99e87a6951ad9efdf616cabe7e9d93e8`
   - copy: identical
+  - removed from this branch; the dashboard is now at https://claude.ai/artifact/4m5ERXjJCw2H2Mfsqq1LH5
 - `results/02_ucb_exploration_replication/results.json`
   - from `experiments/own_replication/20261219-113914/results.json` (BallCatch360-Probly-RL, uncommitted (working tree on 8b4c673))
   - frozen sha256 `fe88dfb7fa46133dc7097d2dae78d677a975cad7e1e517946122675be6acb0a9`
