@@ -1,0 +1,56 @@
+{
+ "rule": "np.random.default_rng(2026122001); rng.choice(ID ids in file order, 3, replace=False) -> throws 1-3, then rng.choice(OOD ids in file order, 3, replace=False) -> throws 4-6",
+ "numpy_seed": 2026122001,
+ "test_set": "BallCatch/results/02_ucb_exploration_replication/prereg/test_throws.json",
+ "test_set_sha256": "870f3b80bd766d4d0537d04fd7067db4ca227c7d59fc923ec80ae5481948986c",
+ "throws": [
+  {
+   "throw": 1,
+   "scenario": "own_test:2026121901:nominal:8",
+   "physics_type": "familiar",
+   "physics_group": "nominal",
+   "domain": "ID",
+   "kind": "standard"
+  },
+  {
+   "throw": 2,
+   "scenario": "own_test:2026121901:nominal:354",
+   "physics_type": "familiar",
+   "physics_group": "nominal",
+   "domain": "ID",
+   "kind": "standard"
+  },
+  {
+   "throw": 3,
+   "scenario": "own_test:2026121901:familiar:52",
+   "physics_type": "familiar",
+   "physics_group": "familiar",
+   "domain": "ID",
+   "kind": "standard"
+  },
+  {
+   "throw": 4,
+   "scenario": "own_test:2026121901:unseen:114",
+   "physics_type": "unseen",
+   "physics_group": "unseen",
+   "domain": "OOD",
+   "kind": "standard"
+  },
+  {
+   "throw": 5,
+   "scenario": "own_test:2026121901:unseen:353",
+   "physics_type": "unseen",
+   "physics_group": "unseen",
+   "domain": "OOD",
+   "kind": "challenge"
+  },
+  {
+   "throw": 6,
+   "scenario": "own_test:2026121901:unseen:539",
+   "physics_type": "unseen",
+   "physics_group": "unseen",
+   "domain": "OOD",
+   "kind": "challenge"
+  }
+ ]
+}

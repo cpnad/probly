@@ -1,0 +1,90 @@
+{
+ "source": "replication test stage (own_replication/20261219-113914, test/arm_{B,C}_seed_630001.json), rows for the 6 demo throws",
+ "seed": 630001,
+ "throws": [
+  {
+   "throw": 1,
+   "scenario": "own_test:2026121901:nominal:8",
+   "B": {
+    "caught": true,
+    "steps": 27,
+    "return": 9.395945957015595
+   },
+   "C": {
+    "caught": true,
+    "steps": 25,
+    "return": 9.651856010870365
+   }
+  },
+  {
+   "throw": 2,
+   "scenario": "own_test:2026121901:nominal:354",
+   "B": {
+    "caught": true,
+    "steps": 32,
+    "return": 11.534144612445068
+   },
+   "C": {
+    "caught": true,
+    "steps": 30,
+    "return": 11.431763423308993
+   }
+  },
+  {
+   "throw": 3,
+   "scenario": "own_test:2026121901:familiar:52",
+   "B": {
+    "caught": true,
+    "steps": 32,
+    "return": 10.009055313020607
+   },
+   "C": {
+    "caught": true,
+    "steps": 32,
+    "return": 10.349778762473779
+   }
+  },
+  {
+   "throw": 4,
+   "scenario": "own_test:2026121901:unseen:114",
+   "B": {
+    "caught": true,
+    "steps": 26,
+    "return": 11.410831374852162
+   },
+   "C": {
+    "caught": true,
+    "steps": 26,
+    "return": 11.490931212499131
+   }
+  },
+  {
+   "throw": 5,
+   "scenario": "own_test:2026121901:unseen:353",
+   "B": {
+    "caught": true,
+    "steps": 30,
+    "return": 10.808247460031955
+   },
+   "C": {
+    "caught": true,
+    "steps": 29,
+    "return": 10.717326720889591
+   }
+  },
+  {
+   "throw": 6,
+   "scenario": "own_test:2026121901:unseen:539",
+   "B": {
+    "caught": true,
+    "steps": 21,
+    "return": 8.428106476575797
+   },
+   "C": {
+    "caught": true,
+    "steps": 20,
+    "return": 8.064761296358483
+   }
+  }
+ ]
+}
