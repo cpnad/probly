@@ -96,12 +96,13 @@ def train_one(job):
     agent = make_agent(
         env, variant, seed, gamma=cfg["gamma"], hidden=cfg["hidden"], learning_rate=cfg["lr"], beta=cfg["beta"],
         eps_end=cfg["eps_end"], eps_decay_fraction=cfg["eps_decay_fraction"],
+        target_clip=None if cfg["no_target_clip"] else (0.0, 1.0),
     )
     buffer = Replay(cfg["buffer"], env.obs_dim, agent.k)
     total = cfg["steps"]
     episodes, curve = [], []
     start = time.perf_counter()
-    episode, ep_return, ep_changed, ep_sigma, ep_len = 0, 0.0, 0, 0.0, 0
+    episode, ep_return, ep_changed, ep_sigma, ep_len, ep_qmax = 0, 0.0, 0, 0.0, 0, -np.inf
     obs = env.reset(seed=seed * 1_000_000)
     agent.begin_episode()
     loss = 0.0
@@ -116,10 +117,13 @@ def train_one(job):
             ep_return += r
             ep_changed += info["changed_from_greedy"]
             ep_sigma += info["mean_sigma"]
+            ep_qmax = max(ep_qmax, info["q"])
             ep_len += 1
             if step > cfg["learning_starts"] and step % cfg["train_freq"] == 0:
                 loss = agent.update(*buffer.sample(rng, cfg["batch"]))
-            if step % cfg["target_interval"] == 0:
+                if cfg["tau"] > 0:
+                    agent.soft_update(cfg["tau"])
+            if cfg["tau"] <= 0 and step % cfg["target_interval"] == 0:
                 agent.sync()
             obs = ns
             if terminated or truncated:
@@ -128,22 +132,27 @@ def train_one(job):
                     dict(
                         step=step, episode=episode, success=int(env.last_info["success"]), reason=env.last_info["reason"],
                         length=ep_len, explore_changed_fraction=round(ep_changed / ep_len, 4),
-                        mean_sigma=round(ep_sigma / ep_len, 5), loss=round(loss, 6),
+                        mean_sigma=round(ep_sigma / ep_len, 5), max_q=round(float(ep_qmax), 4), loss=round(loss, 6),
                     )
                 )
                 obs = env.reset(seed=seed * 1_000_000 + episode)
                 agent.begin_episode()
-                ep_return, ep_changed, ep_sigma, ep_len = 0.0, 0, 0.0, 0
+                ep_return, ep_changed, ep_sigma, ep_len, ep_qmax = 0.0, 0, 0.0, 0, -np.inf
             if step % cfg["eval_interval"] == 0 or step == total:
                 sr, st = evaluate(agent, eval_env, cfg["eval_episodes"])
                 train_sr = np.mean([e["success"] for e in episodes[-100:]]) if episodes else 0.0
+                qs = agent.q_stats(buffer.sample(rng, min(1024, buffer.size))[0]) if buffer.size else dict(q_mean=0, q_max=0)
                 curve.append(
                     dict(step=step, success_rate=sr, mean_success_steps=st, train_success_last100=round(train_sr, 4),
+                         q_mean=round(qs["q_mean"], 4), q_max=round(qs["q_max"], 4),
                          elapsed_seconds=round(time.perf_counter() - start, 1))
                 )
                 write_csv(run / "eval_curve.csv", curve)
                 print(f"[{difficulty}] {variant} seed={seed} step={step}/{total} eval_success={sr:.2f} "
-                      f"train_success(last100)={train_sr:.2f} {time.perf_counter() - start:.0f}s", flush=True)
+                      f"train_success(last100)={train_sr:.2f} q_max={qs['q_max']:.2f} {time.perf_counter() - start:.0f}s",
+                      flush=True)
+                if qs["q_max"] > 1.5:
+                    print(f"  WARNING: Q-values above 1.5 in {run.name} - training may be diverging", flush=True)
     finally:
         env.close()
         eval_env.close()
@@ -171,7 +180,11 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--buffer", type=int, default=200_000)
     ap.add_argument("--train-freq", type=int, default=2, help="env steps per gradient update")
-    ap.add_argument("--target-interval", type=int, default=1_000)
+    ap.add_argument("--target-interval", type=int, default=1_000, help="hard target sync interval (only if --tau 0)")
+    ap.add_argument("--tau", type=float, default=0.005,
+                    help="soft target update rate per gradient step; 0 = hard sync every --target-interval steps")
+    ap.add_argument("--no-target-clip", action="store_true",
+                    help="disable clipping TD targets to [0, 1] (reproduces the original, unstable setup)")
     ap.add_argument("--mask-prob", type=float, default=0.8, help="bootstrap mask probability per member")
     ap.add_argument("--beta", type=float, default=1.0, help="UCB multiplier (ens_ucb only)")
     ap.add_argument("--eps-end", type=float, default=0.05)

@@ -1,77 +1,85 @@
-# ArmPush：机械臂推方块（稀疏 reward）+ probly 不确定性探索
+# ArmPush: Roboterarm schiebt einen Würfel (spärliche Belohnung) + Exploration mit probly-Unsicherheit
 
-Franka Panda 机械臂在 PyBullet 中学习把方块推进目标区。每回合方块位置、方块朝向、目标方向和机械臂起点都随机。
-只有方块中心进入目标区（半径 4 cm）才得到 reward 1，其余都是 0，没有任何引导分。
-机械臂没有写死的脚本，每一步由 RL 选择指尖朝 8 个水平方向之一移动 2.5 cm，每回合最多 50 步。
+Ein Franka-Panda-Roboterarm lernt in PyBullet, einen Würfel in einen Zielbereich zu schieben. In jeder Episode sind Position und Ausrichtung des Würfels, die Zielrichtung und die Startposition des Arms zufällig.
+Nur wenn der Mittelpunkt des Würfels den Zielbereich (Radius 4 cm) erreicht, gibt es die Belohnung 1, sonst immer 0; es gibt keine Hilfspunkte.
+Der Arm folgt keinem fest programmierten Skript: In jedem Schritt wählt das RL, in welche der 8 horizontalen Richtungen sich die Fingerspitze um 2,5 cm bewegt, höchstens 50 Schritte pro Episode.
 
-研究问题：在探索困难的稀疏 reward 任务上，使用 probly ensemble 的不确定性来探索，能否让机械臂学得更快、更稳？
+Forschungsfrage: Lernt der Arm bei einer Aufgabe mit spärlicher Belohnung, bei der Exploration schwierig ist, schneller und stabiler, wenn er die Unsicherheit eines probly-Ensembles zur Exploration nutzt?
 
-## 文件
+## Dateien
 
-| 文件 | 作用 |
+| Datei | Zweck |
 |---|---|
-| `arm_push_env.py` | PyBullet 环境（接口与 SlideStop 相同：`reset(seed)`、`step(action)`），三档难度，附带一个手写推动脚本用于检查任务可解 |
-| `agents.py` | DQN 与 probly ensemble agent（4 个变体，见下） |
-| `train.py` | 训练，训练过程中定期在固定测试布局上做 greedy 评估，可并行 |
-| `analyze.py` | 汇总：学习曲线图、AUC、最终成功率、达到阈值所需步数、配对检验 |
-| `watch.py` | 打开 PyBullet 窗口观看训练好的模型、手写脚本或随机策略 |
-| `test_env.py` | 环境与 agent 的快速自检 |
+| `arm_push_env.py` | PyBullet-Umgebung (gleiche Schnittstelle wie SlideStop: `reset(seed)`, `step(action)`), drei Schwierigkeitsstufen, dazu ein handgeschriebenes Schiebeskript, das prüft, ob die Aufgabe lösbar ist |
+| `agents.py` | DQN und probly-Ensemble-Agenten (4 Varianten, siehe unten) |
+| `train.py` | Training; während des Trainings regelmäßige greedy-Auswertung auf festen Testanordnungen, parallelisierbar |
+| `analyze.py` | Zusammenfassung: Lernkurven, AUC, finale Erfolgsrate, Schritte bis zum Schwellenwert, gepaarte Tests |
+| `watch.py` | Öffnet ein PyBullet-Fenster, um ein trainiertes Modell, das handgeschriebene Skript oder eine Zufallsstrategie anzusehen |
+| `test_env.py` | Schneller Selbsttest von Umgebung und Agenten |
 
-## 对比的方法
+## Verglichene Methoden
 
-| 变体 | 网络 | 探索方式 | 作用 |
+| Variante | Netze | Exploration | Rolle |
 |---|---|---|---|
-| `dqn` | 1 个 | ε-greedy | 基准 |
-| `ens_eps` | 5 个（probly ensemble） | ε-greedy（按平均 Q） | 控制组：网络和 probly 方法一样，但不用不确定性 |
-| `ens_ts` | 5 个 | 每回合随机抽一个成员，整回合按它行动 | **probly 主方法**（Bootstrapped DQN / Thompson 式深度探索） |
-| `ens_ucb` | 5 个 | `mean + beta * sigma`，sigma 来自 probly 的认知不确定性 | probly 第二方法 |
+| `dqn` | 1 | ε-greedy | Baseline |
+| `ens_eps` | 5 (probly-Ensemble) | ε-greedy (nach mittlerem Q) | Kontrollgruppe: gleiche Netze und gleiche probly-Methode, aber ohne Unsicherheit |
+| `ens_ts` | 5 | pro Episode ein zufälliges Mitglied ziehen und die ganze Episode danach handeln | **probly-Hauptmethode** (Bootstrapped DQN / Thompson-artige tiefe Exploration) |
+| `ens_ucb` | 5 | `mean + beta * sigma`, sigma ist die epistemische Unsicherheit aus probly | zweite probly-Methode |
 
-所有方法前 5000 步都随机行动（相同起点），之后按各自规则探索。评估一律关闭探索，按平均 Q 取 greedy。
-**判断"不确定性有没有用"，主要看 `ens_ts` / `ens_ucb` 对比 `ens_eps`**；对比 `dqn` 时，结果还混入了"5 个网络"本身的影响。
+Alle Methoden handeln in den ersten 5000 Schritten zufällig (gleicher Start), danach explorieren sie nach ihrer jeweiligen Regel. Bei der Auswertung ist die Exploration immer aus; gewählt wird greedy nach dem mittleren Q.
+**Ob die Unsicherheit etwas bringt, zeigt vor allem der Vergleich von `ens_ts` / `ens_ucb` mit `ens_eps`**; beim Vergleich mit `dqn` mischt sich der Effekt der „5 Netze“ selbst mit hinein.
 
-## 难度
+## Schwierigkeit
 
-| 难度 | 方块到目标的距离 |
+| Stufe | Abstand Würfel – Ziel |
 |---|---:|
 | easy | 10 cm |
 | medium | 17 cm |
 | hard | 24 cm |
 
-预期：难度越高，随机探索越难碰到成功，DQN 越吃力，probly 的优势应越明显。
+Erwartung: Je schwieriger, desto seltener findet zufällige Exploration einen Erfolg, desto schwerer tut sich DQN, und desto deutlicher sollte der Vorteil von probly sein.
 
-## 安装
+## Installation
 
-需要 Python 3.10 以上（SlideStop 用的是 3.12）。在本文件夹打开终端：
+Benötigt Python 3.10 oder neuer (SlideStop nutzt 3.12). Terminal in diesem Ordner öffnen:
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows；macOS/Linux 用 source .venv/bin/activate
+.venv\Scripts\activate          # Windows; unter macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python test_env.py              # 自检，约 1 分钟
-python watch.py --scripted      # 看手写脚本怎么推（会弹出窗口）
+python test_env.py              # Selbsttest, ca. 1 Minute
+python watch.py --scripted      # zeigt, wie das handgeschriebene Skript schiebt (öffnet ein Fenster)
 ```
 
-## 推荐的实验步骤
+## Empfohlener Ablauf der Experimente
 
-**第 1 步：确认难度合适（只跑 DQN）**
+**Schritt 1: Schwierigkeit prüfen (nur DQN)**
 
 ```bash
 python train.py --variants dqn --difficulties easy medium hard --seeds 7 17 27 --steps 150000 --workers 3
 python analyze.py
 ```
 
-希望看到的情况：easy 上 DQN 能学会，hard 上明显吃力，但不是完全没有成功。
-如果 hard 上 DQN 也很轻松，就加大距离（改 `arm_push_env.py` 里的 `DIFFICULTIES`）；
-如果 easy 上 DQN 也完全学不会，就增加 `--steps` 或缩小距离。
+Gewünschtes Bild: Auf easy lernt DQN die Aufgabe, auf hard tut es sich deutlich schwer, hat aber nicht gar keine Erfolge.
+Ist hard auch für DQN leicht, den Abstand vergrößern (`DIFFICULTIES` in `arm_push_env.py`);
+lernt DQN selbst auf easy gar nichts, `--steps` erhöhen oder den Abstand verkleinern.
 
-**第 2 步：小规模对比**
+**Schritt 2: Kleiner Vergleich**
 
 ```bash
 python train.py --variants dqn ens_eps ens_ts ens_ucb --difficulties medium --seeds 7 17 27 --workers 4
 python analyze.py
 ```
 
-**第 3 步：正式实验（10 个 seed，事先固定主指标：AUC）**
+**Vergleich über 1 Million Schritte nach der Korrektur (derzeit empfohlen)**
+
+```bash
+python train.py --variants dqn ens_eps ens_ts --difficulties medium hard --seeds 7 17 27 ^
+    --steps 1000000 --eval-interval 25000 --buffer 500000 --workers 3 --output results_1m_fixed
+python analyze.py --results results_1m_fixed
+```
+
+**Schritt 3: Hauptexperiment (10 Seeds, Hauptkennzahl vorab festgelegt: AUC)**
 
 ```bash
 python train.py --variants dqn ens_eps ens_ts ens_ucb --difficulties easy medium hard ^
@@ -79,36 +87,58 @@ python train.py --variants dqn ens_eps ens_ts ens_ucb --difficulties easy medium
 python analyze.py
 ```
 
-（Windows 终端用 `^` 换行，macOS/Linux 用 `\`。）已完成的 run 会被自动跳过，中断后直接重跑同一条命令即可继续。
+(Im Windows-Terminal mit `^` umbrechen, unter macOS/Linux mit `\`.) Fertige Läufe werden automatisch übersprungen; nach einer Unterbrechung einfach denselben Befehl erneut ausführen.
 
-## 输出与指标
+## Ausgaben und Kennzahlen
 
-每个 run 输出到 `results/<难度>/<方法>_seed<seed>/`：
+Jeder Lauf schreibt nach `results/<Stufe>/<Methode>_seed<Seed>/`:
 
-- `eval_curve.csv`：每 10,000 步在 30 个固定测试布局上的 greedy 成功率
-- `training.csv`：每个训练回合是否成功、探索时偏离 greedy 的比例、平均 sigma
-- `config.json`、`model.pt`
+- `eval_curve.csv`: greedy-Erfolgsrate auf 30 festen Testanordnungen, alle 10.000 Schritte
+- `training.csv`: pro Trainingsepisode Erfolg ja/nein, Anteil der Aktionen abweichend von greedy, mittleres sigma
+- `config.json`, `model.pt`
 
-`analyze.py` 计算的指标：
+Von `analyze.py` berechnete Kennzahlen:
 
-| 指标 | 含义 |
+| Kennzahl | Bedeutung |
 |---|---|
-| **AUC（主指标）** | 学习曲线下面积，即所有评估点成功率的平均。既奖励学得好，也奖励学得早 |
-| 最终成功率 | 最后一次评估的成功率 |
-| 达到阈值的 seed 数 | 多少个 seed 的成功率达到过 50%（稳定性） |
-| 达到阈值所需步数 | 学得多快；没达到的 seed 记为总步数 |
+| **AUC (Hauptkennzahl)** | Fläche unter der Lernkurve, also der Mittelwert der Erfolgsraten über alle Auswertungspunkte. Belohnt gutes und frühes Lernen |
+| Finale Erfolgsrate | Erfolgsrate bei der letzten Auswertung |
+| Seeds über dem Schwellenwert | Wie viele Seeds mindestens einmal 50 % erreicht haben (Stabilität) |
+| Schritte bis zum Schwellenwert | Wie schnell gelernt wird; Seeds, die ihn nie erreichen, zählen mit der Gesamtschrittzahl |
 
-并对相同 seed 做配对 t 检验和 Wilcoxon 检验，输出到 `results/summary.md`，学习曲线保存为 `results/learning_curves_<难度>.png`。
+Dazu gepaarter t-Test und Wilcoxon-Test über gleiche Seeds, ausgegeben in `results/summary.md`; die Lernkurven liegen in `results/learning_curves_<Stufe>.png`.
 
-## 计算量参考
+## Rechenaufwand
 
-在单个 CPU 核心上，每 1 万步 DQN 约 45 秒，ensemble 约 90 秒，具体取决于电脑。
-150,000 步的一个 run：DQN 约 11 分钟，ensemble 约 23 分钟。
-第 3 步完整跑完（4 方法 × 3 难度 × 10 seed = 120 个 run）单核约 40 小时，用 `--workers` 按 CPU 核数并行可大幅缩短。
+Auf einem CPU-Kern brauchen 10.000 Schritte etwa 45 Sekunden für DQN und etwa 90 Sekunden für ein Ensemble, je nach Rechner.
+Ein Lauf mit 150.000 Schritten: DQN ca. 11 Minuten, Ensemble ca. 23 Minuten.
+Schritt 3 komplett (4 Methoden × 3 Stufen × 10 Seeds = 120 Läufe) dauert auf einem Kern ca. 40 Stunden; mit `--workers` passend zur Zahl der CPU-Kerne deutlich weniger.
 
-## 需要注意的限制
+## Trainingsstabilität (Korrektur vom 2026-12-15)
 
-- 5 个网络的计算量是 1 个网络的约 5 倍，相同的环境步数不等于相同的计算量。
-- `ens_ts` 和 `ens_ucb` 在热身之后不再使用 ε 随机动作，因此与 `ens_eps` 的差别包括"是否用不确定性"和"是否有 ε 随机"两方面。
-- 机械臂只在水平面移动，手指保持闭合，高度固定；这是推动任务的常见简化。
-- 训练曲线 `training.csv` 包含探索动作；判断是否学会请看 `eval_curve.csv`（greedy）。
+Im ersten Experiment über 1 Million Schritte (`results_1m`) lernten beide Ensemble-Methoden anfangs schneller als DQN, brachen danach aber alle auf 0 ein.
+Ursache ist **divergierende Q-Werte**: Die echten Q-Werte dieser Aufgabe liegen immer in [0, 1], in den abgestürzten Modellen erreichten sie jedoch 2 bis 14,
+und Loss und sigma stiegen gleichzeitig stark an. Jedes Ensemble-Mitglied lernt überwiegend aus Daten, die „andere“ Mitglieder gesammelt haben (off-policy);
+die Aktionen, die es selbst überschätzt, werden selten wirklich ausgeführt und deshalb nicht korrigiert. Darum divergieren Ensembles leichter als DQN (DQN brach auch einmal ein).
+
+Jetzt sind standardmäßig zwei Stabilisierungen aktiv, für alle Methoden gleich:
+
+| Einstellung | Wirkung | Parameter |
+|---|---|---|
+| TD-Ziel auf [0, 1] begrenzen | Überschätzung höchstens bis 1; unterbricht den Kreislauf „Überschätzung → höheres Ziel → noch mehr Überschätzung“ | standardmäßig an; `--no-target-clip` schaltet ab |
+| Soft-Update des Zielnetzes | Bei jedem Gradientenschritt bewegt sich das Zielnetz nur um `tau` zum neuen Wert, statt alle 1000 Schritte schlagartig ersetzt zu werden | `--tau 0.005` (Standard); `--tau 0` stellt das alte harte Update wieder her |
+
+Zur Überwachung werden während des Trainings Q-Werte protokolliert:
+
+- Das Terminal gibt bei jeder Auswertung `q_max` aus; über 1,5 erscheint eine `WARNING`, ein Hinweis auf beginnende Divergenz.
+- `eval_curve.csv` hat neu `q_mean` und `q_max` (mittlerer und größter Q-Wert auf Replay-Daten).
+- `training.csv` hat neu `max_q` (größter Q-Wert der gewählten Aktion innerhalb der Episode).
+
+Mit `--no-target-clip --tau 0` lässt sich die Einstellung vor der Korrektur nachstellen. Ergebnisse vor und nach der Korrektur bitte in getrennten Ausgabeordnern ablegen und nicht miteinander vermischen.
+
+## Einschränkungen
+
+- 5 Netze kosten etwa 5-mal so viel Rechenzeit wie 1 Netz; gleich viele Umgebungsschritte bedeuten nicht gleich viel Rechenaufwand.
+- `ens_ts` und `ens_ucb` verwenden nach der Aufwärmphase keine ε-Zufallsaktionen mehr; der Unterschied zu `ens_eps` umfasst also beides: „mit oder ohne Unsicherheit“ und „mit oder ohne ε-Zufall“.
+- Der Arm bewegt sich nur in der horizontalen Ebene, die Finger bleiben geschlossen, die Höhe ist fest; eine übliche Vereinfachung für Schiebeaufgaben.
+- `training.csv` enthält Explorationsaktionen; ob gelernt wurde, zeigt `eval_curve.csv` (greedy).

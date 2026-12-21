@@ -54,6 +54,9 @@ class Agent:
         eps_start, eps_end, eps_decay_fraction: Linear epsilon schedule for
             dqn / ens_eps, as a fraction of the total training budget.
         beta: UCB multiplier for ens_ucb.
+        target_clip: (low, high) range for TD targets, or None to disable.
+            ArmPush rewards are 0/1 with termination on success, so every true
+            Q-value lies in [0, 1].
     """
 
     def __init__(
@@ -70,12 +73,14 @@ class Agent:
         eps_end=0.05,
         eps_decay_fraction=0.5,
         beta=1.0,
+        target_clip=(0.0, 1.0),
     ):
         if variant not in VARIANTS:
             raise ValueError(f"Unknown variant {variant!r}; choose from {list(VARIANTS)}.")
         self.variant = variant
         self.obs_dim, self.n_actions, self.hidden = obs_dim, n_actions, hidden
         self.gamma, self.seed, self.beta = gamma, seed, beta
+        self.target_clip = tuple(target_clip) if target_clip is not None else None
         self.eps_start, self.eps_end, self.eps_decay_fraction = eps_start, eps_end, eps_decay_fraction
         self.rng = np.random.default_rng(seed)
         torch.manual_seed(seed)
@@ -158,6 +163,10 @@ class Agent:
             with torch.no_grad():
                 next_a = member(ns).argmax(1, keepdim=True)
                 y = r + self.gamma * (1 - done) * target(ns).gather(1, next_a).squeeze(1)
+                if self.target_clip is not None:
+                    # True Q-values lie in this range, so a target outside it can only be
+                    # an overestimate; clipping stops overestimates from feeding back.
+                    y = y.clamp(*self.target_clip)
             pred = member(s).gather(1, a[:, None]).squeeze(1)
             m = masks[:, i]
             loss = (nn.functional.smooth_l1_loss(pred, y, reduction="none") * m).sum() / m.sum().clamp(min=1)
@@ -172,6 +181,19 @@ class Agent:
         """Copy online weights into the target networks."""
         for m, t in zip(self.members, self.targets):
             t.load_state_dict(m.state_dict())
+
+    def soft_update(self, tau):
+        """Move every target network a fraction ``tau`` towards its online network."""
+        with torch.no_grad():
+            for m, t in zip(self.members, self.targets):
+                for pm, pt in zip(m.parameters(), t.parameters()):
+                    pt.mul_(1 - tau).add_(pm, alpha=tau)
+
+    def q_stats(self, obs_batch):
+        """Mean and max Q-value over states and actions, per member and overall (for monitoring)."""
+        with torch.no_grad():
+            q = torch.stack([m(torch.as_tensor(obs_batch).float()) for m in self.members])
+        return dict(q_mean=float(q.mean()), q_max=float(q.max()))
 
     # ----------------------------------------------------------- persistence
     def save(self, path, config):
